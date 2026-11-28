@@ -1,17 +1,17 @@
 import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76';
-import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot } from './aircraft-bases.js?v=1.76';
+import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.78';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.78';
+import { HEADER_AXIS } from '../axis/header.js?v=1.79';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.79';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
 import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=1.76';
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
-import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw } from './api.js?v=1.78';
-import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR } from './battle-engine.js?v=1.76';
+import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave } from './api.js?v=1.79';
+import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR } from './battle-engine.js?v=1.79';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
 
@@ -235,7 +235,7 @@ function optionPool(squad,index,current,state=model.state){
   const list=accepted.filter(u=>{
     if(!available(u,state))return false;
     if(isShip(u)&&used.has(shipBase(u.nome)))return false;
-    if(squad.id==='AIR')return !allowed.length||allowed.includes(u.tipo);
+    if(squad.id==='AIR')return aircraftBase(u)!=='IMBARCATO'&&(!allowed.length||allowed.includes(u.tipo));
     if(squad.id==='CV1'&&allowed.includes('AEREO_IMB'))return true;
     return matchClass(u,allowed);
   });
@@ -388,6 +388,7 @@ function slotCard(container,s,names){
   const sq=card(s.nome,`${id} · ${pts} pt`);sq.dataset.id=id;sq.classList.add('nhost-squadcard');
   const qualification=id==='CV1'?(hasCarrier()?'Gruppo portaerei':'Supporto extra senza CV'):SQUAD_ROLES[id];
   if(qualification)text(sq,'div',qualification,'squad-qualification');
+  if(id==='AIR')text(sq,'div','Solo aerei terrestri, imbarcabili e idrovolanti · esclusi gli imbarcati','squad-qualification');
   if(id==='CL4')text(sq,'div','2 CA/CL + 4 CA/CL o DD','squad-qualification');
   const {nN,len}=squadSlots(s,names);
   for(let i=0;i<len;i++){
@@ -398,13 +399,14 @@ function slotCard(container,s,names){
     appendPortSlotVisual(r,name?u:null,id+'-'+i);
     const sel=make('select','nhost-slot-select');sel.disabled=!canEdit();sel.setAttribute('aria-label',`${s.nome}, casella ${i+1}`);
     const blank=make('option','','— libera —');blank.value='';sel.append(blank);
-    const candidates=optionPool(s,i,name);
+    const candidates=optionPool(s,i,name).filter(entry=>id!=='AIR'||aircraftBase(entry)!=='IMBARCATO');
      for(const entry of candidates){const o=make('option','',isShip(entry)?hullDisplayName(entry,groups.get(shipBase(entry.nome))):entry.nome);o.value=entry.nome;sel.append(o);}
      if(!candidates.length&&!name){const o=make('option','','Nessuna unità disponibile per questa casella');o.disabled=true;sel.append(o);}
-    if(name&&!Array.from(sel.options).some(o=>o.value===name)){const o=make('option','',(isShip(u)?hullDisplayName(u,groups.get(shipBase(name))):name)+' (non disponibile: liberare la casella)');o.value=name;o.disabled=true;sel.append(o);sel.title='Questa versione non è più utilizzabile nel turno corrente.';}
+    if(name&&!Array.from(sel.options).some(o=>o.value===name)){const incompatible=id==='AIR'&&aircraftBase(u)==='IMBARCATO';const o=make('option','',(isShip(u)?hullDisplayName(u,groups.get(shipBase(name))):name)+(incompatible?' (imbarcato: liberare la casella)':' (non disponibile: liberare la casella)'));o.value=name;o.disabled=true;sel.append(o);sel.title=incompatible?'Aereo utilizzabile soltanto su portaerei. Non selezionabile in Supporto aereo.':'Questa versione non è più utilizzabile nel turno corrente.';}
     sel.value=name;
     sel.onchange=async()=>{
       const draft=cloneState();const arr=Array.isArray(draft.porto[id])?[...draft.porto[id]]:[];
+      if(id==='AIR'&&sel.value&&aircraftBase(catalogMap(draft).get(sel.value))==='IMBARCATO'){toast('Gli aerei imbarcati sono riservati alle portaerei.',true);sel.value=name;return;}
       arr[i]=sel.value;
       if(id==='CV1'&&i===0&&hasCarrier(draft)){
         const c=catalogMap(draft).get(sel.value),capacity=c?.cls==='CV'?Number(c.hangar??3):0;
@@ -488,6 +490,12 @@ function renderInitialPort(p){
 function renderPort(p){
  if(portSetupOpen()){renderInitialPort(p);return;}
  portUpgradeWarning(p);
+ const invalidAir=carrierOnlySupportSlots(model.state);
+ if(invalidAir.length){
+  const c=card('Supporto aereo — assegnazioni incompatibili');const body=make('div','nhost-card-body');
+  note(body,'Aerei imbarcati ancora assegnati in precedenza: '+invalidAir.map(x=>x.name).join(', ')+'. Non sono selezionabili nel Supporto aereo. Liberare queste caselle prima di salvare il Porto. Le formazioni già estratte non vengono alterate.');
+  appendAction(body,'Libera le caselle incompatibili',async()=>{if(!confirm('Liberare soltanto le caselle del Supporto aereo occupate da aerei imbarcati?'))return;const draft=cloneState();for(const {index} of carrierOnlySupportSlots(draft))draft.porto.AIR[index]='';try{await persistDraft(draft);}catch{}},!canEdit(),'btn primary');c.append(body);p.append(c);
+ }
   const info=make('div','row');info.style.marginBottom='14px';
   const duplicate=duplicateHull(model.state);if(duplicate)note(p,'Attenzione: scafo duplicato nel porto ('+duplicate+'). Liberare le caselle duplicate prima di generare una battaglia.');
   const intro=make('div','note',canEdit()?'Assegna le unità alle squadre. Sono selezionabili solo quelle disponibili; ogni modifica viene salvata su Nhost.':'Porto in sola lettura: modifiche bloccate durante o dopo una battaglia.');intro.style.flex='1';info.append(intro);
@@ -1168,6 +1176,10 @@ function snapshotKind(save){
  if(/^(?:\[auto(?:matico)?\]|auto(?:matico)?\s*[:·—-]|backup\s+automatico\b|salvataggio\s+automatico\b|backup\s+pre[-\s]?(?:reset|ripristino|restore|load)\b|auto[-\s]?save\b)/i.test(label))return 'automatic';
  return 'legacy';
 }
+function snapshotOverwriteAllowed(save,kind){
+ const label=String(save?.label||'').trim();
+ return !!label&&kind!=='automatic'&&(label.startsWith(MANUAL_PREFIX)||! /^(?:\[auto(?:matico)?\]|auto(?:matico)?\s*[:·—-]|backup(?:\s|[-:])|salvataggio\s+automatico|auto[-\s]?save|fine\s+battaglia|nuova\s+campagna|fine\s+turno|inizio\s+turno)/i.test(label));
+}
 function snapshotDisplayLabel(save){
  const label=String(save?.label||'');
  return snapshotKind(save)==='manual'?label.trim().slice(MANUAL_PREFIX.length):label;
@@ -1244,7 +1256,8 @@ function renderManagement(p) {
   },saving||!!pending||portSetupOpen(),'btn primary');if(portSetupOpen())note(createBody,'Creazione dei punti di ripristino sospesa finché entrambe le configurazioni iniziali non sono confermate.');createBody.append(newRow);create.append(createBody);p.append(create);
 
   const archive=card('Archivio punti di ripristino',String(model.saves.length));const archiveBody=make('div','nhost-card-body');
-  note(archiveBody,'Il ripristino sostituisce la campagna attiva con la copia selezionata e richiede l’approvazione di entrambe le fazioni. Eliminare una copia non elimina la campagna attiva.');
+  note(archiveBody,'Il ripristino sostituisce la campagna attiva con la copia selezionata e richiede l’approvazione di entrambe le fazioni. Sovrascrivi aggiorna il punto scelto con la campagna attuale, mantenendo il nome. Eliminare o sovrascrivere una copia non modifica la campagna attiva. I backup di sistema sono protetti.');
+  if(portSetupOpen()||redrawRequests().length)note(archiveBody,'Sovrascrittura sospesa durante la configurazione iniziale o una richiesta di nuova estrazione.');
   if(!model.snapshotStatusSupported)note(archiveBody,'Stato di compatibilità degli archivi non disponibile: completare la migrazione Nhost v1.0.');
   if(model.saves.some(s=>s.restorable===false))note(archiveBody,'I vecchi archivi incompleti sono conservati ma non possono essere caricati in sicurezza.');
   function appendSnapshotRows(body,saves,kind){
@@ -1268,6 +1281,12 @@ function renderManagement(p) {
       saving=true;try{await renameCampaignSave(save.snapshot_id,label);await refresh();toast('Nome aggiornato.');}
       catch(e){toast(e.message,true);}finally{saving=false;if(model)render();}
     },saving||!!pending);
+    if(snapshotOverwriteAllowed(save,kind))appendAction(buttons,'Sovrascrivi',async()=>{
+      if(!confirm('Sovrascrivere «'+displayed+'» con lo stato ATTUALE di entrambe le fazioni? Il contenuto precedente sarà sostituito definitivamente. Il nome rimarrà invariato. La campagna attiva non verrà modificata.'))return;
+      saving=true;try{await overwriteCampaignSave(save);await refresh();toast('Punto di ripristino sovrascritto.');}
+      catch(e){toast(e.message,true);try{await refresh();}catch(err){toast(err.message,true);}}
+      finally{saving=false;if(model)render();}
+    },saving||!!pending||portSetupOpen()||redrawRequests().length>0,'btn sm');
     appendAction(buttons,'Carica',async()=>{
       if(!confirm('Richiedere il ripristino di «'+displayed+'»? La campagna attiva verrà sostituita solo dopo l’approvazione dell’altra fazione.'))return;
       saving=true;try{await requestCampaignLoad(save.snapshot_id);await refresh();toast('Richiesta di ripristino inviata.');}

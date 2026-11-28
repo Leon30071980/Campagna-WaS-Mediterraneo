@@ -1,4 +1,4 @@
-import { canUseCarrier, aircraftAllowedInSlot, selectedCarrier } from './aircraft-bases.js?v=1.72';
+import { canUseCarrier, aircraftAllowedInSlot, selectedCarrier } from './aircraft-bases.js?v=1.79';
 import { isAvailable, duplicateHull, pendingPortModernizations } from './fleet-rules.js?v=1.72';
 // v1.71 — regolamento C: tiri effettivi, scorte indirette e rinforzi progressivi.
 export const BATTLE_LIMITS=Object.freeze({min:150,max:280,attempts:500});

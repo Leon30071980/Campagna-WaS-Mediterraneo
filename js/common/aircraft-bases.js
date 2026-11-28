@@ -3,7 +3,7 @@
 export const AIR_BASE_OPTIONS=Object.freeze([['LAND BASED','Terrestre'],['IDRO','Idrovolante'],['IMBARCABILE','Imbarcabile'],['IMBARCATO','Imbarcato']]);
 export function aircraftBase(unit){
  const base=String(unit?.base||'').trim().toUpperCase();
- if(base==='IMBARCATO'||(base==='IMBARCABILE'&&unit?.carrierOnly===true))return 'IMBARCATO';
+ if(base==='IMBARCATO'||(base==='IMBARCABILE'&&['true','1'].includes(String(unit?.carrierOnly??'').trim().toLowerCase())))return 'IMBARCATO';
  if(base==='TERRESTRE')return 'LAND BASED';
  return base;
 }
@@ -26,4 +26,11 @@ export function aircraftAllowedInSlot(unit,squadId,index,hasCarrier,carrier){
  if(squadId!=='CV1')return false;
  if(!hasCarrier)return index<2&&canUseShore(unit)&&unit.tipo===(index===0?'TB':'DB');
  return index>0&&!!carrier&&index<=Number(carrier.hangar??3)&&canUseCarrier(unit);
+}
+
+// v1.79 — vecchie assegnazioni di aerei esclusivamente navali in AIR.
+export function carrierOnlySupportSlots(state){
+ const slots=state?.porto?.AIR;if(!Array.isArray(slots))return [];
+ const units=new Map((state?.aerei||[]).map(u=>[u.nome,u]));
+ return slots.flatMap((name,index)=>name&&aircraftBase(units.get(name))==='IMBARCATO'?[{index,name}]:[]);
 }

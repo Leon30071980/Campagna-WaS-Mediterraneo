@@ -1,4 +1,4 @@
-import { aircraftBase } from './aircraft-bases.js?v=1.76';
+import { aircraftBase, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 // Campagna W@S Mediterraneo v1.2
 import { NHOST } from './config.js?v=1.76';
 import { getAccessToken, refreshAccessToken } from './auth.js?v=1.76';
@@ -104,6 +104,8 @@ export async function loadCampaign() {
 // Solo la funzione Hasura dedicata puo' scrivere cataloghi e porto. Non esistono
 // mutation dirette sul campo state e la revisione evita sovrascritture concorrenti.
 export async function saveLogistics(state, expectedRevision) {
+  const incompatible=carrierOnlySupportSlots(state);
+  if(incompatible.length)throw new Error('Supporto aereo: liberare le caselle degli aerei imbarcati ('+incompatible.map(x=>x.name).join(', ')+').');
   let token = await getAccessToken();
   if (!token) throw new Error('Sessione non valida. Accedere nuovamente.');
   const query = `mutation SalvaLogistica($navi: jsonb!, $aerei: jsonb!, $porto: jsonb!, $revision: bigint!) {
@@ -187,6 +189,10 @@ export async function markReady(revision) {
 // v0.7: mutazioni protette. Il payload degli snapshot non entra mai nel browser.
 export async function createCampaignSave(label) {
   return campaignMutation(`mutation($label:String!){campaign_create_save(args:{p_label:$label}){snapshot_id label turn_index}}`,{label},'campaign_create_save');
+}
+export async function overwriteCampaignSave(save){
+  try{return await campaignMutation(`mutation($id:uuid!,$created:timestamptz!,$label:String!){campaign_overwrite_save(args:{p_snapshot_id:$id,p_expected_created_at:$created,p_expected_label:$label}){snapshot_id label turn_index created_at}}`,{id:save.snapshot_id,created:save.created_at,label:save.label},'campaign_overwrite_save');}
+  catch(e){if(/campaign_overwrite_save/i.test(e.message)&&/not found|field|campo/i.test(e.message))throw new Error('Sovrascrittura non ancora abilitata su Nhost: completare la migrazione 030/031. Nessun salvataggio modificato.');throw e;}
 }
 export async function renameCampaignSave(snapshotId,label) {
   return campaignMutation(`mutation($id:uuid!,$label:String!){campaign_rename_save(args:{p_snapshot_id:$id,p_label:$label}){snapshot_id label turn_index}}`,{id:snapshotId,label},'campaign_rename_save');

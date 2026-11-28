@@ -1,4 +1,4 @@
-# Campagna W@S Mediterraneo — v1.78 (Nhost)
+# Campagna W@S Mediterraneo — v1.79 (Nhost)
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.
@@ -14,6 +14,10 @@ Nessun Google Apps Script attivo e nessun servizio a pagamento richiesto da ques
 
 ## Struttura del repository
 Vedere [docs/REPOSITORY.md](docs/REPOSITORY.md) per la divisione common/axis/allies, l’ordine dei fogli di stile e l’inventario. Avvio da index.html, senza build.
+
+## Novità v1.79
+- Supporto aereo AIR: aerei Imbarcati esclusi da selezione, compilazione casuale e motore di estrazione; riconoscimento anche delle rappresentazioni precedenti di carrierOnly. Segnalazione e pulizia esplicita di eventuali assegnazioni incompatibili, senza modificare le battaglie in corso. Gli Imbarcabili restano selezionabili.
+- Gestione campagna: Sovrascrivi sui punti manuali e sugli archivi compatibili non di sistema. Nome e ID invariati, contenuto completo di entrambe le fazioni e data aggiornati atomicamente; backup automatici e reset protetti. Blocco in presenza di richieste o configurazione iniziale. Per attivare i controlli SQL e la sovrascrittura, applicare la migrazione privata 030 e i metadati Hasura 031.
 
 ## Novità v1.78
 - La formazione estratta non si può scartare o rigenerare liberamente. La fazione avversaria riceve una richiesta senza dettagli della formazione; può autorizzare o rifiutare. Il consenso è monouso, legato a turno e revisione, revocabile prima dell’uso. Esiti e conclusione della propria battaglia sospesi nell’interfaccia durante una richiesta propria. Nessun cambiamento al motore di estrazione.

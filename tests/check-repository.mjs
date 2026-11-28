@@ -207,3 +207,11 @@ for(const label of ['1 · Come nasce una battaglia','2 · Come si interpreta il 
 assert(mainSource.includes('percent(pct/100/3*LIGHT_WAVE_HEAVY_FACTOR)'));
 assert(mainSource.includes('squadName(id),role'));
 assert(mainSource.includes('A parità di distanza conserva la prima incontrata'));
+
+// v1.79: tutti i percorsi AIR condividono la classificazione carrier-only.
+const airBases179=await import('../js/common/aircraft-bases.js');
+const naval179=[{nome:'CV-only',base:'IMBARCATO',tipo:'TB'},{nome:'Flag',base:'IMBARCABILE',carrierOnly:true,tipo:'TB'},{nome:'String flag',base:'IMBARCABILE',carrierOnly:'true',tipo:'TB'},{nome:'Dual',base:'IMBARCABILE',tipo:'TB'}];
+for(const a of naval179.slice(0,3)){assert.equal(airBases179.aircraftAllowedInSlot(a,'AIR',0,true,{hangar:3}),false);assert.equal(airBases179.aircraftAllowedInSlot(a,'CV1',1,true,{hangar:3}),true);}
+assert.equal(airBases179.aircraftAllowedInSlot(naval179[3],'AIR',0,false,null),true);
+assert.deepEqual(airBases179.carrierOnlySupportSlots({aerei:naval179,porto:{AIR:['CV-only','Dual','Flag','String flag'],CV1:['','CV-only']}}),[{index:0,name:'CV-only'},{index:2,name:'Flag'},{index:3,name:'String flag'}]);
+assert(mainSource.includes("'Sovrascrivi'")&&apiSource.includes('campaign_overwrite_save'));
