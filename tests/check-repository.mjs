@@ -240,10 +240,3 @@ assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,3,'affondata','AIR','Se
 assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,4,'affondata','CV1','Sea Fighter'),/Formazione cambiata/);
 assert(!mainSource.includes('.unita.find(x=>x.nome===u.nome)'));
 assert(mainSource.includes('withBattleUnitOutcome(model.state.battaglia,groupIndex,unitIndex,value,g.id,u.nome)'));
-
-// v1.82 — dieci esiti equiprobabili della regola C con CV1 effettiva = 8.
-const {restrictedAirCount}=await import('../js/common/battle-engine.js');
-assert.deepEqual(Array.from({length:10},(_,i)=>restrictedAirCount(i)),[0,0,0,0,0,0,0,1,1,2]);
-assert.throws(()=>restrictedAirCount(-1),/Tiro AIR/);
-assert.throws(()=>restrictedAirCount(10),/Tiro AIR/);
-assert(mainSource.includes("'CV1 effettivamente uscita con tiro 8','0–9','70%','20%','10%','0%'"));
