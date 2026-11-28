@@ -48,24 +48,31 @@ async function graphPost(token, body, mutation=false, timeoutMs=25000) {
   }finally{clearTimeout(timer);}
 }
 async function requestWithToken(token,query){return graphPost(token,JSON.stringify({query}));}
-let snapshotStatusSupported=true;
+let snapshotStatusSupported=true,redrawSupported=true;
+const REDRAW_FIELDS = `campaign_battle_redraw_requests(where:{status:{_in:["pending","approved"]}}) { id campaign_id turn_index requested_by status }`;
+function redrawRows(data,campaign){return (data?.campaign_battle_redraw_requests||[]).filter(r=>r.campaign_id===campaign?.id&&Number(r.turn_index)===Number(campaign?.turn_index));}
+function redrawWatchKey(rows){return JSON.stringify((rows||[]).map(r=>[r.id,r.status]).sort((a,b)=>a[0].localeCompare(b[0])));}
 
 export async function loadCampaign() {
   let token = await getAccessToken();
   if (!token) throw new Error('Accedere con un account di fazione.');
   const load=async()=>{
-    const query=snapshotStatusSupported?STATE_QUERY:STATE_QUERY.replace('created_at restorable','created_at');
+    let query=snapshotStatusSupported?STATE_QUERY:STATE_QUERY.replace('created_at restorable','created_at');
+    if(redrawSupported)query=query.replace('query MyCampaignData {','query MyCampaignData { '+REDRAW_FIELDS);
     let response=await requestWithToken(token,query);
     if(response.expired){token=await refreshAccessToken(token);response=await requestWithToken(token,query);}
     return response;
   };
   let response;
-  try{response=await load();}catch(e){
-    // Frontend resta accessibile se la migrazione dei soli metadati non è ancora attiva.
-    if(snapshotStatusSupported&&/restorable/i.test(e.message)&&/field|campo|not found/i.test(e.message)){
-      snapshotStatusSupported=false;response=await load();
-    }else throw e;
+  // Migrazioni opzionali: il login rimane disponibile durante l'installazione.
+  for(let attempt=0;attempt<3;attempt++){
+    try{response=await load();break;}catch(e){
+      if(snapshotStatusSupported&&/restorable/i.test(e.message)&&/field|campo|not found/i.test(e.message)){snapshotStatusSupported=false;continue;}
+      if(redrawSupported&&/campaign_battle_redraw_requests/i.test(e.message)&&/field|campo|not found/i.test(e.message)){redrawSupported=false;continue;}
+      throw e;
+    }
   }
+  if(!response)throw new Error('Dati Nhost non disponibili.');
   if (response.expired) throw new Error('Sessione scaduta. Effettuare di nuovo l’accesso.');
   const data = response.data;
   if (data.campaign_profiles.length !== 1) throw new Error('Il profilo non è associato a una fazione.');
@@ -85,6 +92,8 @@ export async function loadCampaign() {
     results: data.campaign_turn_results || [],
     saves: data.campaign_snapshot_catalog || [],
     snapshotStatusSupported,
+    redrawSupported,
+    redrawRequests:redrawRows(data,data.campaigns[0]),
     pendingRequest: data.campaign_restore_requests?.[0] || null,
     reports: (data.campaign_battle_reports || []).map(row=>({
       ...row, report: typeof row.report === 'string' ? JSON.parse(row.report) : row.report
@@ -151,6 +160,12 @@ export async function saveBattle(battle,revision) {
   }`;
   const r=await campaignMutation(query,{battle,revision},'campaign_save_battle');
   return {state:typeof r.state==='string'?JSON.parse(r.state):r.state,revision:Number(r.revision),updatedAt:r.updated_at};
+}
+export async function requestBattleRedraw(revision){
+  return campaignMutation(`mutation($revision:bigint!){campaign_request_battle_redraw(args:{p_expected_revision:$revision}){id status requested_by}}`,{revision},'campaign_request_battle_redraw');
+}
+export async function resolveBattleRedraw(id,approve){
+  return campaignMutation(`mutation($id:uuid!,$approve:Boolean!){campaign_resolve_battle_redraw(args:{p_request_id:$id,p_approve:$approve}){id status requested_by}}`,{id,approve},'campaign_resolve_battle_redraw');
 }
 export async function concludeBattle(revision) {
   const query=`mutation($revision:bigint!){
@@ -222,7 +237,7 @@ function campaignWatchKey(data) {
  * se il collegamento in tempo reale non e' disponibile.
  * Restituisce una funzione per interrompere tutto al logout.
  */
-export function watchCampaign({ campaign, ownRevision, onChange, onStatus }) {
+export function watchCampaign({ campaign, ownRevision, redrawRequests, onChange, onStatus }) {
   let stopped = false;
   let socket = null;
   let live = false;
@@ -230,7 +245,8 @@ export function watchCampaign({ campaign, ownRevision, onChange, onStatus }) {
   let polling = false;
   let retryDelay = 1500, handshakeTimer = null, lastPoll = 0;
   let previousOwn=String(ownRevision??'');
-  const watchQuery = `query WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} campaign_side_states { campaign_id side revision } }`;
+  let previousRedraw=redrawWatchKey(redrawRequests);
+  const watchQuery = () => `query WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} campaign_side_states { campaign_id side revision } ${redrawSupported?REDRAW_FIELDS:''} }`;
   const watchSubscription = `subscription WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} }`;
   let previous = campaignWatchKey({ campaigns: [campaign] });
 
@@ -243,6 +259,10 @@ export function watchCampaign({ campaign, ownRevision, onChange, onStatus }) {
     if(data?.campaign_side_states?.length===1){
       const own=data.campaign_side_states[0];
       if(String(own.revision)!==previousOwn){previousOwn=String(own.revision);changed=true;}
+    }
+    if(Array.isArray(data?.campaign_battle_redraw_requests)){
+      const key=redrawWatchKey(redrawRows(data,data.campaigns?.[0]));
+      if(key!==previousRedraw){previousRedraw=key;changed=true;}
     }
     if(changed)onChange?.();
   }
@@ -259,8 +279,8 @@ export function watchCampaign({ campaign, ownRevision, onChange, onStatus }) {
     try {
       let token = await getAccessToken();
       if (!token || stopped) return;
-      let result = await requestWithToken(token, watchQuery);
-      if (result.expired) result = await requestWithToken(await refreshAccessToken(token), watchQuery);
+      let result = await requestWithToken(token, watchQuery());
+      if (result.expired) result = await requestWithToken(await refreshAccessToken(token), watchQuery());
       if (!result.expired) accept(result.data);
     } catch (e) {
       // Una temporanea assenza di rete non interferisce con i dati gia' visibili.

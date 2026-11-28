@@ -500,3 +500,8 @@ body[data-side] .initial-port-state{font-size:15px;max-width:100%;}
 body[data-side] .initial-port-state[data-status=affondata]{color:var(--sunk);font-weight:700;}
 body[data-side] .initial-port-state[data-status=danneggiata]{font-weight:700;}
 @media(max-width:520px){body[data-side] .initial-port-table th,body[data-side] .initial-port-table td{padding:7px 5px;}body[data-side] .initial-port-table{font-size:14px;}body[data-side] .initial-port-state{font-size:13px;}}
+
+/* v1.78 — segnalazione autorizzazione nuova estrazione. */
+body[data-side] .redraw-tab-alert{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:50%;background:var(--brass);color:var(--surface);font-size:13px;font-weight:700;}
+body[data-side] .redraw-request-line{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);}
+body[data-side] .redraw-request-line:last-child{border-bottom:0;}
