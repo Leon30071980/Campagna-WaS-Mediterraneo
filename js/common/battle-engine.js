@@ -15,6 +15,11 @@ export const SQUAD_ROLES=Object.freeze({
  CA2:'Incrociatori · Rinforzo prioritario',CA3:'Incrociatori · Rinforzo',
  CL2:'Incrociatori · Rinforzo I',CL3:'Incrociatori · Rinforzo II',CL4:'Gruppo speciale incrociatori'
 });
+// v1.82 — regola C: AIR ridotto nella prima ondata con CV1 effettiva = 8.
+export function restrictedAirCount(roll){
+ if(!Number.isInteger(roll)||roll<0||roll>9)throw Error('Tiro AIR non valido.');
+ return roll<7?0:roll<9?1:2;
+}
 export function hasRequiredEscort(groups){
  const units=groups.flatMap(g=>g.unita||[]);
  return !units.some(u=>['BB','BC','CV'].includes(u.tipo))||units.some(u=>u.tipo==='DD');
@@ -54,7 +59,7 @@ const ORDINE = [
   { id:"CL1",   su:"CL1", tiro:t         => (t.BB1<6 && t.BB2<6 && t.BB3<6 && t.CA1<6) ? rb(6,8) : rb(3,8) },
   { id:"SUB",   su:"SUB", tiro:()        => rb(1,8) },
   { id:"CV1",   su:"CV1", tiro:()        => rb(1,8) },
-  { id:"AIR",   su:"AIR", tiro:t         => t.CV1 === 8 ? -1 : rb(0,9) },
+  { id:"AIR",   su:"AIR", tiro:()        => rb(0,9) },
   { id:"IFBB1", su:"BB1", rinforzo:true, tiro:(t,tot) =>
       (tot < TETTO && t.BB1 < 6 && t.BB2 < 8 && !(t.BB2 > 5 && t.BB3 > 5)) ? rb(0,8) : -1 },
   { id:"IFBB2", su:"BB2", rinforzo:true, tiro:(t,tot) =>
@@ -171,7 +176,9 @@ function unPassaggio() {
     const urgent=!!step.rinforzo&&totale<TETTO&&!usate.has(step.su)&&mista&&needsEscort&&hasAvailableDD;
     const v=(forcedCL1||urgent)?rb(6,8):step.tiro(effettivi,totale);
     tiri[step.id]=v;effettivi[step.id]=-1;
-    const esito=leggiTiro(s.forma,v);
+    const restricted=step.id==='AIR'&&effettivi.CV1===8;
+    const count=restricted?restrictedAirCount(v):null;
+    const esito=restricted?(count===0?{modo:'assente',et:'nessuna unità'}:{modo:'parziale',pesca:count,et:count===1?'1 unità':'2 unità'}):leggiTiro(s.forma,v);
     const nomeSq=nomeSquadra(step.su);
     const riga={id:step.id,squadra:nomeSq,tiro:v,esito:esito.et,unita:[]};
 
@@ -218,7 +225,7 @@ function unPassaggio() {
     log.push(riga);
   });
 
-  return { gruppi, log, tiri, totale, primaOndata: primaOndata || totale, engineVersion:'1.71' };
+  return { gruppi, log, tiri, totale, primaOndata: primaOndata || totale, engineVersion:'1.82' };
 }
 
 

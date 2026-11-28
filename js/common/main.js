@@ -2,8 +2,8 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.81';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.81';
+import { HEADER_AXIS } from '../axis/header.js?v=1.82';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.82';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
@@ -11,7 +11,7 @@ import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalo
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
 import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave, requestBattleCancel, resolveBattleCancel } from './api.js?v=1.80';
-import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR, withBattleUnitOutcome } from './battle-engine.js?v=1.81';
+import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR, withBattleUnitOutcome } from './battle-engine.js?v=1.82';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
 
@@ -1096,7 +1096,7 @@ function renderBattle(p){
   force.append(box);p.append(force);
   const results=card('Riepilogo danni');const detail=make('div','nhost-card-body');
   summary(detail,[['Totale in mare',b.totale],['Prima ondata',b.primaOndata],['Danni subiti',damageFromBattle(b)]]);
-  if(b.fuoriRange)note(detail,b.engineVersion==='1.71'?'Attenzione: limite 150–280 pt non raggiunto dopo 500 tentativi. Conservata la formazione valida più vicina all’intervallo.':'Attenzione: impossibile rispettare il limite 150–280 pt dopo 500 tentativi, come previsto dal motore originale.');
+  if(b.fuoriRange)note(detail,['1.71','1.82'].includes(b.engineVersion)?'Attenzione: limite 150–280 pt non raggiunto dopo 500 tentativi. Conservata la formazione valida più vicina all’intervallo.':'Attenzione: impossibile rispettare il limite 150–280 pt dopo 500 tentativi, come previsto dal motore originale.');
   results.append(detail);p.append(results);
   battleRolls(p,b);
  }else if(phase==='battle'&&!mineConcluded){
@@ -1415,10 +1415,13 @@ function renderRules(p){const row=make('div','row');
    ['CA/CL','8','Tutte le unità operative (fino a sei)'],
    ['CV1','0–5','Nessuna'],
    ['CV1','6–8','Portaerei assegnata e tutti gli aerei imbarcati compatibili, oppure supporto extra senza CV'],
-   ['SUB / AIR','0–3','Nessuna'],
-   ['SUB / AIR','4–6','Una unità, scelta a caso'],
-   ['SUB / AIR','7–8','Due unità, scelte a caso'],
-   ['AIR','9','Tre unità, scelte a caso']
+   ['SUB / AIR ordinario','0–3','Nessuna'],
+   ['SUB / AIR ordinario','4–6','Una unità, scelta a caso'],
+   ['SUB / AIR ordinario','7–8','Due unità, scelte a caso'],
+   ['AIR ordinario','9','Tre unità, scelte a caso'],
+   ['AIR con CV1 effettiva = 8','0–6','Nessuna'],
+   ['AIR con CV1 effettiva = 8','7–8','Una unità, scelta a caso'],
+   ['AIR con CV1 effettiva = 8','9','Due unità, scelte a caso']
   ]);
   bullets(body,['Un tiro escluso dalle condizioni non viene eseguito (probabilità 0%).','Le caselle vuote o indisponibili non sono sostituite con altre navi del catalogo durante l’estrazione. Una squadra può quindi uscire con meno unità del massimo previsto, anche solo con unità delle caselle aggiuntive.','La scelta casuale non ripete le caselle; uno stesso modello aereo può essere presente in più caselle. Una squadra già uscita non può uscire nuovamente.']);
  });
@@ -1447,9 +1450,9 @@ function renderRules(p){const row=make('div','row');
    ['SUB','Sempre','1–8','37,5%','37,5%','25%','0%'],
    ['CV1','Sempre','1–8','62,5%','—','—','37,5% gruppo'],
    ['AIR','CV1 non effettivamente uscita con tiro 8','0–9','40%','30%','20%','10%'],
-   ['AIR','CV1 effettivamente uscita con tiro 8','—','100%','0%','0%','0%']
+   ['AIR','CV1 effettivamente uscita con tiro 8','0–9','70%','20%','10%','0%']
   ]);
-  bullets(body,['Se nel catalogo esiste almeno una CV operativa, CV1 richiede una portaerei operativa assegnata nel Porto. Se non è assegnata, il gruppo resta vuoto.','Se non esiste alcuna CV operativa nel catalogo, CV1 diventa Supporto Extra No CV: fino a un TB e un DB terrestri o imbarcabili, assegnati alle due caselle previste.','La regola che esclude AIR con tiro CV1 = 8 vale anche per il Supporto Extra No CV effettivamente uscito. AIR può comunque essere rivalutato tra i rinforzi.']);
+  bullets(body,['Se nel catalogo esiste almeno una CV operativa, CV1 richiede una portaerei operativa assegnata nel Porto. Se non è assegnata, il gruppo resta vuoto.','Se non esiste alcuna CV operativa nel catalogo, CV1 diventa Supporto Extra No CV: fino a un TB e un DB terrestri o imbarcabili, assegnati alle due caselle previste.','La probabilità ridotta di AIR con tiro CV1 = 8 vale anche per il Supporto Extra No CV effettivamente uscito: 0–6 nessuna, 7–8 una, 9 due. AIR può comunque essere rivalutato tra i rinforzi con le probabilità ordinarie se non è già uscito.']);
   note(body,'Il totale della prima ondata è la somma dei punti delle unità estratte prima dei rinforzi. Nel raro caso in cui sia zero, per compatibilità con il calcolo Nhost viene registrato il totale finale.');
  });
  add('4 · Rinforzi: ordine e condizioni',body=>{

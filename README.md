@@ -1,4 +1,4 @@
-# Campagna W@S Mediterraneo — v1.81 (Nhost)
+# Campagna W@S Mediterraneo — v1.82 (Nhost)
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.
@@ -14,6 +14,9 @@ Nessun Google Apps Script attivo e nessun servizio a pagamento richiesto da ques
 
 ## Struttura del repository
 Vedere [docs/REPOSITORY.md](docs/REPOSITORY.md) per la divisione common/axis/allies, l’ordine dei fogli di stile e l’inventario. Avvio da index.html, senza build.
+
+## Novità v1.82
+- Regola C: nella prima ondata, con CV1 effettivamente uscita con tiro 8, AIR usa tiro 0–9: 0–6 nessuna unità (70%), 7–8 una (20%), 9 due (10%), mai tre. Resta valida anche per Supporto Extra No CV. AIR ordinario e IFAIR invariati; regolamento e log coerenti. Nessuna modifica alle formazioni già salvate o a Nhost.
 
 ## Novità v1.81
 - Battaglia: gli esiti vengono attribuiti all'esemplare identificato dalla posizione nel gruppo, non alla prima unità con lo stesso nome. Corrette le selezioni degli aerei duplicati sulla portaerei, anche nell'ultima casella e nei rinforzi. Il formato dei dati Nhost, le formazioni esistenti, il motore di estrazione e le autorizzazioni non cambiano. Nessuna nuova migrazione SQL richiesta.
