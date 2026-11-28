@@ -215,3 +215,9 @@ for(const a of naval179.slice(0,3)){assert.equal(airBases179.aircraftAllowedInSl
 assert.equal(airBases179.aircraftAllowedInSlot(naval179[3],'AIR',0,false,null),true);
 assert.deepEqual(airBases179.carrierOnlySupportSlots({aerei:naval179,porto:{AIR:['CV-only','Dual','Flag','String flag'],CV1:['','CV-only']}}),[{index:0,name:'CV-only'},{index:2,name:'Flag'},{index:3,name:'String flag'}]);
 assert(mainSource.includes("'Sovrascrivi'")&&apiSource.includes('campaign_overwrite_save'));
+
+// v1.80 — richieste separate: nessuna cancellazione diretta tramite saveBattle.
+assert(mainSource.includes("'Annulla battaglia'")&&mainSource.includes('requestBattleCancel(model.stateRevision)'));
+assert(mainSource.includes("r.request_kind==='cancel'")&&mainSource.includes('cancel?resolveBattleCancel:resolveBattleRedraw'));
+assert(!mainSource.includes('storeBattle(null)'));
+assert(apiSource.includes('campaign_request_battle_cancel')&&apiSource.includes('campaign_resolve_battle_cancel'));

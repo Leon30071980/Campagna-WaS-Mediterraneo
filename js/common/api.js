@@ -48,26 +48,27 @@ async function graphPost(token, body, mutation=false, timeoutMs=25000) {
   }finally{clearTimeout(timer);}
 }
 async function requestWithToken(token,query){return graphPost(token,JSON.stringify({query}));}
-let snapshotStatusSupported=true,redrawSupported=true;
-const REDRAW_FIELDS = `campaign_battle_redraw_requests(where:{status:{_in:["pending","approved"]}}) { id campaign_id turn_index requested_by status }`;
+let snapshotStatusSupported=true,redrawSupported=true,cancelSupported=true;
+const redrawFields = () => `campaign_battle_redraw_requests(where:{status:{_in:["pending","approved"]}}) { id campaign_id turn_index requested_by status ${cancelSupported?'request_kind':''} }`;
 function redrawRows(data,campaign){return (data?.campaign_battle_redraw_requests||[]).filter(r=>r.campaign_id===campaign?.id&&Number(r.turn_index)===Number(campaign?.turn_index));}
-function redrawWatchKey(rows){return JSON.stringify((rows||[]).map(r=>[r.id,r.status]).sort((a,b)=>a[0].localeCompare(b[0])));}
+function redrawWatchKey(rows){return JSON.stringify((rows||[]).map(r=>[r.id,r.status,r.request_kind]).sort((a,b)=>a[0].localeCompare(b[0])));}
 
 export async function loadCampaign() {
   let token = await getAccessToken();
   if (!token) throw new Error('Accedere con un account di fazione.');
   const load=async()=>{
     let query=snapshotStatusSupported?STATE_QUERY:STATE_QUERY.replace('created_at restorable','created_at');
-    if(redrawSupported)query=query.replace('query MyCampaignData {','query MyCampaignData { '+REDRAW_FIELDS);
+    if(redrawSupported)query=query.replace('query MyCampaignData {','query MyCampaignData { '+redrawFields());
     let response=await requestWithToken(token,query);
     if(response.expired){token=await refreshAccessToken(token);response=await requestWithToken(token,query);}
     return response;
   };
   let response;
   // Migrazioni opzionali: il login rimane disponibile durante l'installazione.
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<4;attempt++){
     try{response=await load();break;}catch(e){
       if(snapshotStatusSupported&&/restorable/i.test(e.message)&&/field|campo|not found/i.test(e.message)){snapshotStatusSupported=false;continue;}
+      if(cancelSupported&&/request_kind/i.test(e.message)&&/field|campo|not found/i.test(e.message)){cancelSupported=false;continue;}
       if(redrawSupported&&/campaign_battle_redraw_requests/i.test(e.message)&&/field|campo|not found/i.test(e.message)){redrawSupported=false;continue;}
       throw e;
     }
@@ -93,6 +94,7 @@ export async function loadCampaign() {
     saves: data.campaign_snapshot_catalog || [],
     snapshotStatusSupported,
     redrawSupported,
+    cancelSupported:redrawSupported&&cancelSupported,
     redrawRequests:redrawRows(data,data.campaigns[0]),
     pendingRequest: data.campaign_restore_requests?.[0] || null,
     reports: (data.campaign_battle_reports || []).map(row=>({
@@ -168,6 +170,12 @@ export async function requestBattleRedraw(revision){
 }
 export async function resolveBattleRedraw(id,approve){
   return campaignMutation(`mutation($id:uuid!,$approve:Boolean!){campaign_resolve_battle_redraw(args:{p_request_id:$id,p_approve:$approve}){id status requested_by}}`,{id,approve},'campaign_resolve_battle_redraw');
+}
+export async function requestBattleCancel(revision){
+  return campaignMutation(`mutation($revision:bigint!){campaign_request_battle_cancel(args:{p_expected_revision:$revision}){id status requested_by request_kind}}`,{revision},'campaign_request_battle_cancel');
+}
+export async function resolveBattleCancel(id,approve){
+  return campaignMutation(`mutation($id:uuid!,$approve:Boolean!){campaign_resolve_battle_cancel(args:{p_request_id:$id,p_approve:$approve}){id status requested_by request_kind}}`,{id,approve},'campaign_resolve_battle_cancel');
 }
 export async function concludeBattle(revision) {
   const query=`mutation($revision:bigint!){
@@ -252,7 +260,7 @@ export function watchCampaign({ campaign, ownRevision, redrawRequests, onChange,
   let retryDelay = 1500, handshakeTimer = null, lastPoll = 0;
   let previousOwn=String(ownRevision??'');
   let previousRedraw=redrawWatchKey(redrawRequests);
-  const watchQuery = () => `query WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} campaign_side_states { campaign_id side revision } ${redrawSupported?REDRAW_FIELDS:''} }`;
+  const watchQuery = () => `query WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} campaign_side_states { campaign_id side revision } ${redrawSupported?redrawFields():''} }`;
   const watchSubscription = `subscription WatchCampaign { ${CAMPAIGN_WATCH_FIELDS} }`;
   let previous = campaignWatchKey({ campaigns: [campaign] });
 

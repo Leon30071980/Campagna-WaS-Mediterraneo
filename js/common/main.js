@@ -2,15 +2,15 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.79';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.79';
+import { HEADER_AXIS } from '../axis/header.js?v=1.80';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.80';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
 import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=1.76';
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
-import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave } from './api.js?v=1.79';
+import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave, requestBattleCancel, resolveBattleCancel } from './api.js?v=1.80';
 import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR } from './battle-engine.js?v=1.79';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
@@ -165,7 +165,7 @@ function appendAircraftProfile(td,u){
  layout.append(info);td.append(layout);
 }
 function renderTabs(){const nav=$('tabs');nav.replaceChildren();for(const [id,label]of TABS){
- const b=make('button','');{const ico=tabIcon(id);if(ico)b.append(ico);}text(b,'span',label);if(id==='battaglia'&&incomingRedraw()){text(b,'span','!','redraw-tab-alert');b.title='Richiesta di nuova estrazione in attesa di autorizzazione';}b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===activeTab));b.onclick=()=>{if(activeTab!==id){activeTab=id;term='';catalogFilter='';catalogStatusFilter='';if(id==='navi')Object.assign(catalogSort.navi,{key:'fleetDefault',direction:1});}render();};nav.append(b);
+ const b=make('button','');{const ico=tabIcon(id);if(ico)b.append(ico);}text(b,'span',label);if(id==='battaglia'&&incomingRedraw()){text(b,'span','!','redraw-tab-alert');b.title='Richiesta di '+(incomingRedraw()?.request_kind==='cancel'?'annullamento battaglia':'nuova estrazione')+' in attesa di autorizzazione';}b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===activeTab));b.onclick=()=>{if(activeTab!==id){activeTab=id;term='';catalogFilter='';catalogStatusFilter='';if(id==='navi')Object.assign(catalogSort.navi,{key:'fleetDefault',direction:1});}render();};nav.append(b);
  $('p-'+id).classList.toggle('on',id===activeTab);
 }}
 const FLEET_TYPE_LABELS=Object.freeze({BB:'Corazzate',BC:'Incrociatori da battaglia',CV:'Portaerei',CA:'Incrociatori pesanti',CL:'Incrociatori leggeri',DD:'Cacciatorpediniere e scorta',SUB:'Sommergibili',ALTRO:'Altre tipologie'});
@@ -1002,7 +1002,7 @@ function renderBattleReport(parent,data){
 function redrawRequests(m=model){return (m?.redrawRequests||[]).filter(r=>r.campaign_id===m.campaign.id&&Number(r.turn_index)===Number(m.campaign.turn_index)&&['pending','approved'].includes(r.status));}
 function ownRedraw(m=model){return redrawRequests(m).find(r=>r.requested_by===m?.side);}
 function incomingRedraw(m=model){return redrawRequests(m).find(r=>r.requested_by!==m?.side&&r.status==='pending');}
-function redrawKey(m){return JSON.stringify(redrawRequests(m).map(r=>[r.id,r.status]).sort((a,b)=>a[0].localeCompare(b[0])));}
+function redrawKey(m){return JSON.stringify(redrawRequests(m).map(r=>[r.id,r.status,r.request_kind]).sort((a,b)=>a[0].localeCompare(b[0])));}
 async function redrawAction(fn,success){
  saving=true;render();
  try{await fn();await refresh();toast(success);}
@@ -1012,20 +1012,22 @@ async function redrawAction(fn,success){
 function renderRedrawRequests(p){
  const requests=redrawRequests();
  if(!requests.length)return;
- const c=card('Autorizzazioni nuova estrazione'),body=make('div','nhost-card-body');
+ const c=card('Autorizzazioni battaglia'),body=make('div','nhost-card-body');
  for(const r of requests){
   const own=r.requested_by===model.side,faction=r.requested_by==='axis'?'Regia Marina':'Royal Navy';
+  const cancel=r.request_kind==='cancel',type=cancel?'annullamento battaglia':'nuova estrazione';
+  const resolve=cancel?resolveBattleCancel:resolveBattleRedraw;
   const line=make('div','redraw-request-line');
-  text(line,'strong',own?'La Sua richiesta':faction+' — richiesta di nuova estrazione');
-  note(line,r.status==='pending'?(own?'In attesa di autorizzazione. La formazione resta invariata.':'La fazione avversaria chiede il permesso di sostituire la propria formazione. Non vengono rivelati navi, seme o punti.'):own?'Autorizzazione ricevuta: una sola nuova estrazione.':'Autorizzazione concessa per una sola nuova estrazione.');
+  text(line,'strong',(own?'La Sua richiesta':faction+' — richiesta')+' di '+type);
+  note(line,r.status==='pending'?(own?'In attesa di autorizzazione. La formazione resta invariata.':cancel?'La fazione avversaria chiede di cancellare la propria formazione senza estrarne un’altra. La Sua formazione non sarà modificata.':'La fazione avversaria chiede il permesso di sostituire la propria formazione. Non vengono rivelati navi, seme o punti.'):own?'Autorizzazione ricevuta: una sola nuova estrazione.':'Autorizzazione concessa per una sola nuova estrazione.');
   const actions=make('div','nhost-actions');
-  if(!own&&r.status==='pending')appendAction(actions,'Autorizza nuova estrazione',async()=>{
-   if(!confirm('Autorizzare una sola nuova estrazione della formazione avversaria?'))return;
-   await redrawAction(()=>resolveBattleRedraw(r.id,true),'Nuova estrazione autorizzata.');
+  if(!own&&r.status==='pending')appendAction(actions,cancel?'Autorizza annullamento battaglia':'Autorizza nuova estrazione',async()=>{
+   if(!confirm(cancel?'Autorizzare la cancellazione della formazione avversaria e dei suoi esiti provvisori? Non sarà effettuata alcuna estrazione. La Sua formazione rimarrà invariata.':'Autorizzare una sola nuova estrazione della formazione avversaria?'))return;
+   await redrawAction(()=>resolve(r.id,true),cancel?'Battaglia avversaria annullata. Nessuna nuova estrazione.':'Nuova estrazione autorizzata.');
   },saving||!!model.pendingRequest,'btn primary');
   appendAction(actions,own?'Annulla richiesta':r.status==='approved'?'Revoca autorizzazione':'Rifiuta richiesta',async()=>{
    if(!confirm(own?'Annullare la propria richiesta?':r.status==='approved'?'Revocare l’autorizzazione non ancora utilizzata?':'Rifiutare la richiesta avversaria?'))return;
-   await redrawAction(()=>resolveBattleRedraw(r.id,false),own?'Richiesta annullata.':r.status==='approved'?'Autorizzazione revocata.':'Richiesta rifiutata.');
+   await redrawAction(()=>resolve(r.id,false),own?'Richiesta annullata.':r.status==='approved'?'Autorizzazione revocata.':'Richiesta rifiutata.');
   },saving,'btn sm danger');
   line.append(actions);body.append(line);
  }
@@ -1059,7 +1061,7 @@ function renderBattle(p){
     try{await storeBattle(generateBattle(model.state,model.campaign.turn_index,seed));}
     catch(e){toast(e.message,true);}
    },blocked);
-  }else if(req?.status==='approved'){
+  }else if(req?.status==='approved'&&req.request_kind!=='cancel'){
    appendAction(toolbar,'Genera nuova formazione autorizzata',async()=>{
     if(!confirm('Utilizzare l’autorizzazione? La nuova estrazione sostituisce la formazione e gli esiti registrati.'))return;
     const seed=new Uint32Array(1);do{crypto.getRandomValues(seed);}while(seed[0]===Number(b.seed));
@@ -1067,14 +1069,19 @@ function renderBattle(p){
     catch(e){toast(e.message,true);}
    },blocked,'btn primary');
   }else if(req?.status==='pending'){
-   note(toolbar,'Nuova estrazione in attesa di approvazione. La formazione attuale resta valida.');
+   note(toolbar,(req.request_kind==='cancel'?'Annullamento battaglia':'Nuova estrazione')+' in attesa di approvazione. La formazione attuale resta valida.');
   }else{
    appendAction(toolbar,'Richiedi nuova estrazione',async()=>{
     if(!confirm('Chiedere alla fazione avversaria il permesso di estrarre una nuova formazione?'))return;
     await redrawAction(()=>requestBattleRedraw(model.stateRevision),'Richiesta di nuova estrazione inviata.');
    },blocked||!model.redrawSupported,'btn primary');
+   appendAction(toolbar,'Annulla battaglia',async()=>{
+    if(!confirm('Richiedere alla fazione avversaria l’annullamento della Sua battaglia? Solo dopo l’approvazione verranno cancellati formazione, seme, log ed esiti provvisori, senza generare una nuova formazione.'))return;
+    await redrawAction(()=>requestBattleCancel(model.stateRevision),'Richiesta di annullamento battaglia inviata.');
+   },blocked||!model.cancelSupported,'btn sm danger');
+   if(model.redrawSupported&&!model.cancelSupported)note(toolbar,'Annullamento non ancora abilitato su Nhost (migrazioni 032–033).');
    if(!model.redrawSupported)note(toolbar,'Autorizzazioni non ancora abilitate su Nhost (migrazioni 028–029). La formazione non può essere sostituita.');
-   else note(toolbar,'Dopo la prima estrazione non è possibile cambiare seme o scartare la formazione senza autorizzazione.');
+   else note(toolbar,'La nuova estrazione e l’annullamento sono due richieste distinte. La formazione rimane invariata finché l’altra fazione non autorizza.');
   }
  }
  p.append(toolbar);
@@ -1112,7 +1119,7 @@ function renderBattle(p){
     catch(e){toast(e.message,true);}
     finally{saving=false;try{await refresh();}catch(e){toast(e.message,true);}}
    },!b||saving||!!ownRedraw(),'btn primary');
-   if(ownRedraw())note(inner,'Annullare la richiesta o utilizzare l’autorizzazione prima di modificare gli esiti o concludere.');
+   if(ownRedraw())note(inner,'Annullare la richiesta oppure attendere la decisione avversaria prima di modificare gli esiti o concludere. Per una nuova estrazione già autorizzata, utilizzare il consenso o annullare la richiesta.');
   }
  }else if(phase==='results'){
   const ownResult=model.results.find(r=>Number(r.turn_index)===Number(model.campaign.turn_index));
@@ -1366,7 +1373,7 @@ function renderManagement(p) {
 }
 
 function renderRules(p){const row=make('div','row');
- for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Solo in un nuovo reset con porto personalizzato, ciascuna fazione può stabilire una volta gli stati delle proprie navi in servizio. Entrambe devono confermare prima di iniziare. Dopo la conferma gli stati sono gestiti automaticamente dalle battaglie.','La prima formazione estratta è vincolante. Una nuova estrazione richiede l’autorizzazione esplicita dell’altra fazione, utilizzabile una sola volta. Non si può scartare una formazione già estratta o cambiarne il seme liberamente. Gli esiti possono essere registrati normalmente quando non vi sono richieste proprie in corso.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
+ for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Solo in un nuovo reset con porto personalizzato, ciascuna fazione può stabilire una volta gli stati delle proprie navi in servizio. Entrambe devono confermare prima di iniziare. Dopo la conferma gli stati sono gestiti automaticamente dalle battaglie.','La prima formazione estratta è vincolante. Una nuova estrazione richiede l’autorizzazione esplicita dell’altra fazione, utilizzabile una sola volta. Non si può scartare una formazione già estratta o cambiarne il seme liberamente. Annulla battaglia richiede un consenso distinto: all’approvazione viene cancellata soltanto la formazione della fazione richiedente, con seme, log ed esiti provvisori, senza nuova estrazione. La formazione avversaria e il turno rimangono invariati. Gli esiti possono essere registrati normalmente quando non vi sono richieste proprie in corso.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
   const c=card(title);c.style.flex='1 1 420px';const content=make('div','nhost-card-body');const ol=make('ol');for(const entry of entries)text(ol,'li',entry);content.append(ol);c.append(content);row.append(c);
  }
  p.append(row);
@@ -1533,16 +1540,16 @@ async function runLiveRefresh() {
   syncTimer=setTimeout(runLiveRefresh,900);return;
  }
  syncPending=false;syncWorking=true;
- const before={...model.campaign},side=model.side,beforeIncoming=incomingRedraw()?.id,beforeOwn=ownRedraw()?.status;
+ const before={...model.campaign},side=model.side,beforeIncoming=incomingRedraw()?.id,beforeOwn=ownRedraw()?.status,beforeKind=ownRedraw()?.request_kind,beforeBattle=!!model.state.battaglia;
  try{
   const applied=await refresh({live:true});
   if(!applied){if(model)syncPending=true;return;}
   syncRetryDelay=500;
   if(!model||model.side!==side)return;
   const after=model.campaign,enemy=side==='axis'?'allies':'axis';
-  if(incomingRedraw()?.id&&incomingRedraw()?.id!==beforeIncoming)toast('La fazione avversaria richiede una nuova estrazione. Aprire Battaglia.');
+  if(incomingRedraw()?.id&&incomingRedraw()?.id!==beforeIncoming)toast('La fazione avversaria richiede '+(incomingRedraw()?.request_kind==='cancel'?'un annullamento della battaglia':'una nuova estrazione')+'. Aprire Battaglia.');
   else if(ownRedraw()?.status==='approved'&&beforeOwn!=='approved')toast('Nuova estrazione autorizzata dalla fazione avversaria.');
-  else if(beforeOwn==='pending'&&!ownRedraw())toast('La richiesta di nuova estrazione non è più in attesa.');
+  else if(beforeOwn==='pending'&&!ownRedraw())toast(beforeKind==='cancel'?(beforeBattle&&!model.state.battaglia?'Annullamento autorizzato: formazione cancellata, nessuna nuova estrazione.':'La richiesta di annullamento non è più in attesa.'):'La richiesta di nuova estrazione non è più in attesa.');
   else if(Number(after.turn_index)>Number(before.turn_index))
    toast('Nuovo turno disponibile: '+(SEASONS[after.turn_index]||'campagna conclusa')+'.');
   else if(before.phase==='battle'&&after.phase==='results')
@@ -1579,7 +1586,7 @@ async function refresh({live=false}={}){
    queueLiveRefresh();return false;
  }
  const newSession=!old||old.side!==m.side||!$('p-porto');
- const changed=newSession||String(old.campaign.id)!==String(m.campaign.id)||String(old.campaign.revision)!==String(m.campaign.revision)||String(old.stateRevision)!==String(m.stateRevision)||redrawKey(old)!==redrawKey(m)||old.redrawSupported!==m.redrawSupported;
+ const changed=newSession||String(old.campaign.id)!==String(m.campaign.id)||String(old.campaign.revision)!==String(m.campaign.revision)||String(old.stateRevision)!==String(m.stateRevision)||redrawKey(old)!==redrawKey(m)||old.redrawSupported!==m.redrawSupported||old.cancelSupported!==m.cancelSupported;
  model=m;
  if(newSession){expandedHulls.clear();lastUpgradeAttempt='';upgradeNotice='';lastSeaAircraftAttempt='';seaAircraftNotice='';}
  await syncPortUpgrades(m,epoch,serial,live);
