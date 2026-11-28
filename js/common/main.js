@@ -2,15 +2,15 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot } from './aircraft-bases.js?v=1.76';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.76';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.76';
+import { HEADER_AXIS } from '../axis/header.js?v=1.77';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.77';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
 import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=1.76';
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
-import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest } from './api.js?v=1.76';
+import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort } from './api.js?v=1.77';
 import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR } from './battle-engine.js?v=1.76';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
@@ -66,7 +66,7 @@ function make(tag, className = '', content) { const x=document.createElement(tag
 function text(parent,tag,value,cls='') {const e=make(tag,cls,value);parent.append(e);return e;}
 function toast(message,isError=false){ const x=$('toast');x.textContent=message;x.style.color=isError?'var(--sunk)':'';x.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>x.classList.remove('on'),3800); }
 function themeApply(){if(theme)document.documentElement.setAttribute('data-theme',theme);else document.documentElement.removeAttribute('data-theme');}
-function showLogin(){ presence.stop();sessionEpoch++;refreshSerial++;stopLiveSync();saving=false;model=null;catalogStatusFilter='';expandedHulls.clear();lastSeaAircraftAttempt='';seaAircraftNotice='';delete document.body.dataset.side;$('command-root').replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;$('password').value='';document.title='Campagna Mediterraneo — Accesso';setAppFavicon(null); }
+function showLogin(){ presence.stop();sessionEpoch++;refreshSerial++;stopLiveSync();saving=false;model=null;portSetupDraft=null;catalogStatusFilter='';expandedHulls.clear();lastSeaAircraftAttempt='';seaAircraftNotice='';delete document.body.dataset.side;$('command-root').replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;$('password').value='';document.title='Campagna Mediterraneo — Accesso';setAppFavicon(null); }
 // Stessa tabella stagioni utilizzata dalla validazione SQL di Nhost.
 function campaignYear(){return CAMPAIGN_YEARS[Number(model.campaign.turn_index)] ?? 1940;}
 function catalogStatus(unit,ships=true){return ships?catalogShipStatus(unit,model.state.perdite,model.campaign.turn_index):catalogAircraftStatus(unit,model.campaign.turn_index);}
@@ -198,7 +198,7 @@ function card(title,tag=''){const c=make('div','card');const hd=make('h3');text(
 function note(p,message){text(p,'div',message,'nhost-info');}
 function summary(p,pairs){const grid=make('div','nhost-summary');for(const [l,val]of pairs){const box=make('div');text(box,'div',l,'k');text(box,'div',val,'v num');grid.append(box);}p.append(grid);}
 function sortedSquads(){const x=model.state.ui_squadre;const list=Array.isArray(x)?x:[];const fromDb=new Map(list.map(s=>[s.id,s]));const keys=new Set([...ORDER,...Object.keys(model.state.porto||{})]);return [...keys].map(id=>fromDb.get(id)||{id,nome:id,forma:'mista',nucleo:{n:2,cls:[]},scorta:{n:0,cls:[]}});}
-function canEdit(){return model && !saving && model.campaign.phase==='battle' && !model.campaign[model.side+'_concluded'] && !model.state.battaglia;}
+function canEdit(){return model && !saving && !portSetupOpen() && model.campaign.phase==='battle' && !model.campaign[model.side+'_concluded'] && !model.state.battaglia;}
 function cloneState(){return structuredClone(model.state);}
 function catalogMap(state=model.state){return new Map([...(state.navi||[]),...(state.aerei||[])].map(u=>[u.nome,u]));}
 function isShip(unit){return unit && Object.hasOwn(unit,'cls');}
@@ -419,7 +419,74 @@ function slotCard(container,s,names){
   if(!len)text(sq,'div','Nessuna casella configurata.','nhost-card-body nhost-muted');
   container.append(sq);
 }
+
+function portSetupOpen(){return ['pending','confirmed'].includes(model?.state?.scenario_port_setup?.status);}
+let portSetupDraft=null;
+function goToPort(){activeTab='porto';term='';catalogFilter='';catalogStatusFilter='';render();}
+function portSetupNotice(p){
+ const c=card('Configurazione iniziale del porto','In attesa');
+ const body=make('div','nhost-card-body');
+ const mine=model.state.scenario_port_setup?.status;
+ note(body,mine==='confirmed'?'La Sua configurazione è stata confermata e non può più essere modificata. Attendere la conferma dell’altra fazione.':'Impostare e confermare gli stati delle proprie navi nel Porto. Nessuna battaglia può iniziare prima di entrambe le conferme.');
+ if(activeTab!=='porto')appendAction(body,'Apri il Porto',goToPort,false,'btn primary');
+ c.append(body);p.append(c);
+}
+function renderInitialPort(p){
+ const marker=model.state.scenario_port_setup;
+ if(marker?.status!=='pending'){portSetupNotice(p);return;}
+ const c=card('Configurazione iniziale del porto',SEASONS[model.campaign.turn_index]);
+ const body=make('div','nhost-card-body initial-port-setup');
+ note(body,'Imposti lo stato degli scafi della Sua fazione in servizio nella stagione iniziale. Le navi non selezionate restano operative. Le navi in riparazione sono indisponibili nella stagione iniziale e nella successiva; rientrano secondo le regole automatiche. Le navi affondate sono escluse definitivamente.');
+ note(body,'La conferma è definitiva; nessun’altra modifica manuale dello stato sarà consentita. Entrambe le fazioni devono confermare prima di organizzare le squadre o generare battaglie. Le scelte non confermate restano in memoria durante la sessione, ma si perdono ricaricando la pagina.');
+ const key=[marker.id,model.side].join('|');
+ if(portSetupDraft?.key!==key)portSetupDraft={key,choices:new Map(),filter:''};
+ const draft=portSetupDraft;
+ const units=[...hullGroups(model.state.navi).values()].map(g=>currentHullVersion(g,model.campaign.turn_index)).filter(Boolean).sort((a,b)=>String(a.tipo).localeCompare(String(b.tipo),'it')||String(a.nome).localeCompare(String(b.nome),'it'));
+ const eligible=new Set(units.map(u=>u.nome));
+ for(const name of draft.choices.keys())if(!eligible.has(name))draft.choices.delete(name);
+ const tools=make('div','nhost-actions initial-port-tools');
+ const search=make('input','btn sm');search.type='search';search.placeholder='Cerca nave o tipo…';search.value=draft.filter;search.setAttribute('aria-label','Cerca nave o tipo');
+ tools.append(search);
+ const counts=make('strong','initial-port-counts');
+ tools.append(counts);body.append(tools);
+ const wrap=make('div','initial-port-scroll'),table=make('table','initial-port-table');
+ const head=make('thead'),header=make('tr');
+ for(const label of ['Nave','Tipo','Stato iniziale'])text(header,'th',label);
+ head.append(header);table.append(head);
+ const tbody=make('tbody');const rows=[];
+ const updateCounts=()=>{let sunk=0,damaged=0;for(const v of draft.choices.values()){if(v==='affondata')sunk++;if(v==='danneggiata')damaged++;}counts.textContent='Operative: '+(units.length-sunk-damaged)+' · In riparazione: '+damaged+' · Affondate: '+sunk;};
+ const applyFilter=()=>{const q=draft.filter.trim().toLocaleLowerCase('it');for(const r of rows)r.row.hidden=!!q&&!r.match.includes(q);};
+ for(const unit of units){
+  const tr=make('tr');text(tr,'td',unit.nome);text(tr,'td',unit.tipo);
+  const td=make('td'),sel=make('select','btn sm initial-port-state');
+  sel.setAttribute('aria-label','Stato iniziale '+unit.nome);
+  for(const [value,label] of [['attiva','Operativa'],['danneggiata','In riparazione'],['affondata','Affondata / distrutta']]){const opt=make('option','',label);opt.value=value;sel.append(opt);}
+  sel.value=draft.choices.get(unit.nome)||'attiva';sel.dataset.status=sel.value;sel.disabled=saving||!!model.pendingRequest;
+  sel.onchange=()=>{if(sel.value==='attiva')draft.choices.delete(unit.nome);else draft.choices.set(unit.nome,sel.value);sel.dataset.status=sel.value;updateCounts();};
+  td.append(sel);tr.append(td);tbody.append(tr);rows.push({row:tr,match:(unit.nome+' '+unit.tipo).toLocaleLowerCase('it')});
+ }
+ if(!units.length){const tr=make('tr'),td=text(tr,'td','Nessuno scafo in servizio nella stagione selezionata.');td.colSpan=3;tbody.append(tr);}
+ table.append(tbody);wrap.append(table);body.append(wrap);
+ search.oninput=()=>{draft.filter=search.value;applyFilter();};
+ applyFilter();updateCounts();
+ const actions=make('div','nhost-actions');
+ appendAction(actions,'Tutte operative',()=>{if(!confirm('Azzerare le selezioni non ancora confermate?'))return;draft.choices.clear();render();},saving||!!model.pendingRequest,'btn sm');
+ appendAction(actions,'Conferma definitivamente il porto',async()=>{
+  if(!confirm('Confermare definitivamente gli stati iniziali? Dopo questa conferma non potrà più modificarli.'))return;
+  const losses=Object.fromEntries([...draft.choices].filter(([name])=>eligible.has(name)));
+  const revision=model.stateRevision;
+  saving=true;render();
+  try{await confirmInitialPort(losses,revision);portSetupDraft=null;await refresh();toast('Configurazione iniziale confermata.');}
+  catch(e){toast(e.message,true);try{await refresh();}catch(err){toast(err.message,true);}}
+  finally{saving=false;if(model)render();}
+ },saving||!!model.pendingRequest,'btn primary');
+ body.append(actions);
+ if(model.pendingRequest)note(body,'Completare o rifiutare la richiesta di reset/ripristino in Gestione campagna prima di confermare.');
+ c.append(body);p.append(c);
+}
+
 function renderPort(p){
+ if(portSetupOpen()){renderInitialPort(p);return;}
  portUpgradeWarning(p);
   const info=make('div','row');info.style.marginBottom='14px';
   const duplicate=duplicateHull(model.state);if(duplicate)note(p,'Attenzione: scafo duplicato nel porto ('+duplicate+'). Liberare le caselle duplicate prima di generare una battaglia.');
@@ -732,7 +799,7 @@ function renderCatalog(p,tab){
  sel.onchange=()=>{catalogFilter=sel.value;update();};if(stateSel)stateSel.onchange=()=>{catalogStatusFilter=stateSel.value;update();};search.oninput=()=>{term=search.value;update();};update();
 }
 // Solo la fazione proprietaria puo modificare la propria battaglia prima di concluderla.
-function canEditBattle(){return model&&!saving&&model.campaign.phase==='battle'&&!model.campaign[model.side+'_concluded'];}
+function canEditBattle(){return model&&!saving&&!portSetupOpen()&&model.campaign.phase==='battle'&&!model.campaign[model.side+'_concluded'];}
 function damageFromBattle(b){return (b?.gruppi||[]).flatMap(g=>g.unita||[]).reduce((s,u)=>
  s+(u.esito==='affondata'?Number(u.pt):u.esito==='danneggiata'?Number(u.pt)/2:0),0);}
 function appendAction(parent,label,handler,disabled=false,klass='btn sm'){
@@ -924,6 +991,7 @@ function renderBattleReport(parent,data){
  content.append(totals);outer.append(content);parent.append(outer);
 }
 function renderBattle(p){
+ if(portSetupOpen()){portSetupNotice(p);return;}
  const b=model.state.battaglia;
  const phase=model.campaign.phase;
  const mineConcluded=!!model.campaign[model.side+'_concluded'];
@@ -1079,6 +1147,7 @@ function renderManagement(p) {
   const warning=make('div','nhost-status nhost-synced','Dati privati Nhost · Le formazioni avversarie diventano consultabili soltanto nei rapporti delle battaglie concluse. Le due fazioni avanzano insieme.');cb.append(warning);
   connection.append(cb);p.append(connection);
   const pending=model.pendingRequest;
+  if(portSetupOpen())portSetupNotice(p);
   const intro=card('Campagna attiva','Salvataggio automatico');
   const ib=make('div','nhost-card-body');
   const groups=groupSnapshots(model.saves);
@@ -1123,7 +1192,7 @@ function renderManagement(p) {
     const label=manualSnapshotLabel(name.value);if(!label){toast('Inserire un nome valido, massimo '+(SNAPSHOT_LABEL_MAX-MANUAL_PREFIX.length)+' caratteri.',true);return;}
     saving=true;try{await createCampaignSave(label);await refresh();toast('Punto di ripristino creato.');}
     catch(e){toast(e.message,true);}finally{saving=false;if(model)render();}
-  },saving||!!pending,'btn primary');createBody.append(newRow);create.append(createBody);p.append(create);
+  },saving||!!pending||portSetupOpen(),'btn primary');if(portSetupOpen())note(createBody,'Creazione dei punti di ripristino sospesa finché entrambe le configurazioni iniziali non sono confermate.');createBody.append(newRow);create.append(createBody);p.append(create);
 
   const archive=card('Archivio punti di ripristino',String(model.saves.length));const archiveBody=make('div','nhost-card-body');
   note(archiveBody,'Il ripristino sostituisce la campagna attiva con la copia selezionata e richiede l’approvazione di entrambe le fazioni. Eliminare una copia non elimina la campagna attiva.');
@@ -1212,19 +1281,24 @@ function renderManagement(p) {
   }
 
   const reset=card('Reset / nuova campagna');const rb=make('div','nhost-card-body');
-  note(rb,'Il reset azzera porto, perdite, storico, battaglie e punteggi, mantenendo cataloghi e squadre. Selezioni la stagione: dopo il reset, se parte da un turno successivo al primo, ciascuna fazione potrà impostare il proprio punteggio iniziale prima della battaglia.');
+  note(rb,'Il reset azzera porto, perdite, storico, battaglie e punteggi, mantenendo cataloghi e squadre. Scelga la stagione e se partire con tutte le navi in servizio operative oppure personalizzare gli stati navali iniziali. Entrambe le fazioni devono approvare il reset.');
   const controls=make('div','nhost-actions');const start=make('select','btn sm');
   SEASONS.forEach((season,index)=>{const o=make('option','',season);o.value=String(index);start.append(o);});
-  start.value='0';controls.append(start);
-  appendAction(controls,'Richiedi reset della campagna',async()=>{
-    if(!confirm('Richiedere una NUOVA campagna da '+SEASONS[Number(start.value)]+'? Occorre anche la conferma avversaria.'))return;
-    saving=true;try{await requestCampaignReset(Number(start.value));await refresh();toast('Richiesta di reset inviata.');}
+  start.value='0';start.setAttribute('aria-label','Stagione iniziale');controls.append(start);
+  const mode=make('select','btn sm');mode.setAttribute('aria-label','Vuole personalizzare lo stato iniziale del porto?');
+  for(const [value,label] of [['','Modificare lo stato iniziale del porto?'],['standard','No — porto standard'],['custom','Sì — porto personalizzato']]){const o=make('option','',label);o.value=value;mode.append(o);}
+  controls.append(mode);
+  const requestButton=appendAction(controls,'Richiedi reset della campagna',async()=>{
+    if(!mode.value)return;
+    const custom=mode.value==='custom';
+    if(!confirm('Richiedere una NUOVA campagna da '+SEASONS[Number(start.value)]+' con '+(custom?'porto personalizzato':'porto standard')+'? Occorre anche la conferma avversaria.'))return;
+    saving=true;try{await requestCampaignReset(Number(start.value),custom);await refresh();toast('Richiesta di reset inviata.');}
     catch(e){toast(e.message,true);}finally{saving=false;if(model)render();}
-  },saving||!!pending,'btn sm danger');rb.append(controls);reset.append(rb);p.append(reset);
+  },true,'btn sm danger');mode.onchange=()=>{requestButton.disabled=!mode.value||saving||!!pending;};rb.append(controls);reset.append(rb);p.append(reset);
 }
 
 function renderRules(p){const row=make('div','row');
- for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
+ for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Solo in un nuovo reset con porto personalizzato, ciascuna fazione può stabilire una volta gli stati delle proprie navi in servizio. Entrambe devono confermare prima di iniziare. Dopo la conferma gli stati sono gestiti automaticamente dalle battaglie.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
   const c=card(title);c.style.flex='1 1 420px';const content=make('div','nhost-card-body');const ol=make('ol');for(const entry of entries)text(ol,'li',entry);content.append(ol);c.append(content);row.append(c);
  }
  p.append(row);

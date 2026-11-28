@@ -182,8 +182,13 @@ export async function deleteCampaignSave(snapshotId) {
 export async function requestCampaignLoad(snapshotId) {
   return campaignMutation(`mutation($id:uuid!){campaign_request_load(args:{p_snapshot_id:$id}){id status requested_by axis_approved allies_approved}}`,{id:snapshotId},'campaign_request_load');
 }
-export async function requestCampaignReset(turnIndex) {
-  return campaignMutation(`mutation($turn:Int!){campaign_request_reset(args:{p_start_turn:$turn}){id status requested_by axis_approved allies_approved}}`,{turn:turnIndex},'campaign_request_reset');
+export async function requestCampaignReset(turnIndex,custom=false) {
+  if(!custom)return campaignMutation(`mutation($turn:Int!){campaign_request_reset(args:{p_start_turn:$turn}){id status requested_by axis_approved allies_approved}}`,{turn:turnIndex},'campaign_request_reset');
+  try{return await campaignMutation(`mutation($turn:Int!){campaign_request_custom_reset(args:{p_start_turn:$turn}){id status requested_by axis_approved allies_approved}}`,{turn:turnIndex},'campaign_request_custom_reset');}
+  catch(e){if(/campaign_request_custom_reset/i.test(e.message)&&/not found|field|campo/i.test(e.message))throw new Error('Porto personalizzato non ancora abilitato su Nhost: completare le migrazioni 026 e 027. Nessun reset richiesto.');throw e;}
+}
+export async function confirmInitialPort(losses,revision){
+  return campaignMutation(`mutation($losses:jsonb!,$revision:bigint!){campaign_confirm_initial_port(args:{p_losses:$losses,p_expected_revision:$revision}){side revision state updated_at}}`,{losses,revision},'campaign_confirm_initial_port');
 }
 export async function setScenarioScore(score) {
   return campaignMutation(`mutation($score:numeric!){campaign_set_scenario_score(args:{p_score:$score}){side revision}}`,{score},'campaign_set_scenario_score');

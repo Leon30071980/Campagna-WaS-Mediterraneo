@@ -1,4 +1,4 @@
-# Campagna W@S Mediterraneo — v1.76 (Nhost)
+# Campagna W@S Mediterraneo — v1.77 (Nhost)
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.
@@ -14,6 +14,10 @@ Nessun Google Apps Script attivo e nessun servizio a pagamento richiesto da ques
 
 ## Struttura del repository
 Vedere [docs/REPOSITORY.md](docs/REPOSITORY.md) per la divisione common/axis/allies, l’ordine dei fogli di stile e l’inventario. Avvio da index.html, senza build.
+
+## Novità v1.77
+- Reset con scelta tra porto standard e personalizzato. Dopo doppia approvazione, editor privato dello stato iniziale degli scafi in servizio, conferma atomica e irrevocabile per fazione, blocco delle battaglie fino alla conferma di entrambe. Stati gestiti dal motore originale dopo la configurazione; le riparazioni iniziali seguono la finestra originale dal turno di partenza. I reset standard continuano a usare la mutation esistente.
+- Attivazione del porto personalizzato: migrazione privata Nhost 026 e configurazione Hasura 027, da applicare separatamente. Nessuna modifica dei dati correnti al deploy frontend; senza migrazione il reset personalizzato non viene inviato. Login e riferimenti del modulo auth v1.76 invariati.
 
 ## Novità v1.76
 - Corretto il disallineamento delle URL dei moduli ES: main e API condividono la stessa istanza del modulo auth (e config). Ripristinato il passaggio della sessione di login alle API. Regolamento ingrandito della v1.75 mantenuto; nessuna modifica al database.

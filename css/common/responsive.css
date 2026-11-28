@@ -486,3 +486,17 @@ body[data-side] #p-regole .battle-rules-number{width:30px;height:30px;}
 body[data-side] #p-regole .nhost-card-body>ol{padding-inline-start:25px;}
 body[data-side] #p-regole .nhost-card-body>ol li+li{margin-top:7px;}
 @media(max-width:520px){body[data-side] #p-regole .battle-rules-table{min-width:520px;}}
+
+/* v1.77 — configurazione iniziale del porto, comune alle fazioni. */
+body[data-side] .initial-port-setup{display:flex;flex-direction:column;gap:12px;}
+body[data-side] .initial-port-tools input{min-width:min(100%,240px);}
+body[data-side] .initial-port-counts{font-size:15px;overflow-wrap:anywhere;}
+body[data-side] .initial-port-scroll{overflow:auto;max-height:65vh;max-width:100%;border:1px solid var(--line);border-radius:6px;}
+body[data-side] .initial-port-table{width:100%;border-collapse:collapse;font-size:16px;}
+body[data-side] .initial-port-table th,body[data-side] .initial-port-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line-soft);}
+body[data-side] .initial-port-table th{position:sticky;top:0;z-index:1;background:var(--surface2,var(--surface));}
+body[data-side] .initial-port-table tr[hidden]{display:none!important;}
+body[data-side] .initial-port-state{font-size:15px;max-width:100%;}
+body[data-side] .initial-port-state[data-status=affondata]{color:var(--sunk);font-weight:700;}
+body[data-side] .initial-port-state[data-status=danneggiata]{font-weight:700;}
+@media(max-width:520px){body[data-side] .initial-port-table th,body[data-side] .initial-port-table td{padding:7px 5px;}body[data-side] .initial-port-table{font-size:14px;}body[data-side] .initial-port-state{font-size:13px;}}
