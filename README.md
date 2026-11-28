@@ -1,4 +1,4 @@
-# Campagna W@S Mediterraneo — v1.82 (Nhost)
+# Campagna W@S Mediterraneo — v1.83 (Nhost)
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.
@@ -14,6 +14,9 @@ Nessun Google Apps Script attivo e nessun servizio a pagamento richiesto da ques
 
 ## Struttura del repository
 Vedere [docs/REPOSITORY.md](docs/REPOSITORY.md) per la divisione common/axis/allies, l’ordine dei fogli di stile e l’inventario. Avvio da index.html, senza build.
+
+## Novità v1.83
+- Battaglia: una formazione salvata sotto 150 o sopra 280 punti può essere riestratta con seme casuale nuovo senza consenso avversario. I limiti inclusivi, i 500 tentativi, le autorizzazioni per le formazioni in intervallo e per l'annullamento, e i salvataggi esistenti non cambiano. Le richieste pendenti vanno chiuse prima dell'estrazione libera. La conclusione fuori intervallo resta disponibile per evitare blocchi con porti insufficienti. Attivare SQL 034 sul Nhost già aggiornato a 032/033; nessuna modifica dei metadati Hasura.
 
 ## Novità v1.82
 - Solo Supporto Extra No CV (CV1/IFCV1, entrambe le fazioni): dopo l'attivazione con due aerei operativi, 60% uno scelto casualmente (30% per ciascuno) e 40% entrambi. Con una sola casella valida esce l'unico aereo. Portaerei operativa e gruppo imbarcato invariati; probabilità di attivazione, correttivi dei rinforzi e regola AIR ripristinata nella v1.81 invariati. Nuovo identificatore cache per distinguere questa v1.82 dalla precedente annullata. Nessuna migrazione Nhost.

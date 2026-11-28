@@ -2,8 +2,8 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.82-extra';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.82-extra';
+import { HEADER_AXIS } from '../axis/header.js?v=1.83';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.83';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
@@ -1038,9 +1038,11 @@ function renderRedrawRequests(p){
  c.append(body);p.append(c);
 }
 
+function battleOutsideLimits(b){return !!b&&typeof b.totale==='number'&&Number.isFinite(b.totale)&&(b.totale<BATTLE_LIMITS.min||b.totale>BATTLE_LIMITS.max);}
 function renderBattle(p){
  if(portSetupOpen()){portSetupNotice(p);return;}
  const b=model.state.battaglia;
+ const outsideLimits=battleOutsideLimits(b);
  const phase=model.campaign.phase;
  const mineConcluded=!!model.campaign[model.side+'_concluded'];
  const otherConcluded=!!model.campaign[(model.side==='axis'?'allies':'axis')+'_concluded'];
@@ -1073,9 +1075,19 @@ function renderBattle(p){
     catch(e){toast(e.message,true);}
    },blocked,'btn primary');
   }else if(req?.status==='pending'){
-   note(toolbar,(req.request_kind==='cancel'?'Annullamento battaglia':'Nuova estrazione')+' in attesa di approvazione. La formazione attuale resta valida.');
+   note(toolbar,(req.request_kind==='cancel'?'Annullamento battaglia':'Nuova estrazione')+' in attesa di approvazione. La formazione attuale resta invariata.');
+   if(outsideLimits)note(toolbar,'Per ripetere l’estrazione fuori limite senza consenso, annullare prima la richiesta in attesa.');
   }else{
-   appendAction(toolbar,'Richiedi nuova estrazione',async()=>{
+   if(outsideLimits){
+    appendAction(toolbar,'Nuova estrazione senza autorizzazione',async()=>{
+     if(!battleOutsideLimits(model.state.battaglia)||ownRedraw()){render();return;}
+     if(!confirm('La formazione è fuori dall’intervallo 150–280 punti. Tentare una nuova estrazione senza consenso avversario? La formazione attuale e i suoi esiti saranno sostituiti solo se il nuovo salvataggio riesce.'))return;
+     const seed=new Uint32Array(1);do{crypto.getRandomValues(seed);}while(seed[0]===Number(model.state.battaglia.seed));
+     try{await storeBattle(generateBattle(model.state,model.campaign.turn_index,seed[0]));}
+     catch(e){if(/non autorizzata/i.test(e.message))toast('Attivare su Nhost la migrazione 034 della v1.83. Nessuna formazione sostituita.',true);else toast(e.message,true);}
+    },blocked||!model.redrawSupported,'btn primary');
+    note(toolbar,'Formazione fuori limite ('+b.totale+' pt). Si può ripetere l’estrazione senza consenso avversario; una volta raggiunti 150–280 pt torna obbligatoria l’autorizzazione.');
+   }else appendAction(toolbar,'Richiedi nuova estrazione',async()=>{
     if(!confirm('Chiedere alla fazione avversaria il permesso di estrarre una nuova formazione?'))return;
     await redrawAction(()=>requestBattleRedraw(model.stateRevision),'Richiesta di nuova estrazione inviata.');
    },blocked||!model.redrawSupported,'btn primary');
@@ -1085,7 +1097,8 @@ function renderBattle(p){
    },blocked||!model.cancelSupported,'btn sm danger');
    if(model.redrawSupported&&!model.cancelSupported)note(toolbar,'Annullamento non ancora abilitato su Nhost (migrazioni 032–033).');
    if(!model.redrawSupported)note(toolbar,'Autorizzazioni non ancora abilitate su Nhost (migrazioni 028–029). La formazione non può essere sostituita.');
-   else note(toolbar,'La nuova estrazione e l’annullamento sono due richieste distinte. La formazione rimane invariata finché l’altra fazione non autorizza.');
+   else if(!outsideLimits)note(toolbar,'La nuova estrazione e l’annullamento sono due richieste distinte. La formazione rimane invariata finché l’altra fazione non autorizza.');
+   else note(toolbar,'Annullare definitivamente la formazione richiede comunque il consenso avversario.');
   }
  }
  p.append(toolbar);
@@ -1123,6 +1136,7 @@ function renderBattle(p){
     catch(e){toast(e.message,true);}
     finally{saving=false;try{await refresh();}catch(e){toast(e.message,true);}}
    },!b||saving||!!ownRedraw(),'btn primary');
+   if(outsideLimits&&!mineConcluded)note(inner,'Formazione fuori limite: è consigliata una nuova estrazione senza consenso. La conclusione resta possibile se il porto non consente una formazione nell’intervallo.');
    if(ownRedraw())note(inner,'Annullare la richiesta oppure attendere la decisione avversaria prima di modificare gli esiti o concludere. Per una nuova estrazione già autorizzata, utilizzare il consenso o annullare la richiesta.');
   }
  }else if(phase==='results'){
@@ -1377,7 +1391,7 @@ function renderManagement(p) {
 }
 
 function renderRules(p){const row=make('div','row');
- for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Solo in un nuovo reset con porto personalizzato, ciascuna fazione può stabilire una volta gli stati delle proprie navi in servizio. Entrambe devono confermare prima di iniziare. Dopo la conferma gli stati sono gestiti automaticamente dalle battaglie.','La prima formazione estratta è vincolante. Una nuova estrazione richiede l’autorizzazione esplicita dell’altra fazione, utilizzabile una sola volta. Non si può scartare una formazione già estratta o cambiarne il seme liberamente. Annulla battaglia richiede un consenso distinto: all’approvazione viene cancellata soltanto la formazione della fazione richiedente, con seme, log ed esiti provvisori, senza nuova estrazione. La formazione avversaria e il turno rimangono invariati. Gli esiti possono essere registrati normalmente quando non vi sono richieste proprie in corso.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
+ for(const [title,entries]of [['Regole della campagna',['Un’unica campagna e un unico turno condivisi fra Axis e Allies.','I cataloghi, i porti e le formazioni in corso restano privati; dopo entrambe le conclusioni il rapporto mostra le unità impegnate da entrambe le fazioni.','Navi affondate: perdita definitiva. Navi danneggiate: riparazione secondo le regole originali.','Solo in un nuovo reset con porto personalizzato, ciascuna fazione può stabilire una volta gli stati delle proprie navi in servizio. Entrambe devono confermare prima di iniziare. Dopo la conferma gli stati sono gestiti automaticamente dalle battaglie.','La prima formazione estratta nell’intervallo 150–280 punti è vincolante. Una nuova estrazione richiede l’autorizzazione esplicita dell’altra fazione, utilizzabile una sola volta. Eccezione: una formazione salvata sotto 150 o sopra 280 punti può essere sostituita con una nuova estrazione casuale senza consenso; quando rientra nell’intervallo, torna vincolante. Ogni estrazione mantiene il massimo di 500 tentativi. Eventuali richieste già in attesa vanno annullate prima della nuova estrazione libera; la conclusione fuori limite resta disponibile per porti che non permettono di rientrare nell’intervallo. Non si può scartare una formazione già estratta o cambiarne il seme liberamente. Annulla battaglia richiede un consenso distinto: all’approvazione viene cancellata soltanto la formazione della fazione richiedente, con seme, log ed esiti provvisori, senza nuova estrazione. La formazione avversaria e il turno rimangono invariati. Gli esiti possono essere registrati normalmente quando non vi sono richieste proprie in corso.','Aerei distrutti: contano come danno nella battaglia ma non vengono radiati permanentemente.','Base aerei: Terrestre solo da terra; Imbarcabile da terra o portaerei; Imbarcato solo su una portaerei operativa assegnata; Idrovolante mantiene gli impieghi originali. Gli slot di supporto senza portaerei escludono gli aerei Imbarcato.']],['Chiusura e sincronizzazione',['Ogni giocatore registra esclusivamente i danni subiti dalla propria flotta.','«Concludi battaglia» congela la formazione e i danni del giocatore.','Dopo entrambe le conclusioni il server calcola automaticamente i tre valori del nemico e i punteggi.','Il turno avanza soltanto quando entrambi premono «Pronto per il prossimo turno».']]]){
   const c=card(title);c.style.flex='1 1 420px';const content=make('div','nhost-card-body');const ol=make('ol');for(const entry of entries)text(ol,'li',entry);content.append(ol);c.append(content);row.append(c);
  }
  p.append(row);

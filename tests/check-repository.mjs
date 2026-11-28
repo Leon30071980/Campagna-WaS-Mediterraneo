@@ -251,3 +251,9 @@ assert.deepEqual(drawExtra(['TB','DB'],.999),['TB','DB']);
 assert.deepEqual(drawExtra(['TB']),['TB']);
 assert.deepEqual(drawExtra([]),[]);
 assert(mainSource.includes("'62,5%','22,5%','15%','0%'"));
+
+// v1.83 — limiti inclusivi, eccezione solo per una formazione fuori intervallo.
+assert(mainSource.includes('Nuova estrazione senza autorizzazione'));
+assert(mainSource.includes('else appendAction(toolbar,\'Richiedi nuova estrazione\''));
+assert(mainSource.includes('b.totale<BATTLE_LIMITS.min||b.totale>BATTLE_LIMITS.max'));
+assert(mainSource.includes('Annullare definitivamente la formazione richiede comunque il consenso avversario.'));
