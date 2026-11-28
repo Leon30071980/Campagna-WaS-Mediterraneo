@@ -221,3 +221,22 @@ assert(mainSource.includes("'Annulla battaglia'")&&mainSource.includes('requestB
 assert(mainSource.includes("r.request_kind==='cancel'")&&mainSource.includes('cancel?resolveBattleCancel:resolveBattleRedraw'));
 assert(!mainSource.includes('storeBattle(null)'));
 assert(apiSource.includes('campaign_request_battle_cancel')&&apiSource.includes('campaign_resolve_battle_cancel'));
+
+// v1.81 — ogni esemplare identico conserva il proprio esito.
+const {withBattleUnitOutcome}=await import('../js/common/battle-engine.js');
+const repeatedPlanes={seed:42,gruppi:[{id:'AIR',unita:[{nome:'Sea Fighter',esito:'illesa',pt:6}]},{id:'CV1',unita:[{nome:'Carrier',esito:'illesa',pt:25},{nome:'Sea Fighter',esito:'illesa',pt:6},{nome:'Sea Fighter',esito:'illesa',pt:6},{nome:'Sea Fighter',esito:'illesa',pt:6}]},{id:'IFCV1',rinforzo:true,unita:[{nome:'Sea Fighter',esito:'illesa',pt:6},{nome:'Sea Fighter',esito:'illesa',pt:6}]}]};
+const lastDestroyed=withBattleUnitOutcome(repeatedPlanes,1,3,'affondata','CV1','Sea Fighter');
+assert.deepEqual(lastDestroyed.gruppi[1].unita.map(u=>u.esito),['illesa','illesa','illesa','affondata']);
+assert.equal(repeatedPlanes.gruppi[1].unita[3].esito,'illesa');
+assert.deepEqual(lastDestroyed.gruppi[0],repeatedPlanes.gruppi[0]);
+assert.deepEqual(lastDestroyed.gruppi[2],repeatedPlanes.gruppi[2]);
+const bothDestroyed=withBattleUnitOutcome(lastDestroyed,1,1,'affondata','CV1','Sea Fighter');
+assert.deepEqual(bothDestroyed.gruppi[1].unita.map(u=>u.esito),['illesa','affondata','illesa','affondata']);
+const lastRestored=withBattleUnitOutcome(bothDestroyed,1,3,'illesa','CV1','Sea Fighter');
+assert.deepEqual(lastRestored.gruppi[1].unita.map(u=>u.esito),['illesa','affondata','illesa','illesa']);
+const reinforcementDestroyed=withBattleUnitOutcome(lastRestored,2,1,'affondata','IFCV1','Sea Fighter');
+assert.deepEqual(reinforcementDestroyed.gruppi[2].unita.map(u=>u.esito),['illesa','affondata']);
+assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,3,'affondata','AIR','Sea Fighter'),/Formazione cambiata/);
+assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,4,'affondata','CV1','Sea Fighter'),/Formazione cambiata/);
+assert(!mainSource.includes('.unita.find(x=>x.nome===u.nome)'));
+assert(mainSource.includes('withBattleUnitOutcome(model.state.battaglia,groupIndex,unitIndex,value,g.id,u.nome)'));

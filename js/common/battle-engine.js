@@ -224,3 +224,14 @@ function unPassaggio() {
 
   return estraiConSeed(seed);
 }
+
+// v1.81 — gli aerei dello stesso modello possono occupare più caselle.
+// La posizione nel gruppo identifica l'esemplare senza cambiare il formato SQL.
+export function withBattleUnitOutcome(battle,groupIndex,unitIndex,outcome,groupId,unitName){
+ if(!Number.isInteger(groupIndex)||groupIndex<0||!Number.isInteger(unitIndex)||unitIndex<0||!['illesa','danneggiata','affondata'].includes(outcome))throw new Error('Casella o esito non valido.');
+ const group=battle?.gruppi?.[groupIndex],unit=group?.unita?.[unitIndex];
+ if(!unit||group.id!==groupId||unit.nome!==unitName)throw new Error('Formazione cambiata: ricaricare la battaglia.');
+ const units=[...group.unita];units[unitIndex]={...unit,esito:outcome};
+ const groups=[...battle.gruppi];groups[groupIndex]={...group,unita:units};
+ return {...battle,gruppi:groups};
+}

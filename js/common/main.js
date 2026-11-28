@@ -2,8 +2,8 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.80';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.80';
+import { HEADER_AXIS } from '../axis/header.js?v=1.81';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.81';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
@@ -11,7 +11,7 @@ import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalo
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
 import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave, requestBattleCancel, resolveBattleCancel } from './api.js?v=1.80';
-import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR } from './battle-engine.js?v=1.79';
+import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR, withBattleUnitOutcome } from './battle-engine.js?v=1.81';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
 
@@ -887,6 +887,7 @@ function appendBattleUnitVisual(row,unit,side){
 }
 
 function battleGroups(container,b,reinforcement){
+ const renderedRevision=model.stateRevision,renderedCampaignId=model.campaign.id,renderedTurn=model.campaign.turn_index;
  const groups=(b.gruppi||[]).filter(g=>!!g.rinforzo===reinforcement);
  const wave=make('div','battle-wave '+(reinforcement?'support':'primary'));
  const header=make('div','battle-wave-head');
@@ -896,10 +897,11 @@ function battleGroups(container,b,reinforcement){
  wave.append(header);
  if(!groups.length)text(wave,'div','Nessuna unità disponibile.','note');
  for(const g of groups){
+  const groupIndex=b.gruppi.indexOf(g);
   const block=make('div','force-sq');const h=make('div','hd');
   text(h,'span',g.squadra,'nm');text(h,'span',g.modo==='completa'?'al completo':g.modo,'md');
   text(h,'span',String(g.pt)+' pt','tot num');block.append(h);
-  for(const u of g.unita){
+  for(const [unitIndex,u] of g.unita.entries()){
    const row=make('div','unit'+(u.esito==='affondata'?' is-sunk':u.esito==='danneggiata'?' is-hurt':''));
    const type=make('span','type-badge',u.tipo);type.style.background=COLORS[u.tipo]||'#555';row.append(type);
    appendBattleUnitVisual(row,u,model.side);
@@ -912,12 +914,14 @@ function battleGroups(container,b,reinforcement){
     const button=make('button',css,label);button.type='button';button.disabled=!canEditBattle()||!!ownRedraw();
     button.setAttribute('aria-pressed',String(u.esito===value));
     button.onclick=async()=>{
-      if(u.esito===value||ownRedraw())return;
-      const next=structuredClone(model.state.battaglia);
-      const target=next.gruppi.find(x=>x.id===g.id)?.unita.find(x=>x.nome===u.nome);
-      if(!target)return;
-      target.esito=value;
-      try{await storeBattle(next);}catch{}
+      if(!canEditBattle()||u.esito===value||ownRedraw())return;
+      if(model.stateRevision!==renderedRevision||model.campaign.id!==renderedCampaignId||model.campaign.turn_index!==renderedTurn){
+       render();toast('La battaglia è stata aggiornata. Selezionare nuovamente l’esito.',true);return;
+      }
+      try{
+       const next=withBattleUnitOutcome(model.state.battaglia,groupIndex,unitIndex,value,g.id,u.nome);
+       await storeBattle(next);
+      }catch(e){if(!/Nhost|revisione/i.test(e.message))toast(e.message,true);}
     };
     seg.append(button);
    }
