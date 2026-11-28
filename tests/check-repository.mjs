@@ -240,3 +240,14 @@ assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,3,'affondata','AIR','Se
 assert.throws(()=>withBattleUnitOutcome(repeatedPlanes,1,4,'affondata','CV1','Sea Fighter'),/Formazione cambiata/);
 assert(!mainSource.includes('.unita.find(x=>x.nome===u.nome)'));
 assert(mainSource.includes('withBattleUnitOutcome(model.state.battaglia,groupIndex,unitIndex,value,g.id,u.nome)'));
+
+// v1.82 — supporto extra: 60/40 dopo attivazione; vera CV invariata.
+const {selectExtraAircraft}=await import('../js/common/battle-engine.js');
+const drawExtra=(available,...values)=>selectExtraAircraft(available,()=>{assert(values.length,'sorteggio inatteso');return values.shift();});
+assert.deepEqual(drawExtra(['TB','DB'],0,.1),['TB']);
+assert.deepEqual(drawExtra(['TB','DB'],.5999,.99),['DB']);
+assert.deepEqual(drawExtra(['TB','DB'],.6),['TB','DB']);
+assert.deepEqual(drawExtra(['TB','DB'],.999),['TB','DB']);
+assert.deepEqual(drawExtra(['TB']),['TB']);
+assert.deepEqual(drawExtra([]),[]);
+assert(mainSource.includes("'62,5%','22,5%','15%','0%'"));

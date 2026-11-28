@@ -15,6 +15,12 @@ export const SQUAD_ROLES=Object.freeze({
  CA2:'Incrociatori · Rinforzo prioritario',CA3:'Incrociatori · Rinforzo',
  CL2:'Incrociatori · Rinforzo I',CL3:'Incrociatori · Rinforzo II',CL4:'Gruppo speciale incrociatori'
 });
+// v1.82 (extra) — sorteggio condizionale dopo l'attivazione di CV1/IFCV1 senza CV operativa.
+export function selectExtraAircraft(available,random){
+ if(available.length<=1)return [...available];
+ const count=random()<0.6?1:2;
+ return count===2?[...available]:[available[Math.floor(random()*available.length)]];
+}
 export function hasRequiredEscort(groups){
  const units=groups.flatMap(g=>g.unita||[]);
  return !units.some(u=>['BB','BC','CV'].includes(u.tipo))||units.some(u=>u.tipo==='DD');
@@ -189,9 +195,16 @@ function unPassaggio() {
       riga.esito='rinforzo non disponibile (fattore '+Math.round(factor*100)+'%)';log.push(riga);return;
     }
     const attive = x => x.filter(n => disponibile(n));
-    let scelte = [];
+    let scelte = [],groupMode=esito.modo;
 
-    if (s.forma === "riserva") {
+    if(step.su==='CV1'&&!portaereiDisponibili()){
+      const available=attive(c.scorta||[]);
+      scelte=selectExtraAircraft(available,rng);
+      if(scelte.length){
+        groupMode=scelte.length<available.length?'parziale':'completa';
+        riga.esito=scelte.length===2?'supporto extra: entrambi gli aerei':available.length===2?'supporto extra: 1 aereo sorteggiato':'supporto extra: unico aereo disponibile';
+      }
+    } else if (s.forma === "riserva") {
       scelte = pescaN(attive(c.nucleo), esito.pesca || 1);
     } else if (esito.modo === "completa") {
       scelte = attive(c.nucleo).concat(attive(c.scorta || []));
@@ -214,11 +227,11 @@ function unPassaggio() {
     const pt = unita.reduce((a, u) => a + u.pt, 0);
     totale += pt;
     riga.unita = unita.map(u => u.nome);
-    gruppi.push({ id:step.id, squadra:nomeSq, modo:esito.modo, rinforzo:!!step.rinforzo, unita, pt });
+    gruppi.push({ id:step.id, squadra:nomeSq, modo:groupMode, rinforzo:!!step.rinforzo, unita, pt });
     log.push(riga);
   });
 
-  return { gruppi, log, tiri, totale, primaOndata: primaOndata || totale, engineVersion:'1.71' };
+  return { gruppi, log, tiri, totale, primaOndata: primaOndata || totale, engineVersion:'1.82-extra' };
 }
 
 

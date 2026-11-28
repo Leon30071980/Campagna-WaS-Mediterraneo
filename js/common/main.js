@@ -2,8 +2,8 @@ import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
 import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.81';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.81';
+import { HEADER_AXIS } from '../axis/header.js?v=1.82-extra';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.82-extra';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.76';
 import { shipProfile } from './ship-profiles.js?v=1.76';
@@ -11,7 +11,7 @@ import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalo
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
 import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave, requestBattleCancel, resolveBattleCancel } from './api.js?v=1.80';
-import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR, withBattleUnitOutcome } from './battle-engine.js?v=1.81';
+import { generateBattle, SQUAD_ROLES, REINFORCEMENT_BANDS, BATTLE_LIMITS, LIGHT_WAVE_HEAVY_FACTOR, withBattleUnitOutcome } from './battle-engine.js?v=1.82-extra';
 import { SEASONS } from './config.js?v=1.76';
 import { CAMPAIGN_YEARS, shipBase, isAvailable, assignedHullBases, duplicateHull, catalogShipStatus, fleetStatusTotals, catalogAircraftStatus, hullGroups, hullVersionNumber, visibleHullVersion, currentHullVersion, pendingPortModernizations, shipStatus, validateHullSchedule, planCancelModernization, hullDisplayName } from './fleet-rules.js?v=1.76';
 
@@ -1096,7 +1096,7 @@ function renderBattle(p){
   force.append(box);p.append(force);
   const results=card('Riepilogo danni');const detail=make('div','nhost-card-body');
   summary(detail,[['Totale in mare',b.totale],['Prima ondata',b.primaOndata],['Danni subiti',damageFromBattle(b)]]);
-  if(b.fuoriRange)note(detail,b.engineVersion==='1.71'?'Attenzione: limite 150–280 pt non raggiunto dopo 500 tentativi. Conservata la formazione valida più vicina all’intervallo.':'Attenzione: impossibile rispettare il limite 150–280 pt dopo 500 tentativi, come previsto dal motore originale.');
+  if(b.fuoriRange)note(detail,['1.71','1.82-extra'].includes(b.engineVersion)?'Attenzione: limite 150–280 pt non raggiunto dopo 500 tentativi. Conservata la formazione valida più vicina all’intervallo.':'Attenzione: impossibile rispettare il limite 150–280 pt dopo 500 tentativi, come previsto dal motore originale.');
   results.append(detail);p.append(results);
   battleRolls(p,b);
  }else if(phase==='battle'&&!mineConcluded){
@@ -1414,7 +1414,8 @@ function renderRules(p){const row=make('div','row');
    ['CA/CL','6–7','Fino a un incrociatore del nucleo + due unità delle caselle aggiuntive, scelte a caso'],
    ['CA/CL','8','Tutte le unità operative (fino a sei)'],
    ['CV1','0–5','Nessuna'],
-   ['CV1','6–8','Portaerei assegnata e tutti gli aerei imbarcati compatibili, oppure supporto extra senza CV'],
+   ['CV1 con CV operativa','6–8','Portaerei assegnata e tutti gli aerei imbarcati compatibili'],
+   ['CV1 senza CV operativa','6–8','Supporto Extra No CV: con due aerei disponibili, 60% uno a caso e 40% entrambi; con uno disponibile, sempre quello'],
    ['SUB / AIR','0–3','Nessuna'],
    ['SUB / AIR','4–6','Una unità, scelta a caso'],
    ['SUB / AIR','7–8','Due unità, scelte a caso'],
@@ -1445,11 +1446,12 @@ function renderRules(p){const row=make('div','row');
   heading(body,'C. Sommergibili, portaerei e supporto aereo');
   table(body,['Squadra','Condizione','Tiro','Nessuna','1 unità','2 unità','3 unità / gruppo'],[
    ['SUB','Sempre','1–8','37,5%','37,5%','25%','0%'],
-   ['CV1','Sempre','1–8','62,5%','—','—','37,5% gruppo'],
+   ['CV1','Con CV operativa','1–8','62,5%','—','—','37,5% gruppo'],
+   ['CV1','Senza CV operativa, due aerei disponibili','1–8 + sorteggio','62,5%','22,5%','15%','0%'],
    ['AIR','CV1 non effettivamente uscita con tiro 8','0–9','40%','30%','20%','10%'],
    ['AIR','CV1 effettivamente uscita con tiro 8','—','100%','0%','0%','0%']
   ]);
-  bullets(body,['Se nel catalogo esiste almeno una CV operativa, CV1 richiede una portaerei operativa assegnata nel Porto. Se non è assegnata, il gruppo resta vuoto.','Se non esiste alcuna CV operativa nel catalogo, CV1 diventa Supporto Extra No CV: fino a un TB e un DB terrestri o imbarcabili, assegnati alle due caselle previste.','La regola che esclude AIR con tiro CV1 = 8 vale anche per il Supporto Extra No CV effettivamente uscito. AIR può comunque essere rivalutato tra i rinforzi.']);
+  bullets(body,['Se nel catalogo esiste almeno una CV operativa, CV1 richiede una portaerei operativa assegnata nel Porto. Se non è assegnata, il gruppo resta vuoto.','Se non esiste alcuna CV operativa nel catalogo, CV1 diventa Supporto Extra No CV: fino a un TB e un DB terrestri o imbarcabili, assegnati alle due caselle previste. Quando il gruppo esce, con entrambi gli aerei operativi si estrae un solo aereo a caso nel 60% dei casi (30% ciascuno) oppure entrambi nel 40%. Con un solo aereo operativo esce quello, con nessuno il gruppo resta vuoto. Vale anche per IFCV1; una CV operativa continua a portare tutti gli aerei assegnati, compatibili e disponibili.','La regola che esclude AIR con tiro CV1 = 8 vale anche per il Supporto Extra No CV effettivamente uscito. AIR può comunque essere rivalutato tra i rinforzi.']);
   note(body,'Il totale della prima ondata è la somma dei punti delle unità estratte prima dei rinforzi. Nel raro caso in cui sia zero, per compatibilità con il calcolo Nhost viene registrato il totale finale.');
  });
  add('4 · Rinforzi: ordine e condizioni',body=>{
@@ -1468,7 +1470,7 @@ function renderRules(p){const row=make('div','row');
    ['11','CL3','Sempre','0–8','33,3%'],
    ['12','CL4','Sempre (gruppo speciale incrociatori)','0–8','33,3%']
   ]);
-  para(body,'Tiro 0–8: 66,7% nessuna, 22,2% parziale e 11,1% completa per BB e squadre miste. Per CV1: 66,7% nessuna e 33,3% gruppo completo. Tiro 6–8: 66,7% parziale e 33,3% completa per squadre miste. AIR con 0–9: 40% nessuna, 30% una, 20% due, 10% tre.');
+  para(body,'Tiro 0–8: 66,7% nessuna, 22,2% parziale e 11,1% completa per BB e squadre miste. Per CV1: 66,7% nessuna e 33,3% attivazione del gruppo, prima dei correttivi. Solo senza CV operativa, dopo l’attivazione con due aerei disponibili: 60% uno a caso, 40% entrambi. Tiro 6–8: 66,7% parziale e 33,3% completa per squadre miste. AIR con 0–9: 40% nessuna, 30% una, 20% due, 10% tre.');
   note(body,'I rinforzi possono portare eccezionalmente a più di due BB/BC nella formazione finale: il limite di due riguarda soltanto la prima ondata. Non esiste un tetto separato per il numero finale di BB.');
  });
  add('5 · Rinforzi: percentuali dopo i correttivi',body=>{
