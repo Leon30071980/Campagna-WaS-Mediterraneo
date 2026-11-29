@@ -1,4 +1,4 @@
-# Campagna W@S Mediterraneo — v1.83 (Nhost)
+# Campagna W@S Mediterraneo — v1.84 (Nhost)
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.
@@ -14,6 +14,9 @@ Nessun Google Apps Script attivo e nessun servizio a pagamento richiesto da ques
 
 ## Struttura del repository
 Vedere [docs/REPOSITORY.md](docs/REPOSITORY.md) per la divisione common/axis/allies, l’ordine dei fogli di stile e l’inventario. Avvio da index.html, senza build.
+
+## Novità v1.84
+- Profilo Newfoundland 1943 per la sottoclasse Crown Colony (Ceylon): WebP approvato (528 × 152, trasparenza preservata), derivato dal profilo Fiji con sostituzione localizzata della torre X con un impianto AA. Disponibile in catalogo, Porto, Battaglia e rapporti, anche per Ceylon e Uganda. Profilo Fiji e dati di gioco invariati. Nessuna migrazione Nhost.
 
 ## Novità v1.83
 - Battaglia: una formazione salvata sotto 150 o sopra 280 punti può essere riestratta con seme casuale nuovo senza consenso avversario. I limiti inclusivi, i 500 tentativi, le autorizzazioni per le formazioni in intervallo e per l'annullamento, e i salvataggi esistenti non cambiano. Le richieste pendenti vanno chiuse prima dell'estrazione libera. La conclusione fuori intervallo resta disponibile per evitare blocchi con porti insufficienti. Attivare SQL 034 sul Nhost già aggiornato a 032/033; nessuna modifica dei metadati Hasura.

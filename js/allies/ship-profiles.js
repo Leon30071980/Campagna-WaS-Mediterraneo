@@ -44,6 +44,11 @@ export const ALLIED_PROFILES=Object.freeze({
     "file": "cl_crown_colony",
     "length": 169.3
   },
+  "CL|Crown Colony (Ceylon)": {
+    "file": "cl_newfoundland",
+    "length": 169.3,
+    "variant": "Newfoundland 1943 (torre X sostituita da AA)"
+  },
   "CL|Dido": {
     "file": "cl_dido",
     "length": 156.1

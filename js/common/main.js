@@ -1,11 +1,11 @@
 import { createPresenceMonitor, createPresenceSound } from './presence.js?v=1.76';
 import { AIR_BASE_OPTIONS, aircraftBase, aircraftBaseLabel, setAircraftBase, selectedCarrier, aircraftAllowedInSlot, carrierOnlySupportSlots } from './aircraft-bases.js?v=1.79';
 import { aircraftProfile, aircraftKey, aircraftChoices } from './aircraft-profiles.js?v=1.76';
-import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.76';
-import { HEADER_AXIS } from '../axis/header.js?v=1.83';
-import { HEADER_ALLIES } from '../allies/header.js?v=1.83';
+import { portUnitImage, battleUnitImage } from './port-visual.js?v=1.84';
+import { HEADER_AXIS } from '../axis/header.js?v=1.84';
+import { HEADER_ALLIES } from '../allies/header.js?v=1.84';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
-import { localShipProfile } from './local-ship-profiles.js?v=1.76';
+import { localShipProfile } from './local-ship-profiles.js?v=1.84';
 import { shipProfile } from './ship-profiles.js?v=1.76';
 import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=1.76';
 import { historicalClass } from './historical-classes.js?v=1.76';

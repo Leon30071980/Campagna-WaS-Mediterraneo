@@ -47,3 +47,12 @@ assert(main.includes('appendBattleUnitVisual(line,unit,fleet.side)'),'miniature 
 assert(css.includes('/* v1.56 — miniature delle unità estratte')&&css.includes('.battle-unit-enlarged'),
  'anteprima zoom e stile condivisi');
 console.log('7 controlli Battaglia: miniature, tipo aereo/nave, fazioni, rapporti e zoom.');
+
+// v1.84 — sottoclasse Ceylon: profilo locale dedicato, Fiji invariata.
+for(const nome of ['NEWFOUNDLAND','CEYLON','UGANDA','NEWFOUNDLAND (II)']){
+ const unit={nome,tipo:'CL',cls:'C'};
+ const porto=portUnitImage(unit,'allies');
+ assert(porto?.local&&porto.src.includes('/cl_newfoundland.webp'),'profilo '+nome);
+ assert.equal(battleUnitImage(unit,'allies','axis',null)?.src,porto.src,'rapporto '+nome);
+}
+assert(portUnitImage({nome:'FIJI',tipo:'CL',cls:'C'},'allies')?.src.includes('/cl_crown_colony.webp'),'Fiji invariata');

@@ -1,5 +1,5 @@
 import { LOCAL_CLASSES, LENGTHS } from '../axis/ship-profiles.js?v=1.53';
-import { ALLIED_PROFILES, ALLIED_NAMED } from '../allies/ship-profiles.js?v=1.53';
+import { ALLIED_PROFILES, ALLIED_NAMED } from '../allies/ship-profiles.js?v=1.84';
 function alliedHullName(unit){return String(unit?.nome||'').trim().toUpperCase().replace(/^HMS\s+/, '').replace(/(?:\s*\((?:I|II|III|AA)\))+$/, '').trim();}
 // Tavole per specifica configurazione: chiave tipo|nome con suffisso (II)/(III).
 // Inserire esclusivamente profili realmente acquisiti; precedenza sul fallback.
