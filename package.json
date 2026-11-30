@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/check-repository.mjs"
+    "test": "node tests/check-repository.mjs",
+    "test:v2": "node tests/check-strategic-v2.mjs"
   }
 }
