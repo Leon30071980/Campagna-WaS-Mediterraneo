@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.1</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.1</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.2</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -332,7 +332,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.1';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.2';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -366,9 +366,13 @@ function chooseBase(id){const p=port(id);if(!p||p.owner!==model.row.side)return;
 // Private management: no snapshot or opposing plan is sent to the browser.
 function managementCanChange(m){return !dirty&&!busy&&m?.protocol==='management-v1'}
 function managementCanSwitch(m){return managementCanChange(m)&&m.safe===true&&(!m.request||m.request.stale===true)}
+function managementCanReset(m){return m?.resetAnyPhase===true&&!busy&&m.protocol==='management-v1'&&(!m.request||m.request.stale===true)}
+function managementCanApprove(m){return m?.request?.action==='reset'&&m.resetAnyPhase===true?!busy&&m.protocol==='management-v1'&&!m.request.stale:managementCanChange(m)&&m.safe===true&&!m.request?.stale}
 function managementAction(action,id,name){
  const m=model.own.management;
- if(!managementCanChange(m))throw Error('Salvare prima le modifiche locali del Porto e aggiornare lo stato.');
+ const resetAction=m?.resetAnyPhase===true&&(action==='request_reset'||(action==='approve'&&m.request?.action==='reset'));
+ if(resetAction){if(action==='request_reset'?!managementCanReset(m):!managementCanApprove(m))throw Error('Aggiornare le richieste prima di procedere.');if(dirty&&!confirm('Le modifiche locali non salvate verranno scartate se l’operazione riesce. Continuare?'))return;}
+ else if(!managementCanChange(m))throw Error('Salvare prima le modifiche locali del Porto e aggiornare lo stato.');
  const change={action};if(id)change.id=id;if(name!==undefined)change.name=name;
  return run(()=>mutate('manage',{change,rev:rev()}));
 }
@@ -384,7 +388,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.1 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.2 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -430,8 +434,9 @@ function managementView(g){
  interfaceCheckPanel(p);
  add(p,'p','Sessione strategica · '+SEASONS[turn()]+' · '+phases[model.own.phase]);
  if(m?.protocol!=='management-v1'){add(p,'p','Installare SQL 070 e configurare la relativa API Hasura.','note');return}
- if(dirty)add(p,'p','Salvare prima il piano modificato nella sezione Porto.','note');
- if(!m.safe)add(p,'p','Salvataggio, caricamento e reset disponibili prima delle conferme del piano oppure dopo la risoluzione e le riparazioni di entrambe le fazioni.','note');
+ if(dirty)add(p,'p','Per salvataggio e caricamento salvare prima il piano. Il reset può scartare le modifiche locali previa conferma.','note');
+ if(!m.safe)add(p,'p','Salvataggio e caricamento disponibili prima delle conferme del piano oppure a stagione consolidata. Il reset può essere richiesto anche durante una battaglia.','note');
+ if(m.resetAnyPhase!==true)add(p,'p','Per abilitare il reset in qualsiasi fase, installare SQL 075 (v2.2).','note');
  const enabled=managementCanChange(m),canSave=enabled&&m.safe,canSwitch=managementCanSwitch(m),pending=m.request&&!m.request.stale;
  const request=section(g,'Richieste di caricamento o reset',true);
  if(m.request){
@@ -443,7 +448,7 @@ function managementView(g){
  const buttons=add(request,'div',undefined,'row');
  if(own)button(buttons,'Annulla richiesta',()=>managementAction('cancel',q.id),'sm',!enabled);
  else{
- button(buttons,'Accetta richiesta',()=>{if(confirm(q.action==='reset'?'Confermare il reset al primo turno? Verranno azzerati schieramenti, danni e risultati; i cataloghi resteranno invariati.':'Confermare il caricamento del salvataggio '+q.saveName+'? La campagna attuale verrà archiviata.'))managementAction('approve',q.id)},'primary',!enabled||!m.safe||q.stale);
+ button(buttons,'Accetta richiesta',()=>{if(confirm(q.action==='reset'?'Confermare il reset al primo turno? Verranno azzerati schieramenti, danni e risultati; i cataloghi resteranno invariati.':'Confermare il caricamento del salvataggio '+q.saveName+'? La campagna attuale verrà archiviata.'))managementAction('approve',q.id)},'primary',!managementCanApprove(m));
  button(buttons,'Rifiuta richiesta',()=>managementAction('reject',q.id),'sm danger',!enabled);
  }
  }else add(request,'p','Nessuna richiesta in attesa.');
@@ -465,13 +470,14 @@ function managementView(g){
  if(rows.length)table(save,['Nome','Stagione','Fase','Creato da','Ultimo aggiornamento','Azioni'],rows);else add(save,'p','Nessun salvataggio disponibile.');
  const reset=section(g,'Reset della campagna',true);
  add(reset,'p','Riparte dall’Estate 1940 con i cataloghi attuali, senza assegnazioni, perdite, danni o risultati. La sessione precedente resta archiviata sul server. Per poterla ricaricare dal browser, creare prima un salvataggio nominativo.');
- button(reset,'Richiedi reset della campagna',()=>{if(confirm('Inviare una richiesta di reset alla fazione opposta?'))managementAction('request_reset')},'danger',!canSwitch);
+ add(reset,'p','Il reset può essere richiesto in qualsiasi fase. L’altra fazione deve approvarlo; fino a quel momento la campagna rimane attiva.');
+ button(reset,'Richiedi reset della campagna',()=>{if(confirm('Inviare una richiesta di reset alla fazione opposta?'))managementAction('request_reset')},'danger',m.resetAnyPhase===true?!managementCanReset(m):!canSwitch);
  if(pending)add(reset,'small','È già presente una richiesta in attesa.');
 }
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.1',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.2',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -523,7 +529,7 @@ function rulesView(g){
  add(p,'p','Valore convogli e formula strategica sono ancora soggetti al bilanciamento della campagna.','note');
  });
  chapter('10','Segretezza, conclusioni e salvataggi',p=>{
- bullets(p,['Ogni fazione vede il proprio catalogo, le proprie basi, task force, stormi e conteggi. Le capacità e il controllo territoriale dei porti sono pubblici.','Concludi battaglia congela solo gli esiti propri. Dopo entrambe le conclusioni, il rapporto rende visibili le due formazioni impegnate e i loro esiti. Gli schieramenti fuori battaglia e la logistica avversaria non vengono mostrati.','Entrambe le fazioni devono confermare le riparazioni, anche quando non vi sono lavori. Soltanto dopo si consolidano i risultati e si può confermare il turno successivo.','I salvataggi nominativi comprendono la sessione strategica completa. Sono condivisi soltanto i metadati. Massimo 30 salvataggi; solo il creatore può rinominare, sovrascrivere o cancellare il suo salvataggio.','Salvataggio, caricamento e reset prima della conferma del piano di entrambe le fazioni o a stagione consolidata. Caricamento e reset richiedono consenso bilaterale; la sessione precedente resta archiviata. Il reset conserva i cataloghi e riparte senza schieramenti, danni o risultati.']);
+ bullets(p,['Ogni fazione vede il proprio catalogo, le proprie basi, task force, stormi e conteggi. Le capacità e il controllo territoriale dei porti sono pubblici.','Concludi battaglia congela solo gli esiti propri. Dopo entrambe le conclusioni, il rapporto rende visibili le due formazioni impegnate e i loro esiti. Gli schieramenti fuori battaglia e la logistica avversaria non vengono mostrati.','Entrambe le fazioni devono confermare le riparazioni, anche quando non vi sono lavori. Soltanto dopo si consolidano i risultati e si può confermare il turno successivo.','I salvataggi nominativi comprendono la sessione strategica completa. Sono condivisi soltanto i metadati. Massimo 30 salvataggi; solo il creatore può rinominare, sovrascrivere o cancellare il suo salvataggio.','Salvataggio e caricamento prima delle conferme dei piani o a stagione consolidata. Il reset è richiedibile in ogni fase dopo SQL 075; la richiesta resta valida nella stessa sessione. Caricamento e reset richiedono consenso bilaterale; la sessione precedente resta archiviata. Il reset conserva i cataloghi e riparte senza schieramenti, danni o risultati.']);
  });
  chapter('11','Regole tattiche Mare Nostrum — riferimento separato',p=>{
  para(p,'Le regole del tavolo non vengono automatizzate dalla campagna. I due documenti forniti dal giocatore sono consultabili qui in forma di promemoria. Non è stata stabilita una gerarchia tra le due fonti: le differenze sotto riportate richiedono conferma prima di un testo tattico unificato.');
