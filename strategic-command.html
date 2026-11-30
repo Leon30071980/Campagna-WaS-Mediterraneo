@@ -77,7 +77,7 @@ body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-c
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 072</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 073</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -319,7 +319,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 072';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 073';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -360,8 +360,61 @@ function managementAction(action,id,name){
  return run(()=>mutate('manage',{change,rev:rev()}));
 }
 function manageDate(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}
+let interfaceCheckReport='';
+function interfaceCheckPanel(p){
+ const box=add(p,'div',undefined,'nhost-info');
+ add(box,'strong','Collaudo interfaccia — sola lettura');
+ add(box,'p','Verifica API, protocolli, cartografia e generazione delle sezioni per l’account corrente. Non salva, non conferma e non modifica il piano. Eseguire prima di compilare una battaglia.');
+ button(box,'Esegui collaudo interfaccia',()=>run(interfaceCheck),'sm',dirty||busy);
+ if(interfaceCheckReport){const out=add(box,'textarea');out.readOnly=true;out.rows=14;out.style.width='100%';out.style.boxSizing='border-box';out.value=interfaceCheckReport;button(box,'Seleziona rapporto',()=>{out.focus();out.select()},'sm')}
+}
+async function interfaceCheck(){
+ if(dirty)throw Error('Salvare prima le modifiche locali.');
+ const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
+ const lines=['Mare Nostrum v2.0 | build 073 — collaudo interfaccia (sola lettura)'];
+ const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
+ let complete=true;
+ try{
+ await load();
+ lines.push('Fazione: '+sides[model.row.side]+' · '+SEASONS[turn()]+' · '+phases[model.own.phase]);
+ check('Cartografia originale e maschera delle zone disponibili',Boolean(mapRaster&&mapSeaMask&&!mapError));
+ check('12 zone e 41 porti',model.boot.zones.length===12&&model.boot.ports.length===41);
+ check('Cataloghi e piano privato disponibili',Array.isArray(model.own.catalog_ships)&&Array.isArray(model.own.catalog_aircraft)&&Array.isArray(draft.stations)&&Array.isArray(draft.forces)&&Array.isArray(draft.wings));
+ for(const [name,actual,expected]of [['Riparazioni',model.own.repairProtocol,'mandatory-port-v1'],['Cataloghi',model.own.catalogProtocol,'catalog-v1'],['Portaerei',model.own.carrierProtocol,'carrier-v1'],['Storico',model.score?.historyProtocol,'season-reports-v1'],['Gestione',model.own.management?.protocol,'management-v1']])check('Protocollo '+name,actual===expected);
+ check('Conteggi navali solo per porti propri',model.boot.ports.every(p=>p.owner===model.row.side||ownPortShipCount(p)===null));
+ check('Salvataggi senza snapshot nel payload',Array.isArray(model.own.management?.saves)&&model.own.management.saves.every(s=>!Object.hasOwn(s,'snapshot')));
+ if(model.contact?.battle&&!model.battle?.resolved){const other=model.row.side==='axis'?'allies':'axis';check('Battaglia in corso: partecipanti avversari non presenti',['Forces','Wings','ShipHull'].every(k=>!Object.hasOwn(model.contact.battle,other+k)))}
+ else lines.push('NOTA: segretezza battaglia non ripetuta in questa fase (già verificata in SQL 072).');
+ try{
+ const schema=(await graph('query{__schema{queryType{fields{name}} mutationType{fields{name}}}}')).__schema;
+ if(!schema)throw Error('Introspezione non disponibile');
+ const qs=new Set(schema.queryType.fields.map(v=>v.name)),ms=new Set(schema.mutationType.fields.map(v=>v.name));
+ check('Cinque query strategiche esposte',['bootstrap','read','contact_report','battle_status','scoreboard'].every(k=>qs.has('campaign_v2_'+k)));
+ check('Otto mutation strategiche esposte',Object.keys(mutations).every(k=>ms.has('campaign_v2_'+k)));
+ check('Nessuna tabella privata strategica esposta direttamente',[...qs,...ms].every(k=>!/(^|_)v2_(sessions|sides|turn_contacts|battle_proposals|battle_results|hull_events|response|turn_history|turn_scores|campaign_saves|management_requests)(_|$)/.test(k)));
+ }catch{complete=false;lines.push('NOTA: introspezione API non disponibile; mutation non invocate.')}
+ for(const [tab,label]of TABS){
+ activeTab=tab;
+ try{render();check('Schermata '+label,!!$('p-'+tab)?.querySelector('.v2-grid .card'))}catch(e){lines.push('ERRORE: schermata '+label+' — '+(e?.name||'errore JavaScript'))}
+ }
+ if(model.own.phase==='planning'&&friendly().length){const p=friendly()[0];zone=p.zoneId;selectedPort=p.id;base=p.id;editingForce='';activeTab='porto';
+ for(const [key,label]of [['naviglio','Naviglio e trasferimenti'],['taskforce','Task force'],['aerei','Stormi e portaerei'],['riparazioni','Cantieri']]){
+ portView=key;try{render();check('Porto — '+label,!!$('p-porto')?.querySelector('.v2-grid .card'))}catch(e){lines.push('ERRORE: Porto — '+label+' — '+(e?.name||'errore JavaScript'))}
+ }}else{complete=false;lines.push('NOTA: sezioni di pianificazione non provate perché la fase corrente è bloccata.')}
+ }catch(e){lines.push('ERRORE: lettura stato o collaudo interrotto — '+(e?.name||'errore JavaScript'))}
+ finally{
+ ({activeTab,selectedPort,zone,base,portView,mapZoom,editingForce}=restore);
+ if(!model.boot.zones.some(v=>v.id===zone)){zone=friendly()[0]?.zoneId||model.boot.zones[0]?.id||'';selectedPort='';base=friendly()[0]?.id||''}
+ if(!model.boot.ports.some(v=>v.id===selectedPort&&v.zoneId===zone))selectedPort='';
+ lines.push(lines.some(v=>v.startsWith('ERRORE:'))?'ESITO: anomalie da correggere.':complete?'ESITO: controlli di sola lettura superati.':'ESITO: controlli disponibili superati, verifiche parziali.');
+ lines.push('Nessuna mutation invocata. Nessun dato di flotta o credenziale nel rapporto.');
+ interfaceCheckReport=lines.join('\n');notify(lines.at(-2),lines.some(v=>v.startsWith('ERRORE:')));
+ }
+}
+
 function managementView(g){
  const p=section(g,'Gestione campagna',true),m=model.own.management,mine=model.row.side;
+ interfaceCheckPanel(p);
  add(p,'p','Sessione strategica · '+SEASONS[turn()]+' · '+phases[model.own.phase]);
  if(m?.protocol!=='management-v1'){add(p,'p','Installare SQL 070 e configurare la relativa API Hasura.','note');return}
  if(dirty)add(p,'p','Salvare prima il piano modificato nella sezione Porto.','note');
@@ -803,7 +856,7 @@ function historyView(g){
  if(model.own.phase==='locked')add(p,'p','Il rapporto della stagione in corso verrà archiviato dopo la conferma delle riparazioni di entrambe le fazioni.','note');
 }
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
-function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogExpanded.clear();catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
+function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
 function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
 function inTransfer(st){const old=previousBase(st.ship);return Boolean(old&&old!==st.portId)}
 function missionAvailable(st){return port(st.portId)?.owner===model.row.side&&activeShips().some(u=>u.nome===st.ship)&&damage(st.ship)===0&&!inTransfer(st)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))}
@@ -974,7 +1027,7 @@ function battleOutcome(parent,name,maximum,remaining,initial,plane=false){
  const damageHit=Math.min(remaining,Math.ceil(maximum/2));
  let value=Number(initial)||0;if(![0,damageHit,remaining].includes(value))value=0;
  const row=add(parent,'div',undefined,'battle-unit'),info=add(row,'div',undefined,'battle-info');
- const u=ownShips().find(x=>x.nome===name)||model.own.catalog_aircraft?.find(x=>name.startsWith(x.nome+' · Stormo '));if(u)info.append(unitVisual(u,model.row.side));else add(info,'strong',name);const summary=add(info,'small','');
+ const u=ownShips().find(x=>x.nome===name)||model.own.catalog_aircraft?.find(x=>name.startsWith(x.nome+' · Stormo '));if(u){info.append(unitVisual(u,model.row.side));if(plane)add(info,'small',name.slice(u.nome.length).replace(/^\s*·\s*/,''));}else add(info,'strong',name);const summary=add(info,'small','');
  const actions=add(row,'div',undefined,'battle-actions');
  const states=[['illesa','Illesa','intact',0],...(!plane?[['danni','Danni','hurt',damageHit]]:[]),['persa','Persa','lost',remaining]];
  const buttons=states.map(([key,label,cls,n])=>{const b=button(actions,label,()=>{value=n;paint()},cls);if(key==='danni')b.title='Perdita automatica: '+damageHit+' Hull'+(damageHit===remaining?' (affondamento)':'');return [key,b]});
