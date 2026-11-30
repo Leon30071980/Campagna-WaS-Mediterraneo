@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.11</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.12</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -168,7 +168,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.11</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.12</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -195,7 +195,7 @@ import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,routeOffsetPoints} from './js/common/strategic-range-v24.js?v=2.8';
 import {sectorPolygon} from './js/common/strategic-map-v29.js?v=2.9';
-import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v210.js?v=2.11';
+import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v210.js?v=2.12';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
@@ -535,7 +535,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent=multiportActive()?'v2.11':rangeActive()?'v2.11 · SQL 081 necessario':'v2.11 · SQL 079 necessario';
+ const version=app.querySelector('.nhost-app-version');version.textContent=multiportActive()?'v2.12':rangeActive()?'v2.12 · SQL 081 necessario':'v2.12 · SQL 079 necessario';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -591,7 +591,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.11 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.12 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -680,7 +680,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.11',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.12',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -717,10 +717,10 @@ function rulesView(g){
  para(p,'Ogni convoglio deve avere un porto amico distinto. Con v2.4 può attraversare più zone; viene conteggiato una sola volta, nella zona di origine. Il punteggio mantiene un obiettivo per fazione e zona di origine. Non è previsto un trasferimento automatico della base navale alla destinazione del convoglio.');
  });
  chapter('7','Danni, perdite e cantieri',p=>{
- bullets(p,['Ogni nave ha da 1 a 8 Hull massimi. Il pulsante Danni sottrae metà degli Hull massimi, arrotondata per eccesso e limitata agli Hull residui. Persa sottrae tutti gli Hull residui; Illesa non aggiunge danni.','I danni sono cumulativi e persistono tra stagioni e configurazioni dello stesso scafo. Una nave con Hull residui pari a zero è affondata definitivamente.','Qualsiasi nave danneggiata non può partecipare a task force finché non è stata completamente riparata.','Il cantiere deve essere amico e compatibile con la classe. Si riparano al massimo 2 Hull per nave e stagione; ogni Hull costa i PR previsti per la classe. Il totale dei lavori non può superare i PR del porto.','Una nave impegnata in missione nella stagione o in trasferimento non può essere riparata nella stessa stagione. I PR non utilizzati non si accumulano.']);
- table(p,['Hull massimi','Danni per pulsante (prima di limitare al residuo)'],Array.from({length:8},(_,i)=>[i+1,Math.ceil((i+1)/2)]));
+ bullets(p,['Ogni nave ha da 1 a 8 Hull massimi. A fine battaglia si seleziona il numero effettivo di Hull persi sul tavolo, da zero a tutti gli Hull residui. Illesa non aggiunge danni; i pulsanti numerici registrano i danni parziali; Persa sottrae tutti gli Hull residui.','I danni sono cumulativi e persistono tra stagioni e configurazioni dello stesso scafo. Una nave con Hull residui pari a zero è affondata definitivamente.','Qualsiasi nave danneggiata non può partecipare a task force finché non è stata completamente riparata.','Il cantiere deve essere amico e compatibile con la classe. Si riparano al massimo 2 Hull per nave e stagione; ogni Hull costa i PR previsti per la classe. Il totale dei lavori non può superare i PR del porto.','Una nave impegnata in missione nella stagione o in trasferimento non può essere riparata nella stessa stagione. I PR non utilizzati non si accumulano.']);
+ table(p,['Hull iniziali residui','Hull persi selezionabili'],Array.from({length:8},(_,i)=>[i+1,Array.from({length:i+2},(_,n)=>n).join(' · ')]));
  const unitRules=model.boot.unitRules||[];table(p,['Tipo','PCP per nave','PR per Hull','Grado richiesto'],unitRules.map(v=>[v.typeId,v.pcp,v.pr,v.grade]));
- para(p,'Esempio: una nave da 5 Hull perde 3 Hull con Danni, resta a 2. Un nuovo danno dello stesso tipo la affonda; riparando 2 Hull in un cantiere idoneo torna a 4, ma non può operare fino al ripristino completo.');
+ para(p,'Esempio: una nave da 5 Hull che perde 3 Hull sul tavolo registra esattamente 3 danni e resta a 2. Riparando 2 Hull in un cantiere idoneo torna a 4, ma non può operare fino al ripristino completo.');
  });
  chapter('8','Trasferimenti e ammodernamenti',p=>{
  bullets(p,['Una nave già basata, in servizio e non affondata, deve mantenere una base valida. Con v2.4 il cambio di porto può avvenire verso qualsiasi base amica capiente entro il budget di sola andata. Occupa l’intera stagione: non combatte e non si ripara.','Se il porto perde il controllo della propria fazione, è consentita l’evacuazione verso qualsiasi porto amico compatibile e capiente. Se non esiste spazio, il piano non è convalidabile: la gestione di questa eccezione deve ancora essere definita.','Le configurazioni I, II, III identificano un solo scafo. L’ammodernamento si programma per un anno futuro, entro il 1943, senza sovrapporre le date di servizio. Il profilo aggiornato mantiene danni e identità dello scafo.','Nel Porto si aggiornano le configurazioni entrate in servizio prima di confermare il piano. I cataloghi sono modificabili in pianificazione, con protezione degli scafi già assegnati o presenti nello storico.']);
@@ -752,7 +752,7 @@ function rulesView(g){
 }
 
 function render(){
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=multiportActive()?'v2.11':rangeActive()?'v2.11 · SQL 081 necessario':'v2.11 · SQL 079 necessario';$('staging-notice').textContent=multiportActive()?'Mare Nostrum · Autonomia, rotte e task force interporto attive':rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive — SQL 081 necessario':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=multiportActive()?'v2.12':rangeActive()?'v2.12 · SQL 081 necessario':'v2.12 · SQL 079 necessario';$('staging-notice').textContent=multiportActive()?'Mare Nostrum · Autonomia, rotte e task force interporto attive':rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive — SQL 081 necessario':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
@@ -1469,16 +1469,16 @@ function airPlanning(g,local,can){
 // UI esiti: Hull residui forniti dal rapporto filtrato, mai dal catalogo nemico.
 function battleOutcome(parent,name,maximum,remaining,initial,plane=false){
  if(!Number.isInteger(maximum)||!Number.isInteger(remaining)||remaining<1||remaining>maximum||maximum>8)throw new Error('Hull non disponibili per '+name+'.');
- const damageHit=Math.min(remaining,Math.ceil(maximum/2));
- let value=Number(initial)||0;if(![0,damageHit,remaining].includes(value))value=0;
+ let value=Number(initial)||0;if(!Number.isInteger(value)||value<0||value>remaining||(plane&&value!==0&&value!==remaining))value=0;
  const row=add(parent,'div',undefined,'battle-unit'),info=add(row,'div',undefined,'battle-info');
  const u=ownShips().find(x=>x.nome===name)||model.own.catalog_aircraft?.find(x=>name.startsWith(x.nome+' · Stormo '));if(u){info.append(unitVisual(u,model.row.side));if(plane)add(info,'small',name.slice(u.nome.length).replace(/^\s*·\s*/,''));}else add(info,'strong',name);const summary=add(info,'small','');
  const actions=add(row,'div',undefined,'battle-actions');
- const states=[['illesa','Illesa','intact',0],...(!plane?[['danni','Danni','hurt',damageHit]]:[]),['persa','Persa','lost',remaining]];
- const buttons=states.map(([key,label,cls,n])=>{const b=button(actions,label,()=>{value=n;paint()},cls);if(key==='danni')b.title='Perdita automatica: '+damageHit+' Hull'+(damageHit===remaining?' (affondamento)':'');return [key,b]});
- function paint(){const selected=value===0?'illesa':value===remaining?'persa':'danni';
- for(const [key,b]of buttons)b.setAttribute('aria-pressed',String(key===selected));
- summary.textContent=plane?(value?'Stormo eliminato':'Stormo operativo'):('Hull iniziali '+remaining+'/'+maximum+' · '+(value===remaining?'Affondata':value?'Perde '+value+' Hull → '+(remaining-value)+'/'+maximum:'Nessun nuovo danno'));
+ actions.setAttribute('role','group');actions.setAttribute('aria-label',(plane?'Esito stormo: ':'Hull persi: ')+name);
+ const states=[['Illesa','intact',0],...(!plane?Array.from({length:remaining-1},(_,i)=>['−'+(i+1),'hurt',i+1]):[]),['Persa','lost',remaining]];
+ const buttons=states.map(([label,cls,n])=>{const b=button(actions,label,()=>{value=n;paint()},cls);if(!plane){b.title=n===0?'Nessun Hull perso':n===remaining?'Affondata: perde tutti gli Hull residui':'Perde '+n+' Hull';b.setAttribute('aria-label',b.title)}return [n,b]});
+ function paint(){
+ for(const [n,b]of buttons)b.setAttribute('aria-pressed',String(n===value));
+ summary.textContent=plane?(value?'Stormo eliminato':'Stormo operativo'):('Hull iniziali '+remaining+'/'+maximum+' · Hull persi: '+value+' · Residui: '+(remaining-value)+'/'+maximum+(value===remaining?' · Affondata':value?' · Danneggiata':' · Illesa'));
  }
  paint();return ()=>value;
 }
@@ -1508,6 +1508,7 @@ function resolution(g){
   if(b.ownConcluded){add(p,'p','Battaglia conclusa dalla propria fazione. Attendere la conclusione avversaria.');return}
   const s=model.row.side,battle=c.battle,hit=[],air=[],conv=[];
   add(p,'p','Formazione avversaria segreta fino alla conclusione di entrambe le fazioni.');
+  add(p,'p','Per ogni nave selezionare gli Hull effettivamente persi sul tavolo: Illesa, perdita parziale (−1, −2, ecc.) oppure Persa.','note');
   add(p,'small',b.opponentConcluded?'La fazione avversaria ha concluso.':'La fazione avversaria non ha ancora concluso.');
   const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',sides[s],s);
   const ships=[...new Set((battle[s+'Forces']||[]).flatMap(f=>f.shipIds))],hulls=battle[s+'ShipHull'];
