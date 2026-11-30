@@ -108,3 +108,8 @@ export function presentInZone(force,forces,zoneId){return missionZones(force,for
 export function seaZoneRoute(from,to){return zonePath(from,to).zones;}
 // Anteprima conservativa: il rinforzo raggiunge la base del convoglio, compie la rotta e torna alla propria base, senza ipotizzare rifornimenti.
 export function evaluateRendezvous(origin,assembly,destination,units){const approach=origin===assembly?0:portRoute(origin,assembly).nm;const convoy=portRoute(assembly,destination);const f=forceBudget(units),required=2*(approach+convoy.nm);return {...f,approach,along:convoy.nm,required,zones:convoy.zones,reachable:units.length>0&&required<=f.budget};}
+
+// v2.8: la selezione di un convoglio o scorta conserva le formazioni collegate.
+export function visibleForceRoutes(forces,selectedId){const selected=forces.find(f=>f.id===selectedId),convoy=selected?.mission==='scorta'?selected.escortFor:selected?.mission==='convoglio'?selected.id:null;return forces.filter(f=>!selected||f.id===selected.id||convoy&&(f.id===convoy||f.escortFor===convoy)).sort((a,b)=>Number(a.mission==='scorta')-Number(b.mission==='scorta'));}
+// Offset grafico: ogni segmento ha un punto intermedio traslato; estremi reali invariati.
+export function routeOffsetPoints(points,offset=0){if(!offset||points.length<2)return points.map(p=>[...p]);const out=[[...points[0]]];for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy);if(!n)continue;out.push([(a[0]+b[0])/2-dy/n*offset,(a[1]+b[1])/2+dx/n*offset],[...b]);}return out;}

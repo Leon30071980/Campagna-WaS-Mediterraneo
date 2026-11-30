@@ -210,3 +210,7 @@ Sostituito l’asset greco con il file fornito dall’utente `State_Flag_of_Gree
 - Porti con colori pieni Asse/Alleati/neutrale, indicazione relativa proprio/nemico/neutrale e conteggi privati invariati.
 - Rotte schematiche proprie sulla mappa, attivabili/disattivabili e selezionabili; non rappresentano tracce nautiche esatte o rotte di ritorno.
 - Selettore rinforzi in anteprima da altri porti, raggruppati per base; autonomia individuale, nessun impiego di navi indisponibili o già assegnate. Il salvataggio resta bloccato se si selezionano rinforzi interporto: il protocollo Nhost attuale richiede una sola base. Nessuna migration SQL né cambio al punteggio. Il futuro backend deve validare la provenienza di ogni nave, il rendez-vous, le tratte, i rifornimenti, il rientro e le portaerei, e conteggiare una sola missione per TF.
+
+## v2.8 — Rotte scorta/convoglio
+
+Rotte disegnate in primo piano, convoglio viola e scorta arancione separata graficamente anche lungo lo stesso tragitto. Avvicinamento alla scorta puntinato, selezione automatica della formazione appena creata, convogli e scorte collegati visibili insieme, elenco delle rotte e diagnostica esplicita. Geometria illustrativa, nessuna modifica al protocollo Nhost o alle missioni salvate.

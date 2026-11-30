@@ -31,3 +31,8 @@ import assert27 from 'node:assert/strict';
 assert27.deepEqual(seaZoneRoute('sicilia','sicilia'),['sicilia']);
 const visual27=seaZoneRoute('ligure','ionio');assert27.equal(visual27[0],'ligure');assert27.equal(visual27.at(-1),'ionio');
 const unit27={nome:'TEST DD',tipo:'DD'};const r27=evaluateRendezvous('taranto','napoli','tripoli',[unit27]);assert27.equal(r27.required,2*(route27('taranto','napoli').nm+route27('napoli','tripoli').nm));assert27.equal(r27.reachable,r27.required<=budget27([unit27]).budget);
+
+// v2.8 — una scorta verso Tripoli non scompare selezionando il suo convoglio.
+import {visibleForceRoutes,routeOffsetPoints} from '../js/common/strategic-range-v24.js';
+const convoy28={id:'c',mission:'convoglio',portId:'napoli',destinationId:'tripoli'},escort28={id:'s',mission:'scorta',escortFor:'c',portId:'taranto'},other28={id:'p',mission:'pattugliamento'};
+assert.deepEqual(visibleForceRoutes([escort28,other28,convoy28],'s').map(f=>f.id),['c','s']);assert.deepEqual(visibleForceRoutes([escort28,other28,convoy28],'c').map(f=>f.id),['c','s']);assert.equal(visibleForceRoutes([escort28,other28,convoy28],'').length,3);assert.deepEqual(routeOffsetPoints([[0,0],[100,0]],11),[[0,0],[50,11],[100,0]]);
