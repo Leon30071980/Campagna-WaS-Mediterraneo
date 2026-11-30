@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mare Nostrum v2.0 — Laboratorio strategico</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1924;--panel:#172b3a;--line:#355263;--text:#e7edf1;--muted:#a3b8c5;--axis:#f38c76;--allies:#8cbbff;--gold:#e5c688}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:1450px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}h1{font-size:clamp(22px,3vw,34px);line-height:1.2;margin:0}h2{font-size:19px;margin:0 0 12px}h3{margin:14px 0 8px;font-size:16px}.sub,small{color:var(--muted)}.warning{border-left:4px solid var(--gold);background:#352e25;padding:10px 14px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.map{width:100%;height:auto;background:#14364d;border-radius:6px;display:block}.toolbar,.formline{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.field{display:flex;flex-direction:column;gap:3px;flex:1;min-width:110px}.field label{font-size:12px;color:var(--muted)}button,select,input{font:inherit;background:#203d50;color:var(--text);border:1px solid #507187;border-radius:5px;padding:7px;min-width:0}button{cursor:pointer}button:hover{background:#345b70}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#265e6a}button.active{border:2px solid var(--gold)}button.danger{background:#623b38}input[type=checkbox]{accent-color:#66aab2}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}.scroll{overflow:auto;max-height:360px}.chip{display:inline-block;font-size:12px;border:1px solid var(--line);padding:2px 6px;border-radius:4px;margin:2px}.axis{color:var(--axis)}.allies{color:var(--allies)}.neutral{color:#b5b5b5}.status{min-height:1.5em;margin:8px 0;color:var(--gold)}.list{margin:8px 0}.list>div{border-bottom:1px solid var(--line);padding:7px 0}.zone{cursor:pointer}.zone:hover circle{stroke:white;stroke-width:3}.port{cursor:pointer}.port:hover{stroke:#fff;stroke-width:3}.span2{grid-column:span 2}.compact{max-width:100%;overflow:auto}.kpi{font-weight:bold;font-size:20px}.footer{color:var(--muted);margin:14px 0}@media(max-width:850px){.grid{grid-template-columns:1fr}.span2{grid-column:auto}} 
+</style>
+</head>
+<body><main>
+<header><div><h1>MARE NOSTRUM</h1><div class="sub">v2.0 • Laboratorio strategico — anteprima non operativa</div></div><div id="top"></div></header>
+<div class="warning">Ambiente dimostrativo a due fazioni, dati fittizi di prova, nessun accesso a Nhost. Non utilizzare per la campagna ufficiale. Le decisioni dei giocatori non sono private in questa anteprima locale.</div>
+<div id="status" role="status" aria-live="polite" class="status"></div>
+<div id="app"></div>
+<p class="footer">I confini delle zone sono schematici. Il raggio è interpretato come zona di base oppure una zona adiacente. D6 4+ provvisorio. Le basi aeree sono simulate dai porti; i valori storici e le regole strategiche richiedono convalida.</p>
+</main>
+<script type="module" src="./js/common/strategic-preview-v2.js"></script>
+</body></html>
