@@ -51,13 +51,31 @@
 .v2-port-count{fill:#384b51;font-family:Arial,sans-serif;font-weight:600;font-size:11px}
 .v2-map-legend .v2-dot.axis{background:#247344}.v2-map-legend .v2-dot.allies{background:#235eaa}.v2-map-legend .v2-dot.neutral{background:#70757b}
 .v2-sort-header{background:transparent;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:inherit;white-space:nowrap}.v2-grid .catalog-table small{display:block}.v2-grid .catalog-filter-bar{flex-wrap:wrap;gap:8px}.v2-grid .catalog-table{max-height:680px}.v2-grid .catalog-table .historical-profile{max-width:100%}
+
+/* Build 066: five explicitly assigned cells; phase belongs to Turno. */
+body[data-side] #pennant{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,4.1fr) minmax(0,1.15fr) minmax(0,1.15fr);grid-template-areas:"turn season fleet own enemy";align-items:stretch}
+body[data-side] #pennant>.v2-turn-cell{grid-area:turn;display:flex;flex-direction:column;align-items:stretch}
+body[data-side] #pennant>.v2-season-cell{grid-area:season}
+body[data-side] #pennant>.fleet-summary-cell{grid-area:fleet}
+body[data-side] #pennant>.v2-score-own{grid-area:own}
+body[data-side] #pennant>.v2-score-enemy{grid-area:enemy}
+body[data-side] #pennant .v2-turn-phase{margin-top:auto;padding-top:8px;padding-bottom:2px;border-top:1px solid var(--axis-edge);margin-inline:5px}
+body[data-side] #pennant .v2-turn-phase .k{font-size:12px;color:var(--brass);margin-bottom:3px}
+body[data-side] #pennant .v2-phase-value{font-size:clamp(12px,1vw,16px);font-weight:600;line-height:1.2;overflow-wrap:normal}
+body[data-side] #pennant .axis-fleet-cell .naval-four-states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-side] #pennant .axis-fleet-cell .naval-four-states[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+body[data-side] #pennant .naval-total-top .v{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0}
+body[data-side] #pennant .fleet-type-entry{white-space:nowrap;word-break:normal;overflow-wrap:normal;min-width:2ch}
+body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-count{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+@media(max-width:1150px){body[data-side] #pennant{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"turn season own enemy" "fleet fleet fleet fleet"}}
+@media(max-width:720px){body[data-side] #pennant{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"turn season" "fleet fleet" "own enemy"}body[data-side] #pennant .axis-fleet-cell .naval-four-states,body[data-side] #pennant .axis-fleet-cell .naval-four-states[data-count="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 065</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 066</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -299,7 +317,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 065';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 066';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -309,14 +327,14 @@ function mount(){
 }
 function pennant(){
  const p=$('pennant');p.replaceChildren();const score=model.score?.totals||{},side=model.row.side,other=side==='axis'?'allies':'axis';
- const pairs=[['Turno',String(turn()+1)+' di '+SEASONS.length],['Stagione',SEASONS[turn()]],['Fase',phases[model.own.phase]]];
- for(const [key,value]of pairs){const c=add(p,'div',undefined,'cell');add(c,'div',key,'k');add(c,'div',value,'v')}
- const fleets=strategicFleetTotals(),breakdown=fleetTypeBreakdown(fleets),cell=make('div','cell fleet-summary-cell axis-fleet-cell');text(cell,'div','Stato del naviglio','k');const states=make('div','nhost-summary naval-four-states');
+ const pairs=[['Turno',String(turn()+1)+' di '+SEASONS.length],['Stagione',SEASONS[turn()]]];
+ for(const [key,value]of pairs){const c=add(p,'div',undefined,'cell '+(key==='Turno'?'v2-turn-cell':'v2-season-cell'));add(c,'div',key,'k');add(c,'div',value,'v');if(key==='Turno'){const phase=add(c,'div',undefined,'v2-turn-phase');add(phase,'div','Fase','k');add(phase,'div',phases[model.own.phase]||'—','v2-phase-value')}}
+ const fleets=strategicFleetTotals(),breakdown=fleetTypeBreakdown(fleets),cell=make('div','cell fleet-summary-cell axis-fleet-cell');text(cell,'div','Stato del naviglio','k');const states=make('div','nhost-summary naval-four-states');states.dataset.count=String(fleets.trasferimento.length?5:4);
  for(const [key,label,cls]of [['attiva','Operative','ok'],['riparazione','In riparazione','ripara'],['affondata','Perse','sunk'],['costruzione','In costruzione','building'],['trasferimento','In trasferimento','']]){
  if(key==='trasferimento'&&!fleets[key].length)continue;
  const d=make('div','naval-total '+cls),top=make('div','naval-total-top');if(NAVAL_STATUS[key]?.[1])top.append(navalIcon(NAVAL_STATUS[key][1]));text(top,'span',fleets[key].length,'v num');d.append(top);text(d,'span',label,'naval-total-label');appendFleetTypeBreakdown(d,breakdown[key]);states.append(d)
  }cell.append(states);p.append(cell);
- for(const [key,value]of [['Punteggio proprio',score[side]??0],['Punteggio nemico',score[other]??0]]){const c=add(p,'div',undefined,'cell');add(c,'div',key,'k');add(c,'div',Number(value).toFixed(1),'v num')}
+ for(const [key,value]of [['Punteggio proprio',score[side]??0],['Punteggio nemico',score[other]??0]]){const c=add(p,'div',undefined,'cell '+(key==='Punteggio proprio'?'v2-score-own':'v2-score-enemy'));add(c,'div',key,'k');add(c,'div',Number(value).toFixed(1),'v num')}
 }
 function tabs(){
  const nav=$('tabs');nav.replaceChildren();for(const [id,label]of TABS){
