@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.10</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -168,7 +168,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.10</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.11</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -195,7 +195,7 @@ import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,routeOffsetPoints} from './js/common/strategic-range-v24.js?v=2.8';
 import {sectorPolygon} from './js/common/strategic-map-v29.js?v=2.9';
-import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v210.js?v=2.10';
+import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v210.js?v=2.11';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
@@ -535,7 +535,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent=rangeActive()?'v2.10':'v2.10 · SQL 079 necessario';
+ const version=app.querySelector('.nhost-app-version');version.textContent=multiportActive()?'v2.11':rangeActive()?'v2.11 · SQL 081 necessario':'v2.11 · SQL 079 necessario';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -591,7 +591,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.10 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.11 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -680,7 +680,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.10',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.11',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -693,17 +693,17 @@ function rulesView(g){
  table(p,['Turno','Stagione'],SEASONS.map((s,i)=>[i+1,s]));
  });
  chapter('2','Mappa e porti',p=>{
- bullets(p,['Le 12 zone marittime definiscono le operazioni. Con protocollo v2.4 la portata dipende dalla nave meno autonoma: budget 60% dell’autonomia, raggio A/R 30%. Prima della migrazione resta il limite v2.3.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
+ bullets(p,['Le 12 zone marittime definiscono le operazioni. Con protocollo v2.4 il budget è il 60% dell’autonomia, il raggio A/R il 30%. Per ogni gruppo di provenienza della task force vale il limite della nave meno autonoma; ogni gruppo deve poter completare la missione dalla propria base. Prima della migrazione resta il limite v2.3.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
  const zs=model.boot.zones||[];table(p,['Zona','Zone adiacenti'],zs.map(z=>[zoneName(z.id),(z.neighbors||[]).map(zoneName).join(' · ')]));
  const ports=model.boot.ports||[];table(p,['Porto','Zona','Controllo attuale','PCP','PR','Grado ancoraggio','Grado cantiere'],ports.map(v=>[v.name,zoneName(v.zoneId),portFactionBadge(v),v.pcp,v.pr,v.anchorGrade,v.repairGrade]));
  });
  chapter('3','Task force e missioni',p=>{
- para(p,'Una task force comprende da una a 100 navi operative della stessa base. Non esiste un intervallo obbligatorio di punti né un sorteggio di singole navi. La selezione della zona determina tutte le forze che entrano nella battaglia.');
+ para(p,'Una task force comprende da una a 100 navi operative, anche da porti amici differenti con protocollo multiport-v1. Almeno una nave deve appartenere al porto principale; ogni unità mantiene la propria base. Il budget di navigazione viene verificato per ogni gruppo di provenienza; nei convogli si include il percorso di ricongiungimento al porto principale. Il rifornimento a destinazione non è previsto per formazioni interporto. Non esiste un intervallo obbligatorio di punti né un sorteggio di singole navi. La selezione della zona determina tutte le forze che entrano nella battaglia.');
  table(p,['Missione','Effetto strategico'],[['Pattugliamento','Può avvistare forze navali avversarie nella zona.'],['Intercettazione','Può avvistare e ingaggiare nella zona; usa la stessa soglia del pattugliamento.'],['Convoglio','Collega due porti amici entro il budget di navigazione (v2.4); genera un obiettivo di convoglio.'],['Scorta','Segue un convoglio proprio lungo tutta la rotta o un tratto contiguo (v2.4); non genera autonomamente un tiro di avvistamento.']]);
  para(p,'Convoglio e scorta non sono missioni di ricerca autonoma. Partecipano alla battaglia se presenti nella zona selezionata. Il motore attuale non applica bonus per tipo di nave, numero di task force, radar o qualità della ricognizione.');
  });
  chapter('4','Stormi e portaerei',p=>{
- bullets(p,['Massimo quattro stormi dello stesso tipo per fazione, sommando quelli terrestri e imbarcati. Sono ammessi solo modelli in servizio nella stagione.','Terrestre e Idrovolante operano da basi terrestri. Imbarcabile può operare da terra o nave; Imbarcato esclusivamente da portaerei.','Una CV/CVL deve essere operativa e inserita in una task force. Ogni stormo occupa uno slot della capacità Hangar della nave (3 se non specificata). Base e zona coincidono con quelle della portaerei.','Per rimuovere una portaerei dalla task force occorre prima rimuovere i suoi stormi. Gli stormi seguono la zona della formazione.','Uno stormo distrutto assegna punti all’avversario per la stagione, ma non elimina il modello dal catalogo. Non esiste ancora un magazzino cumulativo di velivoli: gli stormi si riassegnano nella stagione successiva.','Gli esiti della portaerei e degli stormi sono separati: nessuna perdita aerea automatica in caso di affondamento della nave.']);
+ bullets(p,['Massimo quattro stormi dello stesso tipo per fazione, sommando quelli terrestri e imbarcati. Sono ammessi solo modelli in servizio nella stagione.','Terrestre e Idrovolante operano da basi terrestri. Imbarcabile può operare da terra o nave; Imbarcato esclusivamente da portaerei.','Una CV/CVL deve essere operativa e inserita in una task force. Ogni stormo occupa uno slot della capacità Hangar della nave (3 se non specificata). La base dello stormo coincide con quella effettiva della portaerei; la zona operativa segue la formazione anche se il porto principale è diverso.','Per rimuovere una portaerei dalla task force occorre prima rimuovere i suoi stormi. Gli stormi seguono la zona della formazione.','Uno stormo distrutto assegna punti all’avversario per la stagione, ma non elimina il modello dal catalogo. Non esiste ancora un magazzino cumulativo di velivoli: gli stormi si riassegnano nella stagione successiva.','Gli esiti della portaerei e degli stormi sono separati: nessuna perdita aerea automatica in caso di affondamento della nave.']);
  });
  chapter('5','Avvistamento e scelta dello scontro',p=>{
  para(p,'In ogni zona, ciascuna fazione può avvistare una formazione navale avversaria se dispone di almeno uno stormo oppure di almeno una task force in pattugliamento/intercettazione. Viene lanciato un D6 per fazione e zona; l’avvistamento riesce con 4, 5 o 6.');
@@ -752,7 +752,7 @@ function rulesView(g){
 }
 
 function render(){
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=rangeActive()?'v2.10':'v2.10 · SQL 079 necessario';$('staging-notice').textContent=rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=multiportActive()?'v2.11':rangeActive()?'v2.11 · SQL 081 necessario':'v2.11 · SQL 079 necessario';$('staging-notice').textContent=multiportActive()?'Mare Nostrum · Autonomia, rotte e task force interporto attive':rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive — SQL 081 necessario':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
@@ -1422,7 +1422,7 @@ function forcePlanning(g,local,can){
   refresh();
  }
  for(const [,c]of checks)c.onchange=refresh;for(const e of external)e.c.onchange=refresh;name.oninput=refresh;mission.onchange=updateMission;home.onchange=()=>{forceFormDefaults={name:name.value,mission:mission.value,destinationId:dest?.value,escortFor:escort?.value,zoneId:target?.value};base=home.value;zone=port(base)?.zoneId||zone;selectedPort='';editingForce='';render();document.querySelector('.v29-force-editor')?.scrollIntoView({block:'nearest'})};updateMission();
- createButton=button(editor,existing?'Salva modifiche task force':'Crea task force',()=>change(()=>{const ids=selectedIds(),groups=groupForceMembers(ids,draft.stations,ship),mixed=groups.some(g=>g.portId!==home.value);if(mixed&&!multiportActive())throw Error('Aggiornamento SQL Nhost necessario per task force interporto');if(ids.length>100)throw Error('Massimo 100 navi');if(!ids.length||!name.value.trim())throw new Error('Indicare nome e navi');if(draft.forces.some(t=>t.id!==existing?.id&&t.name.trim().toLocaleLowerCase('it')===name.value.trim().toLocaleLowerCase('it')))throw Error('Nome task force già utilizzato');if(ids.some(id=>!draft.stations.some(st=>st.ship===id&&missionAvailable(st)))||ids.some(id=>draft.forces.some(t=>t.id!==existing?.id&&t.shipIds.includes(id))))throw new Error('Nave non operativa o già impegnata');if(mixed&&!units().length)throw Error('Selezionare almeno una nave del porto principale');
+ createButton=button(editor,existing?'Salva modifiche task force':'Crea task force',()=>change(()=>{const ids=selectedIds(),groups=groupForceMembers(ids,draft.stations,ship),mixed=groups.some(g=>g.portId!==home.value);if(mixed&&!multiportActive())throw Error('Aggiornamento SQL Nhost 081 necessario per task force interporto');if(ids.length>100)throw Error('Massimo 100 navi');if(!ids.length||!name.value.trim())throw new Error('Indicare nome e navi');if(draft.forces.some(t=>t.id!==existing?.id&&t.name.trim().toLocaleLowerCase('it')===name.value.trim().toLocaleLowerCase('it')))throw Error('Nome task force già utilizzato');if(ids.some(id=>!draft.stations.some(st=>st.ship===id&&missionAvailable(st)))||ids.some(id=>draft.forces.some(t=>t.id!==existing?.id&&t.shipIds.includes(id))))throw new Error('Nave non operativa o già impegnata');if(mixed&&!units().length)throw Error('Selezionare almeno una nave del porto principale');
  if(existing&&draft.wings.some(w=>w.carrierShip&&existing.shipIds.includes(w.carrierShip)&&!ids.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi della portaerei rimossa.');
  if(existing&&existing.mission==='convoglio'&&mission.value!=='convoglio'&&draft.forces.some(x=>x.escortFor===existing.id))throw new Error('Rimuovere prima la scorta del convoglio');
  const test=mixed?assessMultiportMission(missionSpec(),groups,draft.forces):assess();if(!test.reachable)throw Error('Autonomia insufficiente per la missione.');if(existing?.mission==='convoglio'&&draft.forces.some(x=>x.escortFor===existing.id)&&dest?.value!==existing.destinationId)throw Error('Rimuovere prima le scorte per cambiare destinazione.');
