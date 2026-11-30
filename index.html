@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.3</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.4 staging</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -106,7 +106,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.3</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.4 staging</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -131,6 +131,7 @@ import {HEADER_AXIS} from './js/axis/header.js';
 import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
+import {endurance,forceBudget,zoneReach,evaluateConvoy,evaluateTransfer,evaluateEscort} from './js/common/strategic-range-v24.js';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
@@ -333,11 +334,61 @@ function zoneDashboard(g){
  }
  table(p,['Porto','Fazione','Navi proprie','PCP propri / capacità','PR','Ancoraggio','Cantiere'],ports.map(p=>{const b=el('button',p.name,'btn sm'+(p.id===selectedPort?' primary':''));b.onclick=()=>selectPort(p.id);return [b,sides[p.owner]||p.owner,ownPortShipCount(p)??'—',(p.owner===model.row.side?usedPCP(p.id)+' / ':'')+p.pcp,p.pr,p.anchorGrade,p.repairGrade]}));
  if(!ports.length)add(p,'p','Nessun porto in questa zona.');
+ if(friendly().length)button(p,'Simula autonomia e rotte v2.4',()=>openRangePreview(own?selected.id:friendly().find(v=>v.zoneId===zone)?.id),'sm');
  if(model.own.phase==='planning'&&contextPorts().length){
  const tabs=add(p,'div',undefined,'row v2-port-views');
  for(const [id,name]of [['naviglio','Naviglio e trasferimenti'],['taskforce','Task force e missioni'],['aerei','Stormi aerei'],['riparazioni','Riparazioni e cantieri']])button(tabs,name,()=>{portView=id;editingForce='';render()},'sm'+(portView===id?' primary':''));
  }
 }
+
+// Read-only staging: no new plan fields are sent to the v2.3 server.
+function openRangePreview(initialPort,initialShips=[]){
+ const dlg=el('dialog',undefined,'v2-ship-picker');dlg.setAttribute('aria-label','Simulatore autonomia navale');
+ const h=add(dlg,'div',undefined,'v2-ship-picker-head');add(h,'h3','Autonomia e rotte navali — anteprima v2.4');button(h,'Chiudi',()=>dlg.close(),'sm');
+ add(dlg,'p','Simulazione privata, non modifica il piano. Distanze stimate; dati di classe non documentati marcati come provvisori.','note');
+ const bar=add(dlg,'div',undefined,'row');
+ const available=friendly(),home=select(bar,'Porto amico',available.map(p=>[p.id,p.name]),initialPort||available[0]?.id);
+ const dest=select(bar,'Destinazione',available.map(p=>[p.id,p.name]),available.find(p=>p.id!==home.value)?.id);
+ const mission=select(bar,'Missione',[['patrol','Pattugliamento / intercettazione'],['convoy','Convoglio'],['escort','Scorta (tratto di rotta)'],['transfer','Trasferimento']], 'patrol');
+ const escortHome=select(bar,'Base della scorta',available.map(p=>[p.id,p.name]),initialPort||available[0]?.id);
+ const refuel=add(bar,'input');refuel.type='checkbox';refuel.id='v24-refuel';const lab=add(bar,'label','Rifornimento a destinazione (ipotetico)');lab.htmlFor=refuel.id;
+ const search=add(dlg,'input',undefined,'btn v2-ship-picker-search');search.type='search';search.placeholder='Filtra navi proprie operative';
+ const picks=add(dlg,'div',undefined,'v2-member-list'),out=add(dlg,'div');
+ const selected=new Set(initialShips);
+ const eligible=()=>activeShips().filter(u=>damage(u.nome)===0&&draft.stations.some(st=>st.portId===(mission.value==='escort'?escortHome.value:home.value)&&hull(st.ship)===hull(u.nome)));
+ const segment=add(bar,'div');
+ let start=0,end=-1;
+ function rebuildPicks(){picks.replaceChildren();const q=search.value.toLowerCase();for(const u of eligible().filter(u=>u.nome.toLowerCase().includes(q))){const label=add(picks,'label',undefined,'check');const c=add(label,'input');c.type='checkbox';c.checked=selected.has(u.nome);c.onchange=()=>{if(c.checked)selected.add(u.nome);else selected.delete(u.nome);refreshRange()};add(label,'span',u.tipo+' '+u.nome+' · '+(endurance(u).nm??'—')+' NM'+(endurance(u).quality==='source'?'':' *'))}}
+ function refreshRange(){
+  out.replaceChildren();const units=eligible().filter(u=>selected.has(u.nome)),f=forceBudget(units);
+  add(out,'p',units.length+' navi selezionate · budget '+f.budget+' NM · raggio A/R '+f.radius+' NM');
+  if(f.limiting.length)add(out,'small','Unità limitante: '+f.limiting.join(', ')+(f.estimated?' · * dati provvisori presenti':''));
+  if(!units.length){add(out,'p','Selezionare almeno una nave operativa assegnata alla base.');return}
+  if(mission.value==='patrol'){table(out,['Zona','Andata NM','Raggiungibile A/R'],zoneReach(home.value,units).map(r=>[zoneName(r.zoneId),r.nm,r.reachable?'Sì':'No']));return}
+  try{
+   if(dest.value===home.value)throw Error('Selezionare due porti distinti');
+   let r;
+   if(mission.value==='transfer')r=evaluateTransfer(home.value,dest.value,units);
+   else if(mission.value==='convoy')r=evaluateConvoy(home.value,dest.value,units,{refuelAtDestination:refuel.checked});
+   else {const route=evaluateConvoy(home.value,dest.value,[],{});const last=route.zones.length-1;r=evaluateEscort(escortHome.value,route,units,Math.min(start,last),end<0?last:Math.max(Math.min(start,last),Math.min(end,last)),{refuelAtDestination:refuel.checked});}
+   const d=port(dest.value),gradeOK=units.every(u=>Number(rule(u)?.grade??Infinity)<=Number(d?.anchorGrade??0)),capacityOK=units.reduce((n,u)=>n+Number(rule(u)?.pcp??Infinity),0)<=Number(d?.pcp??0)-usedPCP(dest.value);
+   const needsDock=mission.value==='transfer'||refuel.checked;
+   add(out,'strong',r.reachable&&(!needsDock||gradeOK&&capacityOK)?'Missione compatibile in simulazione':'Missione non compatibile');
+   add(out,'p','Rotta: '+r.zones.map(zoneName).join(' → ')+' · Carico di navigazione '+(r.required??r.nm)+' NM');
+   if(needsDock&&!gradeOK)add(out,'p','Destinazione incompatibile con almeno una classe.','note');
+   if(needsDock&&!capacityOK)add(out,'p','Capacità PCP residua insufficiente alla destinazione.','note');
+   if(mission.value==='escort')add(out,'small','Avvicinamento '+r.approach+' NM · tratto '+r.along+' NM · rientro '+r.back+' NM');
+  }catch(e){add(out,'p',e.message,'note')}
+ }
+ function update(){
+  segment.replaceChildren();escortHome.parentElement.hidden=mission.value!=='escort';dest.parentElement.hidden=mission.value==='patrol';refuel.hidden=lab.hidden=!['convoy','escort'].includes(mission.value);
+  if(mission.value==='escort'&&home.value!==dest.value){try{const z=evaluateConvoy(home.value,dest.value,[],{}).zones;const a=select(segment,'Primo settore',z.map((id,i)=>[String(i),zoneName(id)]),String(Math.min(start,z.length-1)));const b=select(segment,'Ultimo settore',z.map((id,i)=>[String(i),zoneName(id)]),String(end<0?z.length-1:Math.min(end,z.length-1)));a.onchange=()=>{start=Number(a.value);if(Number(b.value)<start)b.value=a.value;end=Number(b.value);refreshRange()};b.onchange=()=>{end=Number(b.value);if(end<Number(a.value))a.value=b.value;start=Number(a.value);refreshRange()}}catch{}}
+  rebuildPicks();refreshRange();
+ }
+ for(const v of [home,dest,mission,escortHome])v.onchange=()=>{start=0;end=-1;update()};refuel.onchange=refreshRange;search.oninput=rebuildPicks;
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);update();dlg.showModal();
+}
+
 function unitVisual(u,side){
  const div=el('span',undefined,'v2-unit-visual');const pic=portUnitImage(u,side);
  if(pic?.src){const img=add(div,'img');img.src=pic.src;img.alt=pic.title||u.nome;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove()}
@@ -348,12 +399,12 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.3';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.4 staging';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
  $('btn-tema').onclick=()=>{theme=theme==='dark'?'light':theme==='light'?'':'dark';if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme};
- const wrap=add(app,'div',undefined,'wrap');const info=add(wrap,'div','Mare Nostrum · Campagna strategica','nhost-info');info.id='staging-notice';
+ const wrap=add(app,'div',undefined,'wrap');const info=add(wrap,'div','Mare Nostrum · Anteprima v2.4 — simulazione autonomia; missioni server ancora v2.3','nhost-info');info.id='staging-notice';
  for(const [id]of TABS){const p=add(wrap,'section',undefined,'panel');p.id='p-'+id}
 }
 function pennant(){
@@ -404,7 +455,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.3 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.4 staging — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -792,19 +843,19 @@ function catalogView(g,tab){
  search.classList.add('v2-catalog-search');search.parentElement.classList.add('v2-catalog-search-field');search.placeholder='Cerca…';
  if(ships)button(bar,'Ordine predefinito',()=>{filter.sort='fleetDefault';filter.dir=1;update()},'sm');
  const count=add(bar,'span',undefined,'catalog-visible-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
- if(ships)add(p,'div','Una riga per scafo. Espandere le configurazioni per consultare le versioni passate e future.','note');
+ if(ships)add(p,'div','Una riga per scafo. Autonomia: * = stima provvisoria. Raggio A/R = 30% dell’autonomia nominale. Espandere per consultare le configurazioni.','note');
  const wrap=add(p,'div',undefined,'card scroll-x catalog-table '+(ships?'axis-catalog-table':'air-catalog-table'));
- const fields=ships?[['Nome','nome'],['Classe','historicalClass'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Stato','stato'],['Hull','hull'],['Porto','port'],['Azioni',null]]:[['Nome','nome'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Base','base'],['Stato','stato'],['Stormi','wings'],['Azioni',null]];
+ const fields=ships?[['Nome','nome'],['Classe','historicalClass'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Stato','stato'],['Hull','hull'],['Autonomia NM','enduranceNm'],['Raggio A/R NM','rangeNm'],['Porto','port'],['Azioni',null]]:[['Nome','nome'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Base','base'],['Stato','stato'],['Stormi','wings'],['Azioni',null]];
  const state=u=>ships?catalogShipState(u):catalogAircraftStatus(u,turn());
  const station=u=>draft.stations.find(st=>hull(st.ship)===hull(u.nome));
  const maxHull=u=>Number(u.maxHull)||0;
  const residual=u=>state(u)==='affondata'?0:Math.max(0,maxHull(u)-damage(u.nome));
  const wings=u=>draft.wings.filter(w=>w.typeId===u.nome).length;
- const val=(u,k)=>k==='stato'?(ships?catalogStateText(u):AIR_STATUS[state(u)]?.[0]):k==='historicalClass'?historicalClass(u):k==='base'?aircraftBaseLabel(u):k==='hull'?residual(u):k==='port'?port(station(u)?.portId)?.name:k==='wings'?wings(u):u[k];
+ const val=(u,k)=>k==='stato'?(ships?catalogStateText(u):AIR_STATUS[state(u)]?.[0]):k==='historicalClass'?historicalClass(u):k==='base'?aircraftBaseLabel(u):k==='hull'?residual(u):k==='enduranceNm'?endurance(u).nm:k==='rangeNm'?(endurance(u).budget==null?null:Math.floor(endurance(u).budget/2)):k==='port'?port(station(u)?.portId)?.name:k==='wings'?wings(u):u[k];
  function update(){
  const term=filter.q.toLocaleLowerCase('it');
  const filtered=source.filter(u=>(!filter.type||String(u.tipo||'').trim().toUpperCase()===filter.type)&&(!filter.base||ships||aircraftBase(u)===filter.base)&&(!filter.status||state(u)===filter.status)&&[u.nome,u.tipo,ships?historicalClass(u):'',ships?(groups.get(hull(u.nome))||[]).map(v=>v.nome).join(' '):''].join(' ').toLocaleLowerCase('it').includes(term));
- const compare=ships&&filter.sort==='fleetDefault'?fleetOrder(source,historicalClass):(a,b)=>{const x=val(a,filter.sort),y=val(b,filter.sort);if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return filter.dir*(['pt','anno','ritirato','hull','wings'].includes(filter.sort)?Number(x)-Number(y):String(x).localeCompare(String(y),'it',{numeric:true,sensitivity:'base'}))};
+ const compare=ships&&filter.sort==='fleetDefault'?fleetOrder(source,historicalClass):(a,b)=>{const x=val(a,filter.sort),y=val(b,filter.sort);if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return filter.dir*(['pt','anno','ritirato','hull','wings','enduranceNm','rangeNm'].includes(filter.sort)?Number(x)-Number(y):String(x).localeCompare(String(y),'it',{numeric:true,sensitivity:'base'}))};
  const sorted=[...filtered].sort(compare);
  count.textContent=sorted.length+' di '+source.length+(ships?' scafi visibili':' aerei visibili');
  wrap.replaceChildren();const tbl=add(wrap,'table'),head=add(add(tbl,'thead'),'tr');tbl.setAttribute('aria-label',ships?'Catalogo naviglio':'Catalogo aerei');
@@ -832,6 +883,7 @@ function catalogView(g,tab){
  td.append(navalStatusBadge(state(u)));if(state(u)==='riparazione')add(td,'small',catalogStateText(u));continue
  }
  if(k==='hull'){td.textContent=child&&u!==shown?'— / '+maxHull(u):state(u)==='costruzione'?'— / '+maxHull(u):residual(u)+' / '+maxHull(u);continue}
+ if(k==='enduranceNm'||k==='rangeNm'){const v=val(u,k),e=endurance(u);td.textContent=v==null?'—':String(v)+(e.quality==='source'?'':' *');td.title=e.source||'Stima provvisoria di bilanciamento, non dato storico verificato';continue}
  if(k==='port'&&child&&u!==shown){td.textContent='—';continue}
  if(k==='wings'){const sea=draft.wings.filter(w=>w.typeId===u.nome&&w.carrierShip).length;td.textContent=wings(u)+' / 4';if(sea)add(td,'small',sea+' imbarcati');continue}
  td.textContent=val(u,k)??'—';if(k==='pt')td.style.textAlign='center';

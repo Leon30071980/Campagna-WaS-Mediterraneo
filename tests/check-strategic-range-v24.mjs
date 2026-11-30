@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {PORTS,ZONES} from '../js/common/strategic-geography-v2.js';
+import {endurance,forceBudget,zoneReach,portRoute,evaluateConvoy,evaluateEscort,evaluateTransfer,missionZones,PORT_ZONE_NM,ZONE_EDGES} from '../js/common/strategic-range-v24.js';
+assert.equal(Object.keys(PORT_ZONE_NM).length,PORTS.length);
+for(const p of PORTS){assert.equal(PORT_ZONE_NM[p.id].length,ZONES.length);assert(PORT_ZONE_NM[p.id].every(n=>Number.isFinite(n)&&n>0));}
+const ship=(nome,tipo)=>({nome,tipo});
+const soldati=ship('Granatiere','DD'),nav=ship('Vivaldi','DD'),bb=ship('Littorio','BB'),rn=ship('Jervis','DD');
+assert.equal(endurance(soldati).nm,2200);assert.equal(forceBudget([bb,nav,soldati]).radius,660);assert.equal(forceBudget([bb,nav]).radius,1140);
+assert.equal(endurance(ship('Inventata','DD')).quality,'type-estimate');
+assert.equal(forceBudget([ship('Inventata','UNKNOWN')]).budget,0);
+assert(!zoneReach('taranto',[]).some(z=>z.reachable));
+assert(zoneReach('taranto',[soldati]).find(z=>z.zoneId==='ionio').reachable);
+assert(!zoneReach('taranto',[soldati]).find(z=>z.zoneId==='levante').reachable);
+for(const a of PORTS)for(const b of PORTS){if(a.id===b.id)continue;const r=portRoute(a.id,b.id),s=portRoute(b.id,a.id);assert.equal(r.nm,s.nm);assert.deepEqual(r.zones,[...s.zones].reverse());assert.equal(r.zones[0],a.zoneId);assert.equal(r.zones.at(-1),b.zoneId);for(let i=1;i<r.zones.length;i++)assert(ZONE_EDGES.some(e=>e[0]===r.zones[i-1]&&e[1]===r.zones[i]||e[1]===r.zones[i-1]&&e[0]===r.zones[i]));}
+assert.equal(portRoute('gibilterra','malta').nm,1025);
+assert(!evaluateConvoy('gibilterra','malta',[soldati]).reachable);
+assert(evaluateConvoy('gibilterra','malta',[soldati],{refuelAtDestination:true}).reachable);
+assert(evaluateConvoy('gibilterra','malta',[rn]).reachable);
+const c=evaluateConvoy('gibilterra','malta',[rn]);
+assert(evaluateEscort('gibilterra',c,[rn]).reachable);
+assert(!evaluateEscort('gibilterra',c,[soldati]).reachable);
+assert(evaluateEscort('malta',c,[soldati],1,2).zones.includes('sicilia'));
+assert(evaluateTransfer('gibilterra','malta',[soldati]).reachable);
+const f={id:'a',mission:'convoglio',portId:'gibilterra',destinationId:'malta'};
+assert.deepEqual(missionZones({mission:'scorta',escortFor:'a',escortStart:1,escortEnd:2},[f]),['africa-ovest','sicilia']);
+assert.throws(()=>missionZones({mission:'scorta',escortFor:'a',escortStart:2,escortEnd:0},[f]));
+console.log('OK: matrice 41×12, budget, 1640 rotte, scorte e missioni');
