@@ -199,4 +199,8 @@ Codice dismesso: `css/royal.css`, `js/admiralty-gallery.js`.
 
 ## v2.5 — Insegna greca
 
-- `assets/allies/flags/greek-ensign.webp`: ricostruzione grafica semplificata per il badge (144 × 96), insegna navale del Regno di Grecia 1935–1970, riferimento storico: https://commons.wikimedia.org/wiki/File:Hellenic_Naval_Ensign_1935.svg. Stesso componente locale delle altre insegne alleate. Nessuna modifica al protocollo strategico v2.4 o al database.
+- `assets/allies/flags/greek-ensign.webp`: asset locale associato alla Grecia.
+
+## v2.6 — Bandiera greca originale
+
+Sostituito l’asset greco con il file fornito dall’utente `State_Flag_of_Greece_(1863-1924_and_1935-1973).svg(1).png`, convertito in WebP lossless a 250 × 167 pixel, senza ritagli né modifiche grafiche. Invariate le altre bandiere, le regole strategiche e il database.
