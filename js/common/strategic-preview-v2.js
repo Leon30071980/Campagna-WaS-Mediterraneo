@@ -46,7 +46,7 @@ function newDemo(){
  sampleShip('Gloucester','CL','alessandria',3),sampleShip('Upholder','SUB','malta',2)])
  };
 }
-let states=newDemo(),side='axis',zone='sicilia',selectedPort='taranto',result=null,nextId=1,mission='pattugliamento';
+let states=newDemo(),side='axis',zone='sicilia',selectedPort='taranto',result=null,nextId=1,mission='pattugliamento',finished=false;
 const own=()=>states[side],turn=()=>own().turn;
 const sides={axis:'Asse',allies:'Alleati',neutral:'Neutrale'};
 const key=prefix=>prefix+'-'+(nextId++);
@@ -168,6 +168,7 @@ function renderWings(p,locked){
  add(p,'small','', 'Max 4 stormi per tipo. Basi e modelli fittizi di prova; nessun gruppo imbarcato in questa anteprima.');
 }
 function renderResolution(p){
+ if(finished){add(p,'p','','Campagna dimostrativa conclusa.');return;}
  if(!result){add(p,'p','sub','Definire le missioni di entrambe le fazioni, quindi simulare gli avvistamenti.');
  action(p,'Risolvi missioni (D6)',()=>{
  result=resolveMissions(states.axis,states.allies,()=>{const a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=4294967292);return a[0]%6+1;});
@@ -191,7 +192,7 @@ function renderResolution(p){
  action(p,'Concludi e avanza turno',()=>{
  const damaged={};
  for(const s of ['axis','allies'])damaged[s]=applyBattleDamage(states[s],inputs.filter(([side])=>side===s).map(([,id,n])=>({id,hullLost:Number(n.value)})));
- if(turn()===STRATEGIC_SEASONS.length-1){states=damaged;result=null;notify('Ultimo turno completato. Anteprima conclusa.');render();return;}
+ if(turn()===STRATEGIC_SEASONS.length-1){states=damaged;result=null;finished=true;notify('Ultimo turno completato. Anteprima conclusa.');render();return;}
  const next={axis:advanceSide(damaged.axis),allies:advanceSide(damaged.allies)};states=next;result=null;notify('Turno avanzato. Danni e riparazioni aggiornati.');render();
  },'primary');
  action(p,'Annulla simulazione',()=>{result=null;notify('Simulazione annullata senza applicare danni.');render();});
@@ -200,14 +201,14 @@ function render(){
  top.replaceChildren();const t=add(top,'div','toolbar');
  add(t,'strong','',STRATEGIC_SEASONS[turn()].label);
  for(const s of ['axis','allies'])action(t,sides[s],()=>{side=s;selectedPort=accessiblePorts(s,turn())[0]?.id;zone=PORT_BY_ID[selectedPort]?.zoneId||zone;render();},s===side?'active':'');
- action(t,'Reset dimostrazione',()=>{if(confirm('Azzerare esclusivamente questa simulazione locale?')){states=newDemo();side='axis';selectedPort='taranto';zone='sicilia';result=null;notify('Dimostrazione azzerata.');render();}},'danger');
+ action(t,'Reset dimostrazione',()=>{if(confirm('Azzerare esclusivamente questa simulazione locale?')){states=newDemo();side='axis';selectedPort='taranto';zone='sicilia';result=null;finished=false;notify('Dimostrazione azzerata.');render();}},'danger');
  app.replaceChildren();const grid=add(app,'div','grid');
  drawMap(panel(grid,'Mappa strategica',true));
  renderPorts(panel(grid,'Porti della zona'));
- renderFleet(panel(grid,'Flotta · '+sides[side]),!!result);
- renderForces(panel(grid,'Task force e missioni'),!!result);
- renderRepairs(panel(grid,'Arsenali e riparazioni'),!!result);
- renderWings(panel(grid,'Stormi aerei'),!!result);
+ renderFleet(panel(grid,'Flotta · '+sides[side]),!!result||finished);
+ renderForces(panel(grid,'Task force e missioni'),!!result||finished);
+ renderRepairs(panel(grid,'Arsenali e riparazioni'),!!result||finished);
+ renderWings(panel(grid,'Stormi aerei'),!!result||finished);
  renderResolution(panel(grid,'Risoluzione del turno'));
 }
 render();
