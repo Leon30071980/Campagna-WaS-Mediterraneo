@@ -1,4 +1,10 @@
-# Campagna W@S Mediterraneo — v1.84 (Nhost)
+# Campagna W@S Mediterraneo — v2.3 (Nhost)
+
+## Novità v2.3
+- Naviglio / Porto: selettore grafico per gli slot liberi con sagome originali, sigla, nome, Hull massimo, PCP e PT; ricerca per nome o tipo, ordine per classe e Hull decrescente, poi PT decrescenti e nome.
+- Stessi vincoli di disponibilità e compatibilità v2.2, stesso salvataggio del piano. Modifica solo frontend: nessuna migrazione SQL.
+
+La documentazione sottostante include la cronologia della versione legacy v1.84.
 
 Campagna navale 1940–1943 per due fazioni: Axis (Regia Marina) e Allies (Royal Navy).
 Frontend statico GitHub Pages; dati PostgreSQL, autenticazione Nhost e API Hasura GraphQL.

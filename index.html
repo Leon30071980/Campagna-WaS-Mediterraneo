@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.2</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -84,13 +84,29 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v2-port-slot .v2-unit-visual{flex:1 1 125px;min-width:0}.v2-slot-detail{flex:0 1 135px;font-size:.85em}.v2-slot-detail small{display:block}.v2-port-slot .sigla{min-width:28px;font-weight:600}.v2-grid .v2-port-slot-empty{border-style:dashed;min-height:42px}
 .v2-grid .v2-port-slot-empty label{flex:1 1 150px;min-width:0}.v2-grid .v2-port-slot-empty select{width:100%;min-width:0}.v2-port-transfer{margin:10px 0 0}.v2-port-transfer summary{cursor:pointer}.v2-port-slot-actions{margin:6px 0}
 
+
+/* v2.3 — selettore grafico degli slot navali, comune ad Axis e Allies. */
+.v2-grid .v2-slot-picker-open{flex:1;min-width:0;text-align:left;white-space:normal}
+.v2-ship-picker{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border:1px solid var(--line,#7a858d);border-radius:8px;background:var(--surface2,#26323c);color:var(--text,#fff);overflow:auto;font:inherit}
+.v2-ship-picker::backdrop{background:rgba(0,0,0,.65)}
+.v2-ship-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v2-ship-picker-head h3{margin:0}
+.v2-ship-picker-search{display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:8px;font:inherit}
+.v2-ship-picker-status,.v2-ship-picker-error{display:block;margin:6px 0}.v2-ship-picker-error{color:#e15f52}
+.v2-ship-picker-list{display:flex;flex-direction:column;gap:5px;max-height:min(55dvh,520px);overflow-y:auto;padding:2px}
+.v2-ship-picker-group{margin:9px 0 2px;padding:3px 4px;border-bottom:1px solid var(--line,currentColor);font-weight:700}
+.v2-ship-picker-row.btn{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;width:100%;padding:6px 8px;text-align:left;white-space:normal;color:inherit}
+.v2-ship-picker-row .v2-unit-visual{display:flex;align-items:center;gap:8px;min-width:0}.v2-ship-picker-row .v2-unit-visual img{width:128px;max-width:42%;max-height:48px;object-fit:contain;flex-shrink:0}.v2-ship-picker-row .v2-unit-visual span{overflow-wrap:anywhere}
+.v2-ship-picker-meta{display:flex;gap:9px;flex-wrap:wrap;font-size:.86em;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.v2-ship-picker-row:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@media(max-width:540px){.v2-ship-picker-row.btn{grid-template-columns:32px minmax(0,1fr);gap:4px 6px}.v2-ship-picker-meta{grid-column:2;justify-content:flex-start}.v2-ship-picker-row .v2-unit-visual img{width:100px}.v2-ship-picker{padding:10px}}
+
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.2</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.3</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -332,7 +348,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.2';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.3';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -388,7 +404,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.2 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.3 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -477,7 +493,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.2',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.3',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -976,6 +992,48 @@ function portSlotPool(p){
  const occupied=new Set(draft.stations.map(s=>hull(s.ship))),free=Number(p.pcp)-usedPCP(p.id);
  return activeShips().filter(u=>{const r=rule(u);return r&&Number(r.pcp)>0&&Number(r.pcp)<=free&&Number(r.grade)<=Number(p.anchorGrade)&&!occupied.has(hull(u.nome))&&!previousBase(u.nome)&&damage(u.nome)===0});
 }
+
+function orderedShips(items){
+  const types=['BB','BC','CV','CVL','CA','CL','DD','DE','TB','SUB'];
+  const type=u=>{const t=String(u.tipo||'').trim().toUpperCase();return t==='SS'?'SUB':t||'ALTRO'};
+  const rank=u=>{const i=types.indexOf(type(u));return i===-1?types.length:i};
+  const num=v=>Number.isFinite(Number(v))?Number(v):0;
+  return [...items].sort((a,b)=>rank(a)-rank(b)||type(a).localeCompare(type(b),'it')||num(b.maxHull)-num(a.maxHull)||num(b.pt)-num(a.pt)||String(a.nome).localeCompare(String(b.nome),'it',{numeric:true,sensitivity:'base'}));
+}
+function openPortShipPicker(p){
+ if(busy||locked())throw Error('Piano bloccato.');
+ const dialog=el('dialog',undefined,'v2-ship-picker');
+ dialog.setAttribute('aria-labelledby','v2-ship-picker-title');
+ const head=add(dialog,'div',undefined,'v2-ship-picker-head');
+ const heading=add(head,'h3','Slot libero — '+p.name);heading.id='v2-ship-picker-title';
+ button(head,'Chiudi',()=>dialog.close(),'sm');
+ const search=add(dialog,'input',undefined,'btn v2-ship-picker-search');
+ search.type='search';search.placeholder='Cerca nome o tipo di nave…';search.setAttribute('aria-label','Cerca unità');search.autocomplete='off';
+ const summary=add(dialog,'small',undefined,'v2-ship-picker-status');summary.setAttribute('role','status');
+ const error=add(dialog,'small',undefined,'v2-ship-picker-error');error.setAttribute('role','alert');
+ const list=add(dialog,'div',undefined,'v2-ship-picker-list');
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
+ function renderList(){
+  const q=normalize(search.value.trim());
+  const all=orderedShips(portSlotPool(p)),pool=all.filter(u=>normalize(u.tipo+' '+u.nome).includes(q));
+  list.replaceChildren();summary.textContent=pool.length+' / '+all.length+' unità disponibili · '+Math.max(0,Number(p.pcp)-usedPCP(p.id))+' PCP liberi';
+  let last='';
+  for(const u of pool){
+   const code=String(u.tipo||'ALTRO').toUpperCase();
+   if(code!==last){add(list,'h4',code,'v2-ship-picker-group');last=code}
+   const r=rule(u),row=add(list,'button',undefined,'btn v2-ship-picker-row');
+   row.type='button';row.setAttribute('aria-label',code+' '+u.nome+' · Hull '+(u.maxHull??'—')+' · '+r.pcp+' PCP · '+(u.pt??'—')+' PT');
+   add(row,'span',code,'sigla');row.append(unitVisual(u,model.row.side));
+   const meta=add(row,'span',undefined,'v2-ship-picker-meta');add(meta,'span','Hull '+(u.maxHull??'—'));add(meta,'span',r.pcp+' PCP');add(meta,'span',(u.pt??'—')+' PT');
+   row.onclick=()=>{try{if(busy||locked())throw Error('Piano bloccato.');change(()=>assignPortSlot(p,u.nome));dialog.close();const next=[...document.querySelectorAll('.v2-slot-picker-open')].find(b=>b.dataset.portId===p.id);next?.focus()}catch(e){error.textContent=e.message;renderList()}};
+  }
+  if(!pool.length)add(list,'p',q?'Nessuna unità corrispondente alla ricerca.':'Nessuna unità disponibile compatibile.','note');
+ }
+ search.addEventListener('input',renderList);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);renderList();dialog.showModal();search.focus();
+}
+
 function assignPortSlot(p,name){
  if(!portSlotPool(p).some(u=>u.nome===name))throw Error('Unità non disponibile o capacità portuale insufficiente.');
  draft.stations.push({ship:name,portId:p.id});
@@ -1039,9 +1097,8 @@ function portSlotCard(parent,p,can){
  // Un nuovo posto libero si rende disponibile dopo ciascuna assegnazione.
  const pool=portSlotPool(p),row=add(slots,'div',undefined,'slot v2-port-slot v2-port-slot-empty');
  add(row,'span','+','sigla');
- const field=select(row,'Slot libero',[['','— libera · scegli unità —'],...pool.map(u=>[u.nome,u.tipo+' · '+u.nome+' · '+rule(u).pcp+' PCP · '+u.pt+' PT'])],'');
- field.setAttribute('aria-label',p.name+' — slot libero, scegli unità');field.disabled=!can||!pool.length;
- field.onchange=()=>{if(!field.value)return;try{change(()=>assignPortSlot(p,field.value))}catch(e){field.value='';notify(e.message,true)}};
+ const field=button(row,'Slot libero — scegli unità ('+pool.length+')',()=>openPortShipPicker(p),'v2-slot-picker-open',!can||!pool.length);
+ field.dataset.portId=p.id;field.setAttribute('aria-label',p.name+' — slot libero, scegli unità');field.setAttribute('aria-haspopup','dialog');
  if(!pool.length)add(row,'small',free?'Nessuna unità disponibile compatibile':'Porto al completo');
  const transfers=transferPool(p);
  if(transfers.length){
