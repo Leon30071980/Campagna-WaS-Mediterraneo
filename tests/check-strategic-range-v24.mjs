@@ -25,3 +25,9 @@ const f={id:'a',mission:'convoglio',portId:'gibilterra',destinationId:'malta'};
 assert.deepEqual(missionZones({mission:'scorta',escortFor:'a',escortStart:1,escortEnd:2},[f]),['africa-ovest','sicilia']);
 assert.throws(()=>missionZones({mission:'scorta',escortFor:'a',escortStart:2,escortEnd:0},[f]));
 console.log('OK: matrice 41×12, budget, 1640 rotte, scorte e missioni');
+// v2.7 — percorsi visivi e anteprima rinforzi, senza mutare il protocollo.
+import {seaZoneRoute,evaluateRendezvous,portRoute as route27,forceBudget as budget27} from '../js/common/strategic-range-v24.js';
+import assert27 from 'node:assert/strict';
+assert27.deepEqual(seaZoneRoute('sicilia','sicilia'),['sicilia']);
+const visual27=seaZoneRoute('ligure','ionio');assert27.equal(visual27[0],'ligure');assert27.equal(visual27.at(-1),'ionio');
+const unit27={nome:'TEST DD',tipo:'DD'};const r27=evaluateRendezvous('taranto','napoli','tripoli',[unit27]);assert27.equal(r27.required,2*(route27('taranto','napoli').nm+route27('napoli','tripoli').nm));assert27.equal(r27.reachable,r27.required<=budget27([unit27]).budget);

@@ -103,3 +103,8 @@ export function missionZones(force,forces){
  if(!ZONE_BY_ID[force.zoneId])throw Error('Zona sconosciuta');return [force.zoneId];
 }
 export function presentInZone(force,forces,zoneId){return missionZones(force,forces).includes(zoneId);}
+
+// v2.7: visualizzazione schematica delle rotte; nessuna modifica al protocollo.
+export function seaZoneRoute(from,to){return zonePath(from,to).zones;}
+// Anteprima conservativa: il rinforzo raggiunge la base del convoglio, compie la rotta e torna alla propria base, senza ipotizzare rifornimenti.
+export function evaluateRendezvous(origin,assembly,destination,units){const approach=origin===assembly?0:portRoute(origin,assembly).nm;const convoy=portRoute(assembly,destination);const f=forceBudget(units),required=2*(approach+convoy.nm);return {...f,approach,along:convoy.nm,required,zones:convoy.zones,reachable:units.length>0&&required<=f.budget};}

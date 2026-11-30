@@ -204,3 +204,9 @@ Codice dismesso: `css/royal.css`, `js/admiralty-gallery.js`.
 ## v2.6 — Bandiera greca originale
 
 Sostituito l’asset greco con il file fornito dall’utente `State_Flag_of_Greece_(1863-1924_and_1935-1973).svg(1).png`, convertito in WebP lossless a 250 × 167 pixel, senza ritagli né modifiche grafiche. Invariate le altre bandiere, le regole strategiche e il database.
+
+## v2.7 — Porti, rotte e anteprima interporto
+
+- Porti con colori pieni Asse/Alleati/neutrale, indicazione relativa proprio/nemico/neutrale e conteggi privati invariati.
+- Rotte schematiche proprie sulla mappa, attivabili/disattivabili e selezionabili; non rappresentano tracce nautiche esatte o rotte di ritorno.
+- Selettore rinforzi in anteprima da altri porti, raggruppati per base; autonomia individuale, nessun impiego di navi indisponibili o già assegnate. Il salvataggio resta bloccato se si selezionano rinforzi interporto: il protocollo Nhost attuale richiede una sola base. Nessuna migration SQL né cambio al punteggio. Il futuro backend deve validare la provenienza di ogni nave, il rendez-vous, le tratte, i rifornimenti, il rientro e le portaerei, e conteggiare una sola missione per TF.
