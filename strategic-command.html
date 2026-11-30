@@ -27,7 +27,7 @@
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 060</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 061</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -132,7 +132,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 060';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 061';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -170,7 +170,7 @@ function render(){
  }else if(activeTab==='navi'||activeTab==='aerei')catalogView(g,activeTab);
  else if(activeTab==='storico')historyView(g);
  else if(activeTab==='gestione'){const x=section(g,'Gestione campagna',true);add(x,'p','Sessione staging · '+SEASONS[turn()]+' · '+phases[model.own.phase]);add(x,'p','Salvataggi nominativi, reset e ripristini della campagna originale non sono ancora collegati alle nuove API. Nessuna operazione di gestione della v1.84 è abilitata qui.','note')}
- else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti; perdita navale definitiva; riparazioni fino a due Hull nei porti idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
+ else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti: il pulsante Danni sottrae metà degli Hull massimi arrotondata per eccesso, fino agli Hull residui. Perdita navale definitiva; riparazioni fino a due Hull nei porti idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
  if(busy)p.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
 function catalogView(g,tab){
@@ -222,19 +222,16 @@ function planner(g){
 }
 // UI esiti: Hull residui forniti dal rapporto filtrato, mai dal catalogo nemico.
 function battleOutcome(parent,name,maximum,remaining,initial,plane=false){
- if(!Number.isInteger(maximum)||!Number.isInteger(remaining)||remaining<1||remaining>maximum||maximum>8)throw new Error('Hull non disponibili per '+name+'. Installare aggiornamento 058.');
- let value=Math.min(remaining,Math.max(0,Number(initial)||0));
+ if(!Number.isInteger(maximum)||!Number.isInteger(remaining)||remaining<1||remaining>maximum||maximum>8)throw new Error('Hull non disponibili per '+name+'.');
+ const damageHit=Math.min(remaining,Math.ceil(maximum/2));
+ let value=Number(initial)||0;if(![0,damageHit,remaining].includes(value))value=0;
  const row=add(parent,'div',undefined,'battle-unit'),info=add(row,'div',undefined,'battle-info');
  const u=ownShips().find(x=>x.nome===name)||model.own.catalog_aircraft?.find(x=>name.startsWith(x.nome+' · Stormo '));if(u)info.append(unitVisual(u,model.row.side));else add(info,'strong',name);const summary=add(info,'small','');
- const controls=add(row,'div'),actions=add(controls,'div',undefined,'battle-actions'),choices=add(controls,'div',undefined,'hull-choices');
- const states=[['illesa','Illesa','intact',0],...(!plane?[['danni','Danni','hurt',1]]:[]),['persa','Persa','lost',remaining]];
- const buttons=states.map(([key,label,cls,n])=>[key,button(actions,label,()=>{value=n;paint()},cls,!plane&&key==='danni'&&remaining===1)]);
- const numbers=[];
- if(!plane)for(let n=1;n<remaining;n++){const b=button(choices,'−'+n,()=>{value=n;paint()});b.setAttribute('aria-label','Perde '+n+' Hull');numbers.push([n,b])}
+ const actions=add(row,'div',undefined,'battle-actions');
+ const states=[['illesa','Illesa','intact',0],...(!plane?[['danni','Danni','hurt',damageHit]]:[]),['persa','Persa','lost',remaining]];
+ const buttons=states.map(([key,label,cls,n])=>{const b=button(actions,label,()=>{value=n;paint()},cls);if(key==='danni')b.title='Perdita automatica: '+damageHit+' Hull'+(damageHit===remaining?' (affondamento)':'');return [key,b]});
  function paint(){const selected=value===0?'illesa':value===remaining?'persa':'danni';
  for(const [key,b]of buttons)b.setAttribute('aria-pressed',String(key===selected));
- for(const [n,b]of numbers)b.setAttribute('aria-pressed',String(n===value));
- choices.hidden=selected!=='danni'||numbers.length<=1;
  summary.textContent=plane?(value?'Stormo eliminato':'Stormo operativo'):('Hull iniziali '+remaining+'/'+maximum+' · '+(value===remaining?'Affondata':value?'Perde '+value+' Hull → '+(remaining-value)+'/'+maximum:'Nessun nuovo danno'));
  }
  paint();return ()=>value;
