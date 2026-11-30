@@ -196,3 +196,7 @@ Codice dismesso: `css/royal.css`, `js/admiralty-gallery.js`.
 - 90 associazioni profilo verificate rispetto al codice precedente (immagine, lunghezza e didascalia).
 - Ordine CSS invariato salvo blocco della galleria fotografica non più attiva.
 - Test locale: `node tests/check-repository.mjs`. Il collaudo su browser autenticato e dispositivi fisici resta distinto.
+
+## v2.5 — Insegna greca
+
+- `assets/allies/flags/greek-ensign.webp`: ricostruzione grafica semplificata per il badge (144 × 96), insegna navale del Regno di Grecia 1935–1970, riferimento storico: https://commons.wikimedia.org/wiki/File:Hellenic_Naval_Ensign_1935.svg. Stesso componente locale delle altre insegne alleate. Nessuna modifica al protocollo strategico v2.4 o al database.

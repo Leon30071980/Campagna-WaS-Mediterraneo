@@ -7,7 +7,7 @@ import { HEADER_ALLIES } from '../allies/header.js?v=1.84';
 import { missingSeaAircraft } from '../allies/sea-aircraft.js?v=1.76';
 import { localShipProfile } from './local-ship-profiles.js?v=1.84';
 import { shipProfile } from './ship-profiles.js?v=1.76';
-import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=1.76';
+import { SHIP_TYPES, fleetOrder, unitNation, fleetTypeBreakdown } from './catalog-display.js?v=2.5';
 import { historicalClass } from './historical-classes.js?v=1.76';
 import { signIn, signOut, resumeSession } from './auth.js?v=1.76';
 import { presencePing, loadCampaign, saveLogistics, saveBattle, concludeBattle, markReady, watchCampaign, createCampaignSave, renameCampaignSave, deleteCampaignSave, requestCampaignLoad, requestCampaignReset, setScenarioScore, resolveCampaignRequest, confirmInitialPort, requestBattleRedraw, resolveBattleRedraw, overwriteCampaignSave, requestBattleCancel, resolveBattleCancel } from './api.js?v=1.80';
@@ -711,7 +711,7 @@ function appendUnitFlag(parent,unit,ships){
  if(!nation)return;
  const flag=make('span','unit-flag');flag.dataset.nation=nation;
  flag.title=NATION_LABELS[nation];flag.setAttribute('role','img');flag.setAttribute('aria-label',flag.title);
- const url=(model.side==='allies'&&['gb-navy','gb-air','au','nz','ca','fr','us'].includes(nation))?'./assets/allies/flags/'+(nation==='us'?'us-flag.webp':nation==='fr'?'free-france.webp':'white-ensign.webp')+'?v=1.76':HISTORICAL_FLAG_URLS[nation];
+ const url=(model.side==='allies'&&['gb-navy','gb-air','au','nz','ca','fr','us','gr'].includes(nation))?'./assets/allies/flags/'+(nation==='gr'?'greek-ensign.webp':nation==='us'?'us-flag.webp':nation==='fr'?'free-france.webp':'white-ensign.webp')+'?v=1.76':HISTORICAL_FLAG_URLS[nation];
  if(url){
   const img=make('img','historical-unit-flag');img.alt='';img.setAttribute('aria-hidden','true');img.referrerPolicy='no-referrer';img.hidden=true;
   img.addEventListener('load',()=>{img.hidden=false;flag.classList.add('historical-flag-loaded');},{once:true});

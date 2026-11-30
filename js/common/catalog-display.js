@@ -19,6 +19,7 @@ export function unitNation(u,side,ships){
  if(side==='allies'){
   // Il paese indica il servizio militare, non il costruttore del velivolo.
   const country=String(u?.nazione||u?.nazionalita||u?.nation||u?.country||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/^(GR|GRC|GRE|GREECE|GREEK|GRECIA|HELLAS|HELLENIC|ROYAL HELLENIC NAVY|RHN|RHAF)$/.test(country)||/^(RHN|RHAF)\b/.test(n)||/\((?:GR|GRC|GRE)\)$/.test(n))return 'gr';
   if(/^(US|USA|U\.S\.A\.|UNITED STATES|UNITED STATES OF AMERICA|STATI UNITI|STATI UNITI D'AMERICA|AMERICA|USAAC|USAAF|USAF|USN|USMC)$/.test(country)||/^(USS|USAAF|USAAC|USN|USMC)\b/.test(n)||/\((?:US|USA|USAAF|USN)\)$/.test(n))return 'us';
   if(/^(GB|UK|GBR|UNITED KINGDOM|GREAT BRITAIN|REGNO UNITO|INGHILTERRA|ROYAL NAVY|RAF|RN|FAA|FLEET AIR ARM)$/.test(country)||/^(?:HMS|RAF|FAA)\b/.test(n))return ships?'gb-navy':'gb-air';
   if(/^(FR|FRA|FRANCE|FRANCIA|FREE FRANCE|FRANCE LIBRE|FRANCIA LIBERA|FAFL|FNFL)$/.test(country)||/^(FAFL|FNFL|FREE FRANCE|FRANCE LIBRE|FRANCIA LIBERA)\b/.test(n)||/\((?:FR|FRA|FAFL|FNFL)\)$/.test(n))return 'fr';
@@ -35,7 +36,7 @@ export function unitNation(u,side,ships){
   if(/^(HOBART|PERTH|SYDNEY|NAPIER|NESTOR|NIZAM|VAMPIRE|VENDETTA|VOYAGER|WATERHEN)$/.test(n))return 'au';
   if(/^LEANDER$/.test(n))return 'nz';
   if(/^WASP$/.test(n))return 'us';
-  if(/^(VASILISSA OLGA|GLAFKOS|NIREFS|PROTEFS|TRITON \(GRE\))$/.test(n))return 'gr';
+  if(/^(GEORGIOS AVEROF|VASILEFS GEORGIOS|VASILISSA OLGA|GLAFKOS|NIREFS|PROTEFS|TRITON \(GRE\))$/.test(n))return 'gr';
   return 'gb-navy';
  }
  if(side==='allies')return 'gb-air';

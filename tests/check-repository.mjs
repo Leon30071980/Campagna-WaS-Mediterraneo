@@ -18,7 +18,7 @@ for(const p of [join(root,'index.html'),...walk(join(root,'js')),...walk(join(ro
 }
 for(const k of [...Object.keys(LOCAL_CLASSES),...Object.keys(ALLIED_PROFILES)]){const [tipo,cls]=k.split('|'),p=localShipProfile({tipo,nome:'TEST'},cls);assert(p&&existsSync(resolve(root,p.image.split('?')[0])),k);profiles++;}
 for(const k of Object.keys(ALLIED_NAMED)){const [tipo,nome]=k.split('|'),p=localShipProfile({tipo,nome},'Test');assert(p&&existsSync(resolve(root,p.image.split('?')[0])),k);profiles++;}
-for(const path of ['assets/common/status/operational.png','assets/common/status/repair.png','assets/common/status/sunk.webp','assets/common/status/construction.svg','assets/common/icons/favicon.png','assets/axis/icons/favicon.png','assets/allies/icons/favicon.png','assets/allies/flags/white-ensign.webp','assets/allies/flags/us-flag.webp','assets/allies/flags/free-france.webp'])assert(existsSync(resolve(root,path)),path);
+for(const path of ['assets/common/status/operational.png','assets/common/status/repair.png','assets/common/status/sunk.webp','assets/common/status/construction.svg','assets/common/icons/favicon.png','assets/axis/icons/favicon.png','assets/allies/icons/favicon.png','assets/allies/flags/white-ensign.webp','assets/allies/flags/us-flag.webp','assets/allies/flags/free-france.webp','assets/allies/flags/greek-ensign.webp'])assert(existsSync(resolve(root,path)),path);
 console.log(refs+' riferimenti statici e '+profiles+' associazioni profilo verificati.');
 
 // Verifica anche il registro delle miniature aeree.
@@ -257,3 +257,12 @@ assert(mainSource.includes('Nuova estrazione senza autorizzazione'));
 assert(mainSource.includes('else appendAction(toolbar,\'Richiedi nuova estrazione\''));
 assert(mainSource.includes('b.totale<BATTLE_LIMITS.min||b.totale>BATTLE_LIMITS.max'));
 assert(mainSource.includes('Annullare definitivamente la formazione richiede comunque il consenso avversario.'));
+
+// v2.5 — insegna greca locale, medesima regola delle altre bandiere alleate.
+import {unitNation as greekNation} from '../js/common/catalog-display.js';
+for(const nome of ['VASILISSA OLGA','GLAFKOS','NIREFS','PROTEFS','TRITON (GRE)','GEORGIOS AVEROF','VASILEFS GEORGIOS','VASILISSA OLGA (II)'])assert.equal(greekNation({nome},'allies',true),'gr',nome);
+assert.equal(greekNation({nome:'TEST',nazione:'Grecia'},'allies',true),'gr');
+assert.equal(greekNation({nome:'TRITON'},'allies',true),'gb-navy');
+assert.equal(greekNation({nome:'USS TEST'},'allies',true),'us');
+for(const p of ['index.html','js/common/main.js']){const source=readFileSync(join(root,p),'utf8');assert(source.includes("nation==='gr'?'greek-ensign.webp'"),p);}
+assert.equal(readFileSync(join(root,'assets/allies/flags/greek-ensign.webp')).subarray(8,12).toString(),'WEBP');
