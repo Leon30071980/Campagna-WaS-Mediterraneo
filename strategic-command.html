@@ -77,7 +77,7 @@ body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-c
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 071</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 072</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -171,7 +171,7 @@ const rule=u=>{const type=String(u?.tipo||'').trim().toUpperCase();return model.
 const damage=n=>Number(model.own.hull_damage?.[hull(n)]||0);
 const usedPCP=id=>draft.stations.filter(s=>s.portId===id).reduce((a,s)=>a+Number(rule(ship(s.ship))?.pcp||0),0);
 const locked=()=>model.own.plan_locked||model.own.phase!=='planning';
-function change(fn){if(locked())throw new Error('Piano bloccato');fn();dirty=true;render()}
+function change(fn){if(locked())throw new Error('Piano bloccato');const before=structuredClone(draft);try{fn()}catch(e){draft=before;throw e}dirty=true;render()}
 // Geometria provvisoria: i confini sono solo grafici; zone/porti/adiacenze sono quelli restituiti dal server.
 // Calibrazione sulla carta WWII-Mediterranean-Blank fornita dal giocatore (1305 × 731).
 // Il raster originale e il raster di regioni derivato sono inclusi nel launcher 064.
@@ -319,7 +319,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 071';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 072';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -588,6 +588,7 @@ function catalogShipState(u){
 }
 function catalogStateText(u){
  const key=catalogShipState(u),st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));
+ if(st&&key!=='affondata'&&port(st.portId)?.owner!==model.row.side)return 'Evacuazione necessaria';
  if(key==='riparazione'&&st)return repairState(st);
  if(key==='riparazione'&&!st)return 'Danneggiata — senza porto';
  return key==='trasferimento'?'In trasferimento':NAVAL_STATUS[key]?.[0]||key;
@@ -805,7 +806,7 @@ function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'
 function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogExpanded.clear();catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
 function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
 function inTransfer(st){const old=previousBase(st.ship);return Boolean(old&&old!==st.portId)}
-function missionAvailable(st){return damage(st.ship)===0&&!inTransfer(st)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))}
+function missionAvailable(st){return port(st.portId)?.owner===model.row.side&&activeShips().some(u=>u.nome===st.ship)&&damage(st.ship)===0&&!inTransfer(st)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))}
 function eligibleRepairPorts(st){
  const r=rule(ship(st.ship)),origin=port(previousBase(st.ship)||st.portId);
  if(!r)return [];
@@ -816,6 +817,8 @@ function eligibleRepairPorts(st){
  });
 }
 function repairState(st){
+ if(port(st.portId)?.owner!==model.row.side)return 'Evacuazione necessaria';
+ if(!activeShips().some(u=>u.nome===st.ship))return 'Configurazione superata / ritirata';
  if(inTransfer(st))return 'In trasferimento';
  if(!damage(st.ship))return 'Operativa';
  return eligibleRepairPorts(st).some(p=>p.id===st.portId)?'In riparazione':'Danneggiata — cantiere necessario';
@@ -859,7 +862,28 @@ function repairResolution(g){
  for(const v of rep)v.x.onchange=refreshCosts;refreshCosts();
 }
 
+function planningExceptions(g){
+ const active=new Map(activeShips().map(u=>[hull(u.nome),u])),lost=new Set(model.own.sunk_hulls||[]);
+ const retired=draft.stations.filter(st=>!lost.has(hull(st.ship))&&!active.has(hull(st.ship)));
+ const evacuate=draft.stations.filter(st=>active.has(hull(st.ship))&&port(st.portId)?.owner!==model.row.side);
+ if(!retired.length&&!evacuate.length)return;
+ const p=section(g,'Assegnazioni da regolarizzare',true);
+ for(const st of retired){
+ const r=add(p,'div',undefined,'row');add(r,'span',st.ship+' · '+(port(st.portId)?.name||st.portId)+' · non più in servizio');
+ button(r,'Rimuovi assegnazione',()=>change(()=>{if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw Error('Rimuovere prima la task force interessata.');draft.stations=draft.stations.filter(s=>s.ship!==st.ship)}),'sm',locked())
+ }
+ for(const st of evacuate){
+ const u=active.get(hull(st.ship)),rr=rule(u),row=add(p,'div',undefined,'row');add(row,'span',st.ship+' · '+(port(st.portId)?.name||st.portId)+' · porto non più amico');
+ const available=rr?friendly().filter(p=>p.anchorGrade>=rr.grade&&p.pcp-usedPCP(p.id)>=rr.pcp):[];
+ const pick=select(row,'Porto di evacuazione',[['','Selezionare'],...available.map(p=>[p.id,p.name])],'');
+ button(row,'Evacua',()=>change(()=>{const dest=available.find(p=>p.id===pick.value);if(!dest)throw Error('Selezionare un porto capiente.');if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw Error('Rimuovere prima la task force interessata.');st.ship=u.nome;st.portId=dest.id;zone=dest.zoneId;selectedPort=dest.id;base=dest.id}),'primary',locked()||!available.length);
+ if(!available.length)add(row,'small','Nessun porto compatibile e capiente. Liberare capacità in un porto amico.');
+ }
+ add(p,'p','Regolarizzare prima di salvare il piano. L’evacuazione occupa l’intera stagione.','note');
+}
+
 function planner(g){
+ planningExceptions(g);
  applyPendingProfiles(g);
  const can=!locked(),local=contextPorts();
  if(local.length){
