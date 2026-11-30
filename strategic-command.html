@@ -76,7 +76,7 @@ body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-c
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 069</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 070</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -152,7 +152,7 @@ async function load(){
  render();
 }
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){notify(e.message+' — aggiornare lo stato prima di ripetere una mutation.',true)}finally{busy=false;if(model)render();else $('login-submit').disabled=false}}
-const mutations={catalog_change:['$change:jsonb!,$rev:bigint!','p_change:$change,p_expected_revision:$rev'],save_plan:['$plan:jsonb!,$rev:bigint!','p_plan:$plan,p_expected_revision:$rev'],submit_plan:['$rev:bigint!','p_expected_revision:$rev'],start_resolution:['$turn:Int!','p_turn:$turn'],submit_battle:['$turn:Int!,$result:jsonb!,$rev:bigint!','p_turn:$turn,p_result:$result,p_expected_revision:$rev'],submit_repairs:['$turn:Int!,$requests:jsonb!,$rev:bigint!','p_turn:$turn,p_requests:$requests,p_expected_revision:$rev'],ack_results:['$rev:bigint!','p_expected_revision:$rev']};
+const mutations={manage:['$change:jsonb!,$rev:bigint!','p_change:$change,p_expected_revision:$rev'],catalog_change:['$change:jsonb!,$rev:bigint!','p_change:$change,p_expected_revision:$rev'],save_plan:['$plan:jsonb!,$rev:bigint!','p_plan:$plan,p_expected_revision:$rev'],submit_plan:['$rev:bigint!','p_expected_revision:$rev'],start_resolution:['$turn:Int!','p_turn:$turn'],submit_battle:['$turn:Int!,$result:jsonb!,$rev:bigint!','p_turn:$turn,p_result:$result,p_expected_revision:$rev'],submit_repairs:['$turn:Int!,$requests:jsonb!,$rev:bigint!','p_turn:$turn,p_requests:$requests,p_expected_revision:$rev'],ack_results:['$rev:bigint!','p_expected_revision:$rev']};
 async function mutate(name,args={}){const [vars,params]=mutations[name],n='campaign_v2_'+name;const data=await graph('mutation($id:uuid!,'+vars+'){'+n+'(args:{p_session_id:$id,'+params+'}){'+fields+'}}',{id:model.row.session_id,...args});if(data[n]?.length!==1)throw new Error('Risposta mutation incompleta');await load();notify('Operazione completata dal server.')}
 const rev=()=>model.row.revision;
 const turn=()=>model.row.turn_index;
@@ -318,7 +318,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 069';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 070';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -349,6 +349,59 @@ function selectPort(id){const p=port(id);if(!p)return;zone=p.zoneId;selectedPort
 function localPorts(){return friendly().filter(p=>p.zoneId===zone)}
 function contextPorts(){return selectedPort?localPorts().filter(p=>p.id===selectedPort):localPorts()}
 function chooseBase(id){const p=port(id);if(!p||p.owner!==model.row.side)return;zone=p.zoneId;base=p.id;if(selectedPort)selectedPort=p.id;editingForce='';render()}
+// Private management: no snapshot or opposing plan is sent to the browser.
+function managementCanChange(m){return !dirty&&!busy&&m?.protocol==='management-v1'}
+function managementCanSwitch(m){return managementCanChange(m)&&m.safe===true&&(!m.request||m.request.stale===true)}
+function managementAction(action,id,name){
+ const m=model.own.management;
+ if(!managementCanChange(m))throw Error('Salvare prima le modifiche locali del Porto e aggiornare lo stato.');
+ const change={action};if(id)change.id=id;if(name!==undefined)change.name=name;
+ return run(()=>mutate('manage',{change,rev:rev()}));
+}
+function manageDate(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}
+function managementView(g){
+ const p=section(g,'Gestione campagna',true),m=model.own.management,mine=model.row.side;
+ add(p,'p','Sessione strategica · '+SEASONS[turn()]+' · '+phases[model.own.phase]);
+ if(m?.protocol!=='management-v1'){add(p,'p','Installare SQL 070 e configurare la relativa API Hasura.','note');return}
+ if(dirty)add(p,'p','Salvare prima il piano modificato nella sezione Porto.','note');
+ if(!m.safe)add(p,'p','Salvataggio, caricamento e reset disponibili prima delle conferme del piano oppure dopo la risoluzione e le riparazioni di entrambe le fazioni.','note');
+ const enabled=managementCanChange(m),canSave=enabled&&m.safe,canSwitch=managementCanSwitch(m),pending=m.request&&!m.request.stale;
+ const request=section(g,'Richieste di caricamento o reset',true);
+ if(m.request){
+ const q=m.request,own=q.requestedBy===mine;
+ add(request,'h3',q.action==='reset'?'Reset della campagna':'Caricamento: '+(q.saveName||'Salvataggio'));
+ add(request,'p','Richiesta da '+(sides[q.requestedBy]||q.requestedBy)+' · '+manageDate(q.createdAt));
+ if(q.stale)add(request,'p','Richiesta scaduta: lo stato della campagna è cambiato. Annullarla o inviare una nuova richiesta.','note');
+ else add(request,'p',own?'In attesa della conferma della fazione opposta.':'Confermare soltanto dopo aver concordato l’operazione. La sessione corrente sarà archiviata.');
+ const buttons=add(request,'div',undefined,'row');
+ if(own)button(buttons,'Annulla richiesta',()=>managementAction('cancel',q.id),'sm',!enabled);
+ else{
+ button(buttons,'Accetta richiesta',()=>{if(confirm(q.action==='reset'?'Confermare il reset al primo turno? Verranno azzerati schieramenti, danni e risultati; i cataloghi resteranno invariati.':'Confermare il caricamento del salvataggio '+q.saveName+'? La campagna attuale verrà archiviata.'))managementAction('approve',q.id)},'primary',!enabled||!m.safe||q.stale);
+ button(buttons,'Rifiuta richiesta',()=>managementAction('reject',q.id),'sm danger',!enabled);
+ }
+ }else add(request,'p','Nessuna richiesta in attesa.');
+ button(request,'Aggiorna richieste e salvataggi',()=>reload(),'sm',busy);
+ const save=section(g,'Salvataggi condivisi',true),row=add(save,'div',undefined,'row');
+ const name=input(row,'Nome del salvataggio','text',SEASONS[turn()]+' — '+phases[model.own.phase]);name.maxLength=100;
+ button(row,'Salva campagna',()=>{const n=name.value.trim();if(!n)throw Error('Inserire un nome.');managementAction('save',null,n)},'primary',!canSave);
+ add(save,'p','Il salvataggio conserva entrambe le fazioni, compresi cataloghi, assegnazioni, danni, risultati e storico. Solo i metadati dei salvataggi sono condivisi. Limite: 30 salvataggi.','note');
+ const rows=(m.saves||[]).map(v=>{
+ const cell=el('div',undefined,'row'),owner=v.createdBy===mine,blocked=m.request?.saveId===v.id;
+ button(cell,'Carica',()=>{if(confirm('Richiedere alla fazione opposta di caricare '+v.name+'?'))managementAction('request_load',v.id)},'sm primary',!canSwitch);
+ if(owner){
+ button(cell,'Rinomina',()=>{const n=prompt('Nuovo nome del salvataggio',v.name);if(n!==null&&n.trim())managementAction('rename',v.id,n.trim())},'sm',!enabled||blocked);
+ button(cell,'Sovrascrivi',()=>{if(confirm('Sostituire il contenuto del salvataggio '+v.name+' con la campagna attuale?'))managementAction('overwrite',v.id)},'sm',!canSave||blocked);
+ button(cell,'Elimina',()=>{if(confirm('Eliminare il salvataggio '+v.name+'? La campagna attiva non sarà modificata.'))managementAction('delete',v.id)},'sm danger',!enabled||blocked);
+ }
+ return [v.name,SEASONS[v.turn]||'—',phases[v.phase]||v.phase,sides[v.createdBy]||v.createdBy,manageDate(v.updatedAt),cell]
+ });
+ if(rows.length)table(save,['Nome','Stagione','Fase','Creato da','Ultimo aggiornamento','Azioni'],rows);else add(save,'p','Nessun salvataggio disponibile.');
+ const reset=section(g,'Reset della campagna',true);
+ add(reset,'p','Riparte dall’Estate 1940 con i cataloghi attuali, senza assegnazioni, perdite, danni o risultati. La sessione precedente resta archiviata sul server. Per poterla ricaricare dal browser, creare prima un salvataggio nominativo.');
+ button(reset,'Richiedi reset della campagna',()=>{if(confirm('Inviare una richiesta di reset alla fazione opposta?'))managementAction('request_reset')},'danger',!canSwitch);
+ if(pending)add(reset,'small','È già presente una richiesta in attesa.');
+}
+
 function render(){
  if(!model)return;mount();$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
@@ -364,7 +417,7 @@ function render(){
   else resolution(g);
  }else if(activeTab==='navi'||activeTab==='aerei')catalogView(g,activeTab);
  else if(activeTab==='storico')historyView(g);
- else if(activeTab==='gestione'){const x=section(g,'Gestione campagna',true);add(x,'p','Sessione staging · '+SEASONS[turn()]+' · '+phases[model.own.phase]);add(x,'p','Salvataggi nominativi, reset e ripristini della campagna originale non sono ancora collegati alle nuove API. Nessuna operazione di gestione della v1.84 è abilitata qui.','note')}
+ else if(activeTab==='gestione')managementView(g);
  else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo tra terra e mare. Gli stormi imbarcati seguono una portaerei operativa in task force e occupano uno slot hangar ciascuno.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti: il pulsante Danni sottrae metà degli Hull massimi arrotondata per eccesso, fino agli Hull residui. Navi danneggiate non operative fino alla riparazione completa; massimo due Hull per stagione in cantieri idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
  if(busy)p.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
