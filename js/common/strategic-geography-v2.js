@@ -13,7 +13,7 @@ const rawZones=[
  ['tirreno','Mar Tirreno',12,40.5,['ligure','baleari','sicilia']],
  ['africa-ovest','Costa nordafricana occidentale',4.5,35.9,['occidente','baleari','sicilia']],
  ['sicilia','Canale di Sicilia',13,35.5,['tirreno','africa-ovest','ionio','libia']],
- ['ionio','Mar Ionio',19,37.2,['sicilia','adriatico','egeo','libia']],
+ ['ionio','Mar Ionio',19,37.2,['sicilia','adriatico','egeo','libia','creta']],
  ['adriatico','Mar Adriatico',16.5,43,['ionio']],
  ['libia','Mar Libico',19,32.9,['sicilia','ionio','creta','levante']],
  ['egeo','Mar Egeo',25,38.5,['ionio','creta']],
