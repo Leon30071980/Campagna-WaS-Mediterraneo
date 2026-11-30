@@ -50,13 +50,14 @@
 .v2-port-name{fill:#19242b;font-family:Arial,sans-serif;font-weight:700;font-size:12px}
 .v2-port-count{fill:#384b51;font-family:Arial,sans-serif;font-weight:600;font-size:11px}
 .v2-map-legend .v2-dot.axis{background:#247344}.v2-map-legend .v2-dot.allies{background:#235eaa}.v2-map-legend .v2-dot.neutral{background:#70757b}
+.v2-sort-header{background:transparent;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:inherit;white-space:nowrap}.v2-grid .catalog-table small{display:block}.v2-grid .catalog-filter-bar{flex-wrap:wrap;gap:8px}.v2-grid .catalog-table{max-height:680px}.v2-grid .catalog-table .historical-profile{max-width:100%}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 064</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 065</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -81,6 +82,14 @@ import {HEADER_AXIS} from './js/axis/header.js';
 import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
+
+import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel} from './js/common/aircraft-bases.js?v=1.79';
+import {aircraftProfile} from './js/common/aircraft-profiles.js?v=1.76';
+import {localShipProfile} from './js/common/local-ship-profiles.js?v=1.84';
+import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
+import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=1.76';
+import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
+
 const $=id=>document.getElementById(id);
 const app=$('command-root'),status=$('status');
 const TABS=[['porto','Porto'],['battaglia','Battaglia'],['navi','Naviglio'],['aerei','Aerei'],['storico','Storico'],['gestione','Gestione campagna'],['regole','Regole']];let activeTab='porto',mountedSide=null,theme='',catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};
@@ -290,7 +299,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 064';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 065';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -300,8 +309,14 @@ function mount(){
 }
 function pennant(){
  const p=$('pennant');p.replaceChildren();const score=model.score?.totals||{},side=model.row.side,other=side==='axis'?'allies':'axis';
- const pairs=[['Turno',String(turn()+1)+' di '+SEASONS.length],['Stagione',SEASONS[turn()]],['Fase',phases[model.own.phase]],['Navi assegnate',draft.stations.length],['Punteggio proprio',score[side]??0],['Punteggio nemico',score[other]??0]];
+ const pairs=[['Turno',String(turn()+1)+' di '+SEASONS.length],['Stagione',SEASONS[turn()]],['Fase',phases[model.own.phase]]];
  for(const [key,value]of pairs){const c=add(p,'div',undefined,'cell');add(c,'div',key,'k');add(c,'div',value,'v')}
+ const fleets=strategicFleetTotals(),breakdown=fleetTypeBreakdown(fleets),cell=make('div','cell fleet-summary-cell axis-fleet-cell');text(cell,'div','Stato del naviglio','k');const states=make('div','nhost-summary naval-four-states');
+ for(const [key,label,cls]of [['attiva','Operative','ok'],['riparazione','In riparazione','ripara'],['affondata','Perse','sunk'],['costruzione','In costruzione','building'],['trasferimento','In trasferimento','']]){
+ if(key==='trasferimento'&&!fleets[key].length)continue;
+ const d=make('div','naval-total '+cls),top=make('div','naval-total-top');if(NAVAL_STATUS[key]?.[1])top.append(navalIcon(NAVAL_STATUS[key][1]));text(top,'span',fleets[key].length,'v num');d.append(top);text(d,'span',label,'naval-total-label');appendFleetTypeBreakdown(d,breakdown[key]);states.append(d)
+ }cell.append(states);p.append(cell);
+ for(const [key,value]of [['Punteggio proprio',score[side]??0],['Punteggio nemico',score[other]??0]]){const c=add(p,'div',undefined,'cell');add(c,'div',key,'k');add(c,'div',Number(value).toFixed(1),'v num')}
 }
 function tabs(){
  const nav=$('tabs');nav.replaceChildren();for(const [id,label]of TABS){
@@ -334,29 +349,180 @@ function render(){
  else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti: il pulsante Danni sottrae metà degli Hull massimi arrotondata per eccesso, fino agli Hull residui. Navi danneggiate non operative fino alla riparazione completa; massimo due Hull per stagione in cantieri idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
  if(busy)p.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
+const NAVAL_STATUS=Object.freeze({attiva:['Operativa','operational','ok'],riparazione:['In riparazione','repair','ripara'],affondata:['Persa','sunk','sunk'],costruzione:['In costruzione','construction','building'],ritirata:['Ritirata',null,'retired']});
+const AIR_STATUS=Object.freeze({attiva:['Operativo','ok'],obsoleto:['Obsoleto','obsolete'],costruzione:['In costruzione','building']});
+function aircraftStatusBadge(status){const [label,cls]=AIR_STATUS[status];const node=make('span','air-status '+cls);text(node,'span',label);return node;}
+function navalIcon(file){const img=make('img','naval-icon');const assets={operational:'operational.png',repair:'repair.png',sunk:'sunk.webp',construction:'construction.svg'};img.src='./assets/common/status/'+assets[file]+'?v=1.76';if(file==='sunk')img.classList.add('naval-sunk-icon');if(file==='construction')img.classList.add('naval-construction-icon');img.alt='';img.setAttribute('aria-hidden','true');return img;}
+function navalStatusBadge(status){const [label,file,cls]=NAVAL_STATUS[status]||NAVAL_STATUS.attiva;const node=make('span','naval-state '+cls);if(file)node.append(navalIcon(file));text(node,'span',label);return node;}
+function appendHistoricalProfile(td,u){
+ const cls=historicalClass(u);const local=localShipProfile(u,cls);const remote=shipProfile(u,cls);const profile=local?{...local,page:remote?.page||null}:remote;if(!profile)return;
+ const wrap=make('span','historical-profile navypedia-profile'+(profile.local?' local-profile':'')+(profile.scaled?' scaled-local-profile':''));
+ const source=make(profile.page?'a':'span','profile-source',profile.image?profile.caption+(profile.local?'':' · non in scala'):'Scheda Navypedia · profilo non disponibile');
+ if(profile.page){source.href=profile.page;source.target='_blank';source.rel='noopener noreferrer';source.referrerPolicy='no-referrer';}source.title=(profile.local?'Tavola del giocatore · scala indicativa · ':'Navypedia · non in scala · ')+profile.caption;
+ if(profile.image){
+  const img=make('img');img.alt=profile.caption;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+  // Non mostrare un'icona rotta né usare una sagoma generica se l'host rifiuta la richiesta.
+  img.addEventListener('error',()=>{img.remove();source.textContent=profile.page?'Navypedia · apri scheda':'Profilo non disponibile';},{once:true});
+  img.src=profile.image;wrap.append(img);
+ }
+ wrap.append(source);td.append(wrap);
+}
+// Le miniature approvate sono servite solo dal repository della fazione.
+// Se non esiste ancora il file, lasciare una nota compatta e il riferimento storico.
+function appendAircraftProfile(td,u){
+ const profile=aircraftProfile(u,model.row.side);
+ const layout=make('span','aircraft-name-layout'),info=make('span','aircraft-name-info');
+ if(profile?.image){
+  const img=make('img','aircraft-thumbnail');img.alt=profile.label;img.width=160;img.height=80;img.loading='lazy';img.decoding='async';
+  img.title=profile.credit+' · '+profile.license;
+  img.addEventListener('error',()=>{img.remove();layout.classList.remove('has-aircraft-image');text(info,'span','Miniatura locale non disponibile','aircraft-profile-note');},{once:true});
+  layout.classList.add('has-aircraft-image');img.src=profile.image;layout.append(img);
+ }
+ const name=make('span','aircraft-name-title');appendUnitFlag(name,u,false);text(name,'span',u.nome??'—','unit-name');info.append(name);
+ if(profile?.page){
+  const link=make('a','aircraft-profile-source',profile.image?'Scheda War Thunder':'Scheda War Thunder · profilo da importare');link.href=profile.page;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';info.append(link);
+  if(profile.match==='variant'||profile.match==='family')text(info,'span',(profile.match==='variant'?'Variante diversa: ':'Variante di riferimento: ')+profile.label,'aircraft-profile-note');
+ }else if(!profile?.image)text(info,'span','Profilo da reperire','aircraft-profile-note');
+ layout.append(info);td.append(layout);
+}
+const NATION_LABELS=Object.freeze({it:'Italia (Regno d’Italia)', 'de-air':'Luftwaffe (Germania)', 'de-navy':'Kriegsmarine (Germania)', 'gb-navy':'Royal Navy (Regno Unito)', 'gb-air':'Aviazione britannica (RAF / Fleet Air Arm)', fr:'Francia Libera', au:'Australia', nz:'Nuova Zelanda', ca:'Canada', us:'Stati Uniti', gr:'Grecia'});
+// Immagini storiche corrispondenti ai nomi dei file forniti. Il badge CSS sottostante è il fallback.
+const HISTORICAL_FLAG_URLS=Object.freeze({it:'https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Italy_%281861-1946%29_crowned.svg','de-air':'https://upload.wikimedia.org/wikipedia/commons/1/11/War_ensign_of_Germany_%281938%E2%80%931945%29.svg','de-navy':'https://upload.wikimedia.org/wikipedia/commons/1/11/War_ensign_of_Germany_%281938%E2%80%931945%29.svg'});
+function appendUnitFlag(parent,unit,ships){
+ const nation=unitNation(unit,model.row.side,ships);
+ if(!nation)return;
+ const flag=make('span','unit-flag');flag.dataset.nation=nation;
+ flag.title=NATION_LABELS[nation];flag.setAttribute('role','img');flag.setAttribute('aria-label',flag.title);
+ const url=(model.row.side==='allies'&&['gb-navy','gb-air','au','nz','ca','fr','us'].includes(nation))?'./assets/allies/flags/'+(nation==='us'?'us-flag.webp':nation==='fr'?'free-france.webp':'white-ensign.webp')+'?v=1.76':HISTORICAL_FLAG_URLS[nation];
+ if(url){
+  const img=make('img','historical-unit-flag');img.alt='';img.setAttribute('aria-hidden','true');img.referrerPolicy='no-referrer';img.hidden=true;
+  img.addEventListener('load',()=>{img.hidden=false;flag.classList.add('historical-flag-loaded');},{once:true});
+  img.addEventListener('error',()=>img.remove(),{once:true});
+  img.src=url;flag.append(img);
+ }
+ parent.append(flag);
+}
+const FLEET_TYPE_LABELS=Object.freeze({BB:'Corazzate',BC:'Incrociatori da battaglia',CV:'Portaerei',CA:'Incrociatori pesanti',CL:'Incrociatori leggeri',DD:'Cacciatorpediniere e scorta',SUB:'Sommergibili',ALTRO:'Altre tipologie'});
+function appendFleetTypeBreakdown(parent,entries){
+ const breakdown=make('div','fleet-type-breakdown');
+ breakdown.setAttribute('role','list');
+ breakdown.setAttribute('aria-label','Dettaglio per tipo di nave');
+ for(const {type,count} of entries){
+  const chip=make('span','fleet-type-entry'+(count===0?' is-zero':''));
+  chip.dataset.type=type;
+  chip.setAttribute('role','listitem');
+  const description=(FLEET_TYPE_LABELS[type]||type)+': '+count;
+  chip.title=description;chip.setAttribute('aria-label',description);
+  text(chip,'span',type,'fleet-type-code');text(chip,'span',count,'fleet-type-count num');
+  breakdown.append(chip);
+ }
+ parent.append(breakdown);
+}
+
+// UI v1.84: original profile, flag, and status helpers. Do not call legacy write APIs.
+const make=(tag,cls='',content)=>el(tag,content,cls);
+const text=(parent,tag,value,cls='')=>add(parent,tag,value,cls);
+const catalogExpanded=new Set();
+function representative(versions){
+ const name=hull(versions[0]?.nome);
+ const stationed=draft.stations.find(s=>hull(s.ship)===name);
+ const found=stationed&&versions.find(u=>u.nome===stationed.ship);
+ // A stationed profile remains visible until an actual modernization is applied.
+ return found||enteredVersion(versions,year())||versions[0];
+}
+function catalogShipState(u){
+ const lost=(model.own.sunk_hulls||[]).includes(hull(u.nome));
+ if(lost)return 'affondata';
+ if(Number(u.anno)>year())return 'costruzione';
+ if(damage(u.nome)>0)return 'riparazione';
+ const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));
+ if(st&&inTransfer(st))return 'trasferimento';
+ if(u.ritirato&&Number(u.ritirato)<=year())return 'ritirata';
+ return 'attiva';
+}
+function catalogStateText(u){
+ const key=catalogShipState(u),st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));
+ if(key==='riparazione'&&st)return repairState(st);
+ if(key==='riparazione'&&!st)return 'Danneggiata — senza porto';
+ return key==='trasferimento'?'In trasferimento':NAVAL_STATUS[key]?.[0]||key;
+}
+function strategicFleetTotals(){
+ const out={attiva:[],riparazione:[],affondata:[],costruzione:[],trasferimento:[]};
+ for(const versions of hullGroups(ownShips()).values()){
+ const u=representative(versions),status=catalogShipState(u);
+ if(Object.hasOwn(out,status))out[status].push(u);
+ }return out;
+}
+function catalogProfileCell(td,u,ships,versions,child,update){
+ if(!ships){appendAircraftProfile(td,u);return}
+ const base=hull(u.nome);td.classList.add('unit-name-cell','axis-ship-name');
+ if(!child&&versions.length>1){
+ const b=make('button','btn sm hull-toggle',(catalogExpanded.has(base)?'▾':'▸')+' '+versions.length);b.type='button';b.setAttribute('aria-expanded',String(catalogExpanded.has(base)));b.setAttribute('aria-label','Versioni di '+base);
+ b.onclick=()=>{if(catalogExpanded.has(base))catalogExpanded.delete(base);else catalogExpanded.add(base);update()};td.append(b)
+ }
+ appendUnitFlag(td,u,true);text(td,'span',hullDisplayName(u,versions),'axis-name');
+ if(child)text(td,'span','↳ Configurazione '+(['','I','II','III'][hullVersionNumber(u.nome)]||''),'hull-version-tag');
+ appendHistoricalProfile(td,u);
+}
 function catalogView(g,tab){
  const ships=tab==='navi',list=ships?ownShips():model.own.catalog_aircraft||[],filter=catalogFilters[tab];
+ filter.status??='';filter.base??='';if(!filter.sort||filter.sort==='nome'&&!filter.initialized){filter.sort=ships?'fleetDefault':'nome';filter.initialized=true}
+ const groups=ships?hullGroups(list):new Map(),source=ships?[...groups.values()].map(representative):list;
  const p=section(g,ships?'Naviglio':'Aerei',true),bar=add(p,'div',undefined,'nhost-actions catalog-filter-bar');
- const search=input(bar,'Cerca nome o classe','search',filter.q);search.onchange=()=>{filter.q=search.value;render()};
- select(bar,'Tipo',[['','Tutti'],...[...new Set(list.map(u=>u.tipo))].sort().map(v=>[v,v])],filter.type,v=>{filter.type=v;render()});
- const keys=ships?['nome','tipo','pt','anno','ritirato','maxHull']:['nome','tipo','pt','anno','ritirato','base'];
- const keyLabels={nome:'Nome',tipo:'Tipo',pt:'Punti',anno:'Anno',ritirato:'Ritiro',maxHull:'Hull',base:'Base'};
- select(bar,'Ordina per',keys.map(k=>[k,keyLabels[k]]),filter.sort,v=>{filter.sort=v;render()});
- button(bar,filter.dir===1?'↑':'↓',()=>{filter.dir*=-1;render()},'sm');
- const rows=list.filter(u=>(!filter.type||u.tipo===filter.type)&&[u.nome,ships?historicalClass(u):''].join(' ').toLowerCase().includes(filter.q.toLowerCase())).sort((a,b)=>{const x=a[filter.sort],y=b[filter.sort];return filter.dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'it',{numeric:true}))});
- const wrap=add(p,'div',undefined,'catalog-table '+(ships?'axis-catalog-table':'air-catalog-table'));
- add(p,'small',rows.length+' profili · sola lettura nello staging');
- table(wrap,ships?['Nome','Classe','Tipo','Punti','Anno','Ritiro','Hull residuo','Base','Stato']:['Nome','Tipo','Punti','Anno','Ritiro','Base','Stormi assegnati'],rows.map(u=>{
- if(!ships)return [unitVisual(u,model.row.side),u.tipo,u.pt,u.anno,u.ritirato||'—',u.base,draft.wings.filter(w=>w.typeId===u.nome).length+' / 4'];
- const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome)),lost=(model.own.sunk_hulls||[]).includes(hull(u.nome));const d=damage(u.nome);
- const state=lost?'Persa':Number(u.anno)>year()?'In costruzione':Number(u.ritirato||9999)<=year()?'Ritirata':st?repairState(st):d?'Danneggiata':'Operativa';
- return [unitVisual(u,model.row.side),historicalClass(u)||'—',u.tipo,u.pt,u.anno,u.ritirato||'—',lost?'0 / '+u.maxHull:Math.max(0,Number(u.maxHull)-d)+' / '+u.maxHull,port(st?.portId)?.name||'—',state]
- }));
- add(p,'p','Modifica anagrafica, ammodernamenti e raggruppamento delle configurazioni della v1.84 non ancora collegati.','note');
+ const types=[...new Set([...(ships?SHIP_TYPES:[]),...source.map(u=>String(u.tipo||'').trim().toUpperCase()).filter(Boolean)])];
+ const typeSel=select(bar,ships?'Tipo Nave':'Tipo Aereo',[['','Tutti'],...types.map(t=>[t,t])],filter.type);
+ const baseSel=ships?null:select(bar,'Base',[['','Tutte le basi'],...AIR_BASE_OPTIONS],filter.base);
+ const statusOpts=ships?[['','Tutti gli stati'],['attiva','Operative'],['riparazione','Danneggiate / in riparazione'],['trasferimento','In trasferimento'],['affondata','Perse'],['costruzione','In costruzione'],['ritirata','Ritirate']]:[['','Tutti gli stati'],['attiva','Operativi'],['obsoleto','Obsoleti'],['costruzione','In costruzione']];
+ const stateSel=select(bar,'Stato',statusOpts,filter.status),search=input(bar,ships?'Cerca nome o classe':'Cerca un nome','search',filter.q);
+ search.classList.add('nhost-search');
+ if(ships)button(bar,'Ordine predefinito',()=>{filter.sort='fleetDefault';filter.dir=1;update()},'sm');
+ const count=add(bar,'span',undefined,'catalog-visible-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
+ if(ships)add(p,'div','Una riga per scafo. Espandere le configurazioni per consultare le versioni passate e future.','note');
+ const wrap=add(p,'div',undefined,'card scroll-x catalog-table '+(ships?'axis-catalog-table':'air-catalog-table'));
+ const fields=ships?[['Nome','nome'],['Classe','historicalClass'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Stato','stato'],['Hull','hull'],['Porto','port']]:[['Nome','nome'],['Tipo','tipo'],['Punti','pt'],['Anno','anno'],['Ritiro','ritirato'],['Base','base'],['Stato','stato'],['Stormi','wings']];
+ const state=u=>ships?catalogShipState(u):catalogAircraftStatus(u,turn());
+ const station=u=>draft.stations.find(st=>hull(st.ship)===hull(u.nome));
+ const maxHull=u=>Number(u.maxHull)||0;
+ const residual=u=>state(u)==='affondata'?0:Math.max(0,maxHull(u)-damage(u.nome));
+ const wings=u=>draft.wings.filter(w=>w.typeId===u.nome).length;
+ const val=(u,k)=>k==='stato'?(ships?catalogStateText(u):AIR_STATUS[state(u)]?.[0]):k==='historicalClass'?historicalClass(u):k==='base'?aircraftBaseLabel(u):k==='hull'?residual(u):k==='port'?port(station(u)?.portId)?.name:k==='wings'?wings(u):u[k];
+ function update(){
+ const term=filter.q.toLocaleLowerCase('it');
+ const filtered=source.filter(u=>(!filter.type||String(u.tipo||'').trim().toUpperCase()===filter.type)&&(!filter.base||ships||aircraftBase(u)===filter.base)&&(!filter.status||state(u)===filter.status)&&[u.nome,u.tipo,ships?historicalClass(u):'',ships?(groups.get(hull(u.nome))||[]).map(v=>v.nome).join(' '):''].join(' ').toLocaleLowerCase('it').includes(term));
+ const compare=ships&&filter.sort==='fleetDefault'?fleetOrder(source,historicalClass):(a,b)=>{const x=val(a,filter.sort),y=val(b,filter.sort);if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return filter.dir*(['pt','anno','ritirato','hull','wings'].includes(filter.sort)?Number(x)-Number(y):String(x).localeCompare(String(y),'it',{numeric:true,sensitivity:'base'}))};
+ const sorted=[...filtered].sort(compare);
+ count.textContent=sorted.length+' di '+source.length+(ships?' scafi visibili':' aerei visibili');
+ wrap.replaceChildren();const tbl=add(wrap,'table'),head=add(add(tbl,'thead'),'tr');tbl.setAttribute('aria-label',ships?'Catalogo naviglio':'Catalogo aerei');
+ for(const [label,k]of fields){const th=add(head,'th');th.scope='col';const selected=filter.sort===k;th.setAttribute('aria-sort',selected?(filter.dir===1?'ascending':'descending'):'none');const b=make('button','v2-sort-header',label+(selected?(filter.dir===1?' ▲':' ▼'):' ⇅'));b.type='button';b.onclick=()=>{if(selected)filter.dir*=-1;else{filter.sort=k;filter.dir=1}update()};th.append(b)}
+ const tbody=add(tbl,'tbody');
+ function row(u,versions,child=false){
+ const tr=add(tbody,'tr',undefined,child?'hull-version-row':'');const shown=versions&&representative(versions);
+ for(const [label,k]of fields){
+ const td=add(tr,'td',undefined,k==='pt'?'num':'');td.dataset.label=label;
+ if(k==='nome'){catalogProfileCell(td,u,ships,versions||[u],child,update);continue}
+ if(k==='tipo'){const t=add(td,'span',u.tipo||'—','catalog-type'+(ships?' axis-type':''));t.dataset.type=String(u.tipo||'').trim().toUpperCase();continue}
+ if(k==='stato'){
+ if(child){add(td,'span',u===shown?'Attuale / ultima disponibile':Number(u.anno)>year()?(state(shown)==='affondata'?'Annullata':'Prevista'):'Superata','hull-version-tag');continue}
+ if(!ships){td.append(aircraftStatusBadge(state(u)));continue}
+ if(state(u)==='trasferimento'){add(td,'span','In trasferimento','naval-state');continue}
+ td.append(navalStatusBadge(state(u)));if(state(u)==='riparazione')add(td,'small',catalogStateText(u));continue
+ }
+ if(k==='hull'){td.textContent=child&&u!==shown?'— / '+maxHull(u):state(u)==='costruzione'?'— / '+maxHull(u):residual(u)+' / '+maxHull(u);continue}
+ if(k==='port'&&child&&u!==shown){td.textContent='—';continue}
+ if(k==='wings'){td.textContent=wings(u)+' / 4';continue}
+ td.textContent=val(u,k)??'—';if(k==='pt')td.style.textAlign='center';
+ }
+ }
+ for(const u of sorted){const versions=ships?groups.get(hull(u.nome)):[u];row(u,versions);if(ships&&versions.length>1&&catalogExpanded.has(hull(u.nome)))for(const v of versions)row(v,versions,true)}
+ if(!sorted.length)add(wrap,'div','Nessuna unità trovata.','nhost-card-body note');
+ }
+ typeSel.onchange=()=>{filter.type=typeSel.value;update()};if(baseSel)baseSel.onchange=()=>{filter.base=baseSel.value;update()};stateSel.onchange=()=>{filter.status=stateSel.value;update()};search.oninput=()=>{filter.q=search.value;update()};update();
+ if(ships)add(p,'div','Ordine predefinito: BB → BC → CV → CA → CL → DD → SUB; classi raggruppate per valore massimo, punti decrescenti.','note');
+ add(p,'p','Catalogo privato in sola lettura nello staging. Aggiunta, modifica, eliminazione e ammodernamento richiedono le nuove API strategiche; nessuna scrittura sul catalogo v1.84.','note');
 }
 function historyView(g){const p=section(g,'Andamento della campagna',true),rounds=model.score?.rounds||[];if(!rounds.length)add(p,'p','Nessuna stagione consolidata.');else table(p,['Stagione','Asse','Alleati'],rounds.map(r=>[SEASONS[r.turn],r.axis,r.allies]));showFinalBattle(p,model.battle,model.contact);add(p,'p','Rapporti completi delle stagioni passate: integrazione API ancora necessaria.','note')}
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
-function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
+function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogExpanded.clear();catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
 function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
 function inTransfer(st){const old=previousBase(st.ship);return Boolean(old&&old!==st.portId)}
 function missionAvailable(st){return damage(st.ship)===0&&!inTransfer(st)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))}
