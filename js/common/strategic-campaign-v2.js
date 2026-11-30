@@ -14,7 +14,8 @@ export function createStrategicState(side,turn,ships=[]){
 }
 function getPort(state,id){
  const p=PORT_BY_ID[id];check(p,'Porto sconosciuto: '+id);
- const status={...defaultPortStatus(p,state.turn),...(state.ports[id]||{})};
+ const historical=defaultPortStatus(p,state.turn);
+ const status={...historical,...(state.ports[id]||{}),side:historical.side};
  check(status.side===state.side,'Porto non controllato: '+p.name);
  return {p,status};
 }
@@ -153,18 +154,20 @@ export function resolveMissions(axis,allies,roll){
  validateState(axis);validateState(allies);
  check(axis.side==='axis'&&allies.side==='allies'&&axis.turn===allies.turn,'Turni o fazioni incoerenti');
  check(typeof roll==='function','Fonte D6 obbligatoria');
- const result={turn:axis.turn,contacts:[],convoys:[]},contacted=new Set();
+ const result={turn:axis.turn,contacts:[],convoys:[]},contacted=new Set(),engaged=new Set();
  const sides=[axis,allies];
  for(const own of sides){
   const enemy=sides.find(s=>s!==own);
   for(const target of enemy.forces.filter(f=>f.mission!=='scorta')){
    const hunters=own.forces.filter(f=>['intercettazione','pattugliamento'].includes(f.mission)&&f.zoneId===target.zoneId);
    if(!hunters.length)continue;
-   const key=enemy.side+':'+target.id;if(contacted.has(key))continue;
+   const key=enemy.side+':'+target.id;if(engaged.has(key))continue;
    for(const h of hunters){
+    const hunterKey=own.side+':'+h.id;if(engaged.has(hunterKey))continue;
     const d=roll();check(finiteInt(d,1,6),'Risultato D6 non valido');
     if(d>=DETECTION_THRESHOLD){
-      contacted.add(key);
+      contacted.add(key);engaged.add(key);engaged.add(hunterKey);
+      for(const escort of enemy.forces.filter(f=>f.escortFor===target.id))engaged.add(enemy.side+':'+escort.id);
       // Se entrambe sono pattuglie, deduplica il contatto reciproco.
       const reverse=result.contacts.find(c=>c.hunter.side===enemy.side&&c.hunter.id===target.id&&c.target.side===own.side&&c.target.id===h.id);
       if(!reverse)result.contacts.push({zoneId:h.zoneId,hunter:{side:own.side,id:h.id},target:{side:enemy.side,id:target.id},roll:d,escorts:enemy.forces.filter(f=>f.escortFor===target.id).map(f=>f.id)});
