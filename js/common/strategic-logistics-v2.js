@@ -9,7 +9,10 @@ export const MAX_HULL_REPAIR_PER_TURN = 2;
 export const OPERATIONAL_RANGE_ZONES = 1;
 export const MISSION_TYPES = Object.freeze(['convoglio','pattugliamento','intercettazione','scorta']);
 export function logisticsFor(unit) {
-  const cls=String(unit?.cls??'').toUpperCase();
+  const catalogType=String(unit?.tipo??'').trim().toUpperCase();
+  const catalogClass=String(unit?.cls??'').trim().toUpperCase();
+  const alias=x=>x==='SUB'?'SS':x;
+  const cls=UNIT_LOGISTICS[alias(catalogType)]?alias(catalogType):alias(catalogClass);
   const key=cls==='BB'&&unit?.refitted===true?'BB2':cls;
   const r=UNIT_LOGISTICS[key];
   if(!r)throw new Error('Classe logistica non configurata: '+key);
