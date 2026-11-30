@@ -214,3 +214,9 @@ Sostituito l’asset greco con il file fornito dall’utente `State_Flag_of_Gree
 ## v2.8 — Rotte scorta/convoglio
 
 Rotte disegnate in primo piano, convoglio viola e scorta arancione separata graficamente anche lungo lo stesso tragitto. Avvicinamento alla scorta puntinato, selezione automatica della formazione appena creata, convogli e scorte collegati visibili insieme, elenco delle rotte e diagnostica esplicita. Geometria illustrativa, nessuna modifica al protocollo Nhost o alle missioni salvate.
+
+## v2.9 — Carta rifinita, porto e task force
+
+- Dodici poligoni cartografici manuali con vertici condivisi, ritagliati dalla maschera marina, coerenti con i porti del raster fornito. Fuori dalle zone mediterranee la carta non è suddivisa. La geografia del server, le distanze e le adiacenze restano invariate.
+- Porto: righe compatte per scafo, colori originali della v1.84 ripresi da `js/common/main.js`, ordinamento per tipo, riepilogo classi, PCP e stati separati.
+- Task force: lista globale, base/missione prima delle unità, selezione filtrabile, verifica di autonomia per nave e gruppo, riepilogo e salvataggio esplicito. La compatibilità di navi di altri porti è una sezione separata di sola lettura; aggregazione interporto non attiva sul backend. Nessuna modifica Nhost.

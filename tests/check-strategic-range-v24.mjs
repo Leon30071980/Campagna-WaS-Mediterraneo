@@ -36,3 +36,10 @@ const unit27={nome:'TEST DD',tipo:'DD'};const r27=evaluateRendezvous('taranto','
 import {visibleForceRoutes,routeOffsetPoints} from '../js/common/strategic-range-v24.js';
 const convoy28={id:'c',mission:'convoglio',portId:'napoli',destinationId:'tripoli'},escort28={id:'s',mission:'scorta',escortFor:'c',portId:'taranto'},other28={id:'p',mission:'pattugliamento'};
 assert.deepEqual(visibleForceRoutes([escort28,other28,convoy28],'s').map(f=>f.id),['c','s']);assert.deepEqual(visibleForceRoutes([escort28,other28,convoy28],'c').map(f=>f.id),['c','s']);assert.equal(visibleForceRoutes([escort28,other28,convoy28],'').length,3);assert.deepEqual(routeOffsetPoints([[0,0],[100,0]],11),[[0,0],[50,11],[100,0]]);
+
+// v2.9 — poligoni disgiunti e centri cartografici validi.
+import {MAP_SECTORS,sectorPolygon,pointInSector} from '../js/common/strategic-map-v29.js';
+assert.equal(Object.keys(MAP_SECTORS).length,12);
+const centers29=JSON.parse('{"occidente":[185,319],"baleari":[379,284],"ligure":[463,191],"tirreno":[561,263],"africa-ovest":[352,339],"sicilia":[581,427],"ionio":[742,372],"adriatico":[681,186],"libia":[746,485],"egeo":[900,320],"creta":[908,456],"levante":[1080,473]}');
+for(const [id,xy]of Object.entries(centers29))assert(pointInSector(xy,sectorPolygon(id)),id);
+for(let y=1;y<731;y+=5)for(let x=1;x<1305;x+=5)assert(Object.values(MAP_SECTORS).filter(poly=>pointInSector([x,y],poly)).length<=1,'Overlap '+x+','+y);
