@@ -71,13 +71,18 @@ body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-c
 @media(max-width:720px){body[data-side] #pennant{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"turn season" "fleet fleet" "own enemy"}body[data-side] #pennant .axis-fleet-cell .naval-four-states,body[data-side] #pennant .axis-fleet-cell .naval-four-states[data-count="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .v2-grid .battle-history{min-width:0}.v2-grid .battle-history-summary{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px}.v2-grid .battle-history .battle-faction{margin:12px 0}.v2-grid .v2-history-zone{margin-bottom:5px}
 .v2-rules-chapter .battle-rules-list{margin:8px 0;padding-left:22px;line-height:1.55}.v2-rules-chapter .battle-rules-list li{margin-bottom:5px}.v2-rules-chapter .battle-rules-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.v2-rules-chapter .battle-rules-step{padding:10px;border:1px solid var(--axis-edge);border-radius:5px}.v2-rule-source{border:1px solid var(--axis-edge);padding:10px;margin:10px 0;border-radius:5px}.v2-rule-source summary{font-weight:600;cursor:pointer}
+
+/* Build 074: ricerca compatta, soltanto nei cataloghi Naviglio/Aerei. */
+body[data-side] .v2-grid .catalog-filter-bar>.v2-catalog-search-field{flex:0 1 210px;width:210px;max-width:100%;min-width:0;box-sizing:border-box}
+body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:100%;max-width:210px;min-width:0;height:32px;padding:4px 8px;box-sizing:border-box;font:inherit;font-size:14px;text-align:left}
+@media(max-width:720px){body[data-side] .v2-grid .catalog-filter-bar>.v2-catalog-search-field{width:100%;max-width:210px;grid-column:auto}}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 073</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 074</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -319,7 +324,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 073';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 074';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -371,7 +376,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.0 | build 073 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.0 | build 074 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -754,7 +759,7 @@ function catalogView(g,tab){
  const baseSel=ships?null:select(bar,'Base',[['','Tutte le basi'],...AIR_BASE_OPTIONS],filter.base);
  const statusOpts=ships?[['','Tutti gli stati'],['attiva','Operative'],['riparazione','Danneggiate / in riparazione'],['trasferimento','In trasferimento'],['affondata','Perse'],['costruzione','In costruzione'],['ritirata','Ritirate']]:[['','Tutti gli stati'],['attiva','Operativi'],['obsoleto','Obsoleti'],['costruzione','In costruzione']];
  const stateSel=select(bar,'Stato',statusOpts,filter.status),search=input(bar,ships?'Cerca nome o classe':'Cerca un nome','search',filter.q);
- search.classList.add('nhost-search');
+ search.classList.add('v2-catalog-search');search.parentElement.classList.add('v2-catalog-search-field');search.placeholder='Cerca…';
  if(ships)button(bar,'Ordine predefinito',()=>{filter.sort='fleetDefault';filter.dir=1;update()},'sm');
  const count=add(bar,'span',undefined,'catalog-visible-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
  if(ships)add(p,'div','Una riga per scafo. Espandere le configurazioni per consultare le versioni passate e future.','note');
