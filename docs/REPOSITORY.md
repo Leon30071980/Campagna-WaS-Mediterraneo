@@ -220,3 +220,7 @@ Rotte disegnate in primo piano, convoglio viola e scorta arancione separata graf
 - Dodici poligoni cartografici manuali con vertici condivisi, ritagliati dalla maschera marina, coerenti con i porti del raster fornito. Fuori dalle zone mediterranee la carta non è suddivisa. La geografia del server, le distanze e le adiacenze restano invariate.
 - Porto: righe compatte per scafo, colori originali della v1.84 ripresi da `js/common/main.js`, ordinamento per tipo, riepilogo classi, PCP e stati separati.
 - Task force: lista globale, base/missione prima delle unità, selezione filtrabile, verifica di autonomia per nave e gruppo, riepilogo e salvataggio esplicito. La compatibilità di navi di altri porti è una sezione separata di sola lettura; aggregazione interporto non attiva sul backend. Nessuna modifica Nhost.
+
+## v2.10 — Profili navali e composizione interporto predisposta
+
+Profili chiari su ardesia scura, dimensioni aumentate anche su mobile. Selezione cumulativa e verifiche separate per porto, nessun cambio delle stazioni; il client abilita il salvataggio multiporto solo con `multiportProtocol: multiport-v1` dal server e `rangeProtocol: naval-range-v1`. Il backend non è ancora installato. Prima della migrazione occorre estrarre le definizioni attive (SQL 080) e verificare un nuovo backup completo. Vincoli proposti: almeno una nave dalla base principale, massimo 100, senza rifornimento interporto nella prima iterazione; questi vincoli devono essere replicati lato server prima di attivare il protocollo. Le rotte di avvicinamento sono schematiche.

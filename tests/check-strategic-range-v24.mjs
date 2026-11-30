@@ -43,3 +43,8 @@ assert.equal(Object.keys(MAP_SECTORS).length,12);
 const centers29=JSON.parse('{"occidente":[185,319],"baleari":[379,284],"ligure":[463,191],"tirreno":[561,263],"africa-ovest":[352,339],"sicilia":[581,427],"ionio":[742,372],"adriatico":[681,186],"libia":[746,485],"egeo":[900,320],"creta":[908,456],"levante":[1080,473]}');
 for(const [id,xy]of Object.entries(centers29))assert(pointInSector(xy,sectorPolygon(id)),id);
 for(let y=1;y<731;y+=5)for(let x=1;x<1305;x+=5)assert(Object.values(MAP_SECTORS).filter(poly=>pointInSector([x,y],poly)).length<=1,'Overlap '+x+','+y);
+
+// v2.10: grouping preserves home ports and verifies each group separately.
+import {groupForceMembers,assessMultiportMission} from '../js/common/strategic-multiport-v210.js';
+const stations210=[{ship:'A',portId:'messina'},{ship:'B',portId:'augusta'}],units210=Object.fromEntries(['A','B'].map(nome=>[nome,{nome,tipo:'DD'}]));
+const groups210=groupForceMembers(['A','B'],stations210,id=>units210[id]);assert.equal(groups210.length,2);assert.equal(groups210[1].portId,'augusta');assert(assessMultiportMission({portId:'messina',mission:'pattugliamento',zoneId:'ionio'},groups210).reachable);assert.throws(()=>groupForceMembers(['A','A'],stations210,id=>units210[id]));assert.throws(()=>assessMultiportMission({portId:'messina',mission:'convoglio',destinationId:'tripoli',refuelAtDestination:true},groups210));
