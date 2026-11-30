@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.0</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -76,13 +76,21 @@ body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-c
 body[data-side] .v2-grid .catalog-filter-bar>.v2-catalog-search-field{flex:0 1 210px;width:210px;max-width:100%;min-width:0;box-sizing:border-box}
 body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:100%;max-width:210px;min-width:0;height:32px;padding:4px 8px;box-sizing:border-box;font:inherit;font-size:14px;text-align:left}
 @media(max-width:720px){body[data-side] .v2-grid .catalog-filter-bar>.v2-catalog-search-field{width:100%;max-width:210px;grid-column:auto}}
+
+/* v2.1 — schede porto e slot, in continuità con il layout v1.84 */
+.v2-port-slot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.v2-grid .v2-port-card{padding:10px;overflow:hidden}.v2-port-card h3{margin:0 0 4px}.v2-port-capacity{font-size:.9em;margin:4px 0}
+.v2-grid .v2-port-slots{display:flex;flex-direction:column;gap:4px}.v2-grid .v2-port-slot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:44px;padding:5px 7px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:5px}
+.v2-port-slot .v2-unit-visual{flex:1 1 125px;min-width:0}.v2-slot-detail{flex:0 1 135px;font-size:.85em}.v2-slot-detail small{display:block}.v2-port-slot .sigla{min-width:28px;font-weight:600}.v2-grid .v2-port-slot-empty{border-style:dashed;min-height:42px}
+.v2-grid .v2-port-slot-empty label{flex:1 1 150px;min-width:0}.v2-grid .v2-port-slot-empty select{width:100%;min-width:0}.v2-port-transfer{margin:10px 0 0}.v2-port-transfer summary{cursor:pointer}.v2-port-slot-actions{margin:6px 0}
+
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.1</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -324,7 +332,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.1';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -376,7 +384,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.0 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.1 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -463,7 +471,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.0',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.1',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -476,7 +484,7 @@ function rulesView(g){
  table(p,['Turno','Stagione'],SEASONS.map((s,i)=>[i+1,s]));
  });
  chapter('2','Mappa e porti',p=>{
- bullets(p,['Le 12 zone marittime definiscono il raggio operativo e le adiacenze. Una forza opera soltanto nella zona del porto di base; una nave non può pattugliare una zona adiacente senza trasferimento.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni.']);
+ bullets(p,['Le 12 zone marittime definiscono il raggio operativo e le adiacenze. Una forza opera soltanto nella zona del porto di base; una nave non può pattugliare una zona adiacente senza trasferimento.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
  const zs=model.boot.zones||[];table(p,['Zona','Zone adiacenti'],zs.map(z=>[zoneName(z.id),(z.neighbors||[]).map(zoneName).join(' · ')]));
  const ports=model.boot.ports||[];table(p,['Porto','Zona','Controllo attuale','PCP','PR','Grado ancoraggio','Grado cantiere'],ports.map(v=>[v.name,zoneName(v.zoneId),sides[v.owner]||v.owner,v.pcp,v.pr,v.anchorGrade,v.repairGrade]));
  });
@@ -956,22 +964,95 @@ function planner(g){
  if(model.own.submitted)add(s,'p','Piano inviato. Attendere la conferma avversaria e aggiornare.');
  else {button(s,'Salva piano',()=>run(()=>mutate('save_plan',{plan:draft,rev:rev()})),'primary',!can||!dirty);button(s,'Conferma piano salvato',()=>{if(confirm('Bloccare definitivamente il piano di questa stagione?'))run(()=>mutate('submit_plan',{rev:rev()}))},'',!can||dirty)}
 }
+// v2.1: slots in each port are dynamic; PCP, not ship count, determines capacity.
+function portSlotPool(p){
+ if(!p||p.owner!==model.row.side)return [];
+ const occupied=new Set(draft.stations.map(s=>hull(s.ship))),free=Number(p.pcp)-usedPCP(p.id);
+ return activeShips().filter(u=>{const r=rule(u);return r&&Number(r.pcp)>0&&Number(r.pcp)<=free&&Number(r.grade)<=Number(p.anchorGrade)&&!occupied.has(hull(u.nome))&&!previousBase(u.nome)&&damage(u.nome)===0});
+}
+function assignPortSlot(p,name){
+ if(!portSlotPool(p).some(u=>u.nome===name))throw Error('Unità non disponibile o capacità portuale insufficiente.');
+ draft.stations.push({ship:name,portId:p.id});
+}
+function shuffled(items,random=Math.random){
+ const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function fillPortSlots(ports,random=Math.random){
+ const own=ports.filter(p=>p.owner===model.row.side);
+ // Priorità alle classi più ingombranti e vincolate; casualità a parità di classe e nella scelta del porto.
+ const candidates=shuffled(activeShips(),random).filter(u=>rule(u)).sort((a,b)=>Number(rule(b).grade)-Number(rule(a).grade)||Number(rule(b).pcp)-Number(rule(a).pcp));
+ let added=0;
+ for(const u of candidates){
+ const possible=own.filter(p=>portSlotPool(p).some(v=>v.nome===u.nome));
+ if(!possible.length)continue;
+ // Distribuzione fra basi compatibili, evitando di concentrare tutte le navi in un solo porto.
+ const p=possible[Math.floor(random()*possible.length)];assignPortSlot(p,u.nome);added++;
+ }
+ return added;
+}
+function canClearPortSlot(st){
+ return !previousBase(st.ship)&&damage(st.ship)===0&&!draft.forces.some(f=>f.shipIds.some(n=>hull(n)===hull(st.ship)))&&!draft.wings.some(w=>w.carrierShip&&hull(w.carrierShip)===hull(st.ship));
+}
+function clearPortSlots(ports){
+ const ids=new Set(ports.filter(p=>p.owner===model.row.side).map(p=>p.id));
+ const before=draft.stations.length;
+ draft.stations=draft.stations.filter(st=>!ids.has(st.portId)||!canClearPortSlot(st));
+ return before-draft.stations.length;
+}
+function portBulkControls(parent,ports,can,suffix=''){
+ const bar=add(parent,'div',undefined,'row v2-port-slot-actions');
+ const fillCount=ports.some(p=>portSlotPool(p).length);
+ const removable=draft.stations.filter(st=>ports.some(p=>p.id===st.portId&&p.owner===model.row.side)&&canClearPortSlot(st)).length;
+ button(bar,'Compila automaticamente'+suffix,()=>{let n=0;change(()=>{n=fillPortSlots(ports)});notify(n+' unità assegnate automaticamente. Salvare il piano per confermare.')},'sm primary',!can||!fillCount);
+ button(bar,'Svuota'+suffix,()=>{if(!confirm('Liberare '+removable+' assegnazioni modificabili? Navi già basate nelle stagioni precedenti, danneggiate o in task force rimangono nel porto.'))return;let n=0;change(()=>{n=clearPortSlots(ports)});notify(n+' assegnazioni liberate. Salvare il piano per confermare.')},'sm danger',!can||!removable);
+}
+function transferPool(p){
+ return activeShips().filter(u=>{
+ const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));if(!st||st.portId===p.id||draft.forces.some(f=>f.shipIds.includes(st.ship)))return false;
+ const r=rule(u),prior=port(previousBase(u.nome));if(!r||Number(r.grade)>Number(p.anchorGrade)||usedPCP(p.id)+Number(r.pcp)>Number(p.pcp))return false;
+ return !prior||prior.owner!==model.row.side||prior.zoneId===p.zoneId||model.boot.zones.find(z=>z.id===prior.zoneId)?.neighbors?.includes(p.zoneId);
+ });
+}
+function portSlotCard(parent,p,can){
+ const card=add(parent,'div',undefined,'card nhost-squadcard v2-port-card');
+ const stations=draft.stations.filter(st=>st.portId===p.id&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)));
+ const free=Math.max(0,Number(p.pcp)-usedPCP(p.id));
+ add(card,'h3',p.name);
+ add(card,'p',stations.length+' navi · '+usedPCP(p.id)+' / '+p.pcp+' PCP · '+free+' PCP liberi','v2-port-capacity');
+ portBulkControls(card,[p],can);
+ const slots=add(card,'div',undefined,'v2-port-slots');
+ for(const st of stations){
+ const u=ship(st.ship),r=rule(u),row=add(slots,'div',undefined,'slot v2-port-slot');
+ add(row,'span',u?.tipo||'—','sigla');
+ row.append(unitVisual(u||{nome:st.ship},model.row.side));
+ const detail=add(row,'div',undefined,'v2-slot-detail');add(detail,'span',repairState(st));add(detail,'small',Number(r?.pcp||0)+' PCP · Hull '+Math.max(0,Number(u?.maxHull||0)-damage(st.ship))+'/'+(u?.maxHull||'—'));
+ const removable=canClearPortSlot(st);
+ const remove=button(row,'Libera',()=>change(()=>{if(!canClearPortSlot(st))throw Error('Assegnazione protetta.');draft.stations=draft.stations.filter(s=>s!==st)}),'sm',!can||!removable);
+ if(!removable)remove.title='Assegnazione protetta: nave già basata, danneggiata o impegnata. Usare trasferimento se consentito.';
+ }
+ // Un nuovo posto libero si rende disponibile dopo ciascuna assegnazione.
+ const pool=portSlotPool(p),row=add(slots,'div',undefined,'slot v2-port-slot v2-port-slot-empty');
+ add(row,'span','+','sigla');
+ const field=select(row,'Slot libero',[['','— libera · scegli unità —'],...pool.map(u=>[u.nome,u.tipo+' · '+u.nome+' · '+rule(u).pcp+' PCP · '+u.pt+' PT'])],'');
+ field.setAttribute('aria-label',p.name+' — slot libero, scegli unità');field.disabled=!can||!pool.length;
+ field.onchange=()=>{if(!field.value)return;try{change(()=>assignPortSlot(p,field.value))}catch(e){field.value='';notify(e.message,true)}};
+ if(!pool.length)add(row,'small',free?'Nessuna unità disponibile compatibile':'Porto al completo');
+ const transfers=transferPool(p);
+ if(transfers.length){
+ const t=add(card,'details',undefined,'v2-port-transfer');add(t,'summary','Trasferisci una nave già assegnata');
+ const row=add(t,'div',undefined,'row');
+ const pick=select(row,'Nave',[['','Selezionare'],...transfers.map(u=>{const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));return [u.nome,u.nome+' · '+(port(st?.portId)?.name||'—')+(damage(u.nome)?' · Danneggiata':'')]})],'');
+ button(row,'Trasferisci',()=>change(()=>{const u=transferPool(p).find(u=>u.nome===pick.value);if(!u)throw Error('Trasferimento non consentito.');draft.stations=draft.stations.filter(s=>hull(s.ship)!==hull(u.nome));draft.stations.push({ship:u.nome,portId:p.id})}),'sm',!can);
+ }
+}
 function navalPlanning(g,local,can){
- const p=section(g,'Naviglio — '+(selectedPort?port(selectedPort).name:zoneName(zone)),true),row=add(p,'div',undefined,'row');
- const search=input(row,'Cerca nave','search',shipFilter);search.onchange=()=>{shipFilter=search.value;render()};
- const b=select(row,'Base di destinazione',local.map(p=>[p.id,p.name]),base,chooseBase);
- const options=activeShips().filter(u=>u.nome.toLowerCase().includes(shipFilter.toLowerCase()));
- const n=select(row,'Unità',[['','Selezionare nave'],...options.map(u=>{const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));return [u.nome,u.nome+' · '+u.tipo+' · '+u.pt+' PT'+(st?' · '+(port(st.portId)?.name||st.portId):' · Non assegnata')+(damage(u.nome)?' · Danneggiata':'')]})],'');
- button(row,'Assegna / trasferisci qui',()=>change(()=>{if(!n.value||!b.value)throw new Error('Selezionare nave e porto');const u=ship(n.value),p=port(b.value),r=rule(u);if(!r||r.grade>p.anchorGrade)throw new Error('Classe non supportata nel porto');
- const old=draft.stations.find(s=>hull(s.ship)===hull(n.value)),prior=port(previousBase(n.value));
- if(prior&&prior.owner===model.row.side&&prior.zoneId!==p.zoneId&&!model.boot.zones.find(z=>z.id===prior.zoneId)?.neighbors?.includes(p.zoneId))throw new Error('Trasferimento non raggiungibile in una stagione');
- if(old&&draft.forces.some(f=>f.shipIds.includes(old.ship)))throw new Error('Rimuovere prima la task force che impiega la nave');
- const used=usedPCP(b.value)-(old?.portId===b.value?Number(rule(ship(old.ship))?.pcp||0):0);if(used+Number(r.pcp)>p.pcp)throw new Error('Capienza PCP superata');
- draft.stations=draft.stations.filter(s=>hull(s.ship)!==hull(n.value));draft.stations.push({ship:n.value,portId:b.value})}),'primary',!can);
- const ids=new Set(local.map(p=>p.id));const stations=draft.stations.filter(st=>ids.has(st.portId)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)));
- if(stations.length)table(p,['Unità','Tipo','Base','Hull residuo','Stato','PCP',''],stations.map(s=>{const u=ship(s.ship),remove=el('button','Rimuovi','btn sm danger');const permanent=Boolean(previousBase(s.ship))&&activeShips().some(u=>hull(u.nome)===hull(s.ship));remove.disabled=!can||permanent;remove.title=permanent?'Nave già basata: usare trasferimento':'Rimuovi assegnazione';remove.onclick=()=>{try{change(()=>{if(draft.forces.some(f=>f.shipIds.includes(s.ship)))throw new Error('Nave in task force');draft.stations=draft.stations.filter(a=>a.ship!==s.ship)})}catch(e){notify(e.message,true)}};return [unitVisual(u||{nome:s.ship},model.row.side),u?.tipo,port(s.portId)?.name||s.portId,Math.max(0,Number(u?.maxHull||0)-damage(s.ship))+' / '+u?.maxHull,repairState(s),rule(u)?.pcp,remove]}));
- else add(p,'p','Nessuna nave propria assegnata qui.');
- add(p,'small','Per trasferire una nave, selezionare il porto di arrivo sulla mappa e scegliere la nave nel menu. Il server valida capienza, disponibilità e distanza.');
+ const p=section(g,'Naviglio — '+(selectedPort?port(selectedPort).name:zoneName(zone)),true);
+ add(p,'p','Cliccare sullo slot libero per scegliere una nave disponibile. La capienza viene calcolata in PCP; un nuovo slot compare quando rimane spazio per altre unità.');
+ portBulkControls(p,friendly(),can,' — tutti i porti');
+ if(local.length>1)portBulkControls(p,local,can,' — questa zona');
+ add(p,'small','Compilazione casuale delle sole assegnazioni libere; le task force e gli stormi restano invariati. Svuota libera solo le nuove assegnazioni non impegnate, senza cancellare basi delle stagioni precedenti, danni o perdite. Le modifiche restano locali fino a Salva piano.','note');
+ const cards=add(p,'div',undefined,'v2-port-slot-grid');
+ for(const home of local)portSlotCard(cards,home,can);
 }
 function forcePlanning(g,local,can){
  const f=section(g,'Task force e missioni — '+zoneName(zone),true),fr=add(f,'div',undefined,'row');
