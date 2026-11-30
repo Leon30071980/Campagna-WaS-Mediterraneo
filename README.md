@@ -1,4 +1,12 @@
-# Campagna W@S Mediterraneo — v2.3 (Nhost)
+# Campagna W@S Mediterraneo — v2.4 (Nhost)
+
+## Novità v2.4
+- Autonomia nominale per classe, budget di missione del 60%, raggio di pattugliamento A/R del 30%; la nave con autonomia minore limita la task force. Stime non documentate contrassegnate da *.
+- 41 porti, 12 zone, 492 distanze e 1640 rotte indicative. Pattugliamento e intercettazione fuori zona base, convogli multizona, scorte integrali o parziali, trasferimenti compatibili con il budget di sola andata.
+- Opzione rifornimento in porto amico compatibile; mappa con zone raggiungibili, catalogo Naviglio con autonomia e raggio, simulatore privato.
+- Nhost: protocollo naval-range-v1, migrazione 079 confermata dal log di installazione, validazione server e contatti multizona; una battaglia per stagione e obiettivo convoglio per zona di origine. Gli stormi imbarcati seguono la portaerei. Non modifica automaticamente i piani salvati.
+- Backup PostgreSQL e metadata verificati in lettura; ripristino su clone e collaudo browser autenticato ancora da eseguire. Distanze e parte delle autonomie restano stime di gioco.
+
 
 ## Novità v2.3
 - Naviglio / Porto: selettore grafico per gli slot liberi con sagome originali, sigla, nome, Hull massimo, PCP e PT; ricerca per nome o tipo, ordine per classe e Hull decrescente, poi PT decrescenti e nome.
