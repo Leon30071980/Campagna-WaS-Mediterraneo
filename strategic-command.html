@@ -27,7 +27,7 @@
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 061</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 062</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -81,6 +81,7 @@ async function load(){
  const data=await graph('query($id:uuid!){'+names.map(query).join(' ')+'}',{id});
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
+ if(payload(own)?.repairProtocol!=='mandatory-port-v1')throw new Error('Installare aggiornamento SQL 062 prima di utilizzare questo staging.');
  const bs=payload(data.campaign_v2_battle_status?.[0]);if(bs&&!bs.resolved&&bs.protocol!=='private-own-v1')throw new Error('Aggiornamento SQL 059 necessario: rapporto battaglia non ancora protetto');if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
  for(const name of names){const rows=data[name]||[];if(rows.some(r=>r.side!==boot.side||r.session_id!==id||r.turn_index!==own.turn_index||r.revision!==own.revision))throw new Error('Stato non coerente: aggiornare');}
  model={boot:payload(boot),row:own,own:payload(own),contact:payload(data.campaign_v2_contact_report?.[0]),battle:payload(data.campaign_v2_battle_status?.[0]),score:payload(data.campaign_v2_scoreboard?.[0])};
@@ -132,7 +133,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 061';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 062';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -162,7 +163,7 @@ function render(){
   const x=section(g,'Porti — '+zoneName(zone),true);
   table(x,['Porto','Fazione','PCP propri / capacità','PR','Ancoraggio','Cantiere'],model.boot.ports.filter(p=>p.zoneId===zone).map(p=>{const b=el('button',p.name,'btn sm'+(p.id===base?' primary':''));b.disabled=p.owner!==model.row.side;b.onclick=()=>{base=p.id;render()};return [b,sides[p.owner]||p.owner,(p.owner===model.row.side?usedPCP(p.id):'—')+' / '+p.pcp,p.pr,p.anchorGrade,p.repairGrade]}));
   if(model.own.phase==='planning')planner(g);
-  else if(model.battle?.resolved&&model.own.phase==='locked')resolution(g);
+  else if(model.battle?.resolved&&model.own.phase==='locked')repairResolution(g);
   else add(section(g,'Stato del Porto',true),'p','Piano bloccato. Consultare la sezione Battaglia.');
  }else if(activeTab==='battaglia'){
   if(model.own.phase==='planning')add(section(g,'Battaglia',true),'p','Confermare gli schieramenti nel Porto. Nessuna formazione casuale.');
@@ -170,7 +171,7 @@ function render(){
  }else if(activeTab==='navi'||activeTab==='aerei')catalogView(g,activeTab);
  else if(activeTab==='storico')historyView(g);
  else if(activeTab==='gestione'){const x=section(g,'Gestione campagna',true);add(x,'p','Sessione staging · '+SEASONS[turn()]+' · '+phases[model.own.phase]);add(x,'p','Salvataggi nominativi, reset e ripristini della campagna originale non sono ancora collegati alle nuove API. Nessuna operazione di gestione della v1.84 è abilitata qui.','note')}
- else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti: il pulsante Danni sottrae metà degli Hull massimi arrotondata per eccesso, fino agli Hull residui. Perdita navale definitiva; riparazioni fino a due Hull nei porti idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
+ else {const x=section(g,'Regole strategiche — integrazione',true);for(const s of ['Task force e stormi schierati dai giocatori, senza estrazione casuale delle unità.','Zona operativa unica, massimo quattro stormi per tipo.','Trasferimento verso zona adiacente: una stagione senza combattimento o riparazione.','Avvistamento D6 4+, massimo una battaglia per stagione.','Formazione avversaria segreta fino alla doppia conclusione.','Danni Hull persistenti: il pulsante Danni sottrae metà degli Hull massimi arrotondata per eccesso, fino agli Hull residui. Navi danneggiate non operative fino alla riparazione completa; massimo due Hull per stagione in cantieri idonei.','Punteggio provvisorio: PT delle perdite inflitte e 10 PT per obiettivo convoglio.'])add(x,'p',s);add(x,'p','Il testo completo delle regole v1.84 deve ancora essere integrato e aggiornato.','note')}
  if(busy)p.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
 function catalogView(g,tab){
@@ -188,7 +189,7 @@ function catalogView(g,tab){
  table(wrap,ships?['Nome','Classe','Tipo','Punti','Anno','Ritiro','Hull residuo','Base','Stato']:['Nome','Tipo','Punti','Anno','Ritiro','Base','Stormi assegnati'],rows.map(u=>{
  if(!ships)return [unitVisual(u,model.row.side),u.tipo,u.pt,u.anno,u.ritirato||'—',u.base,draft.wings.filter(w=>w.typeId===u.nome).length+' / 4'];
  const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome)),lost=(model.own.sunk_hulls||[]).includes(hull(u.nome));const d=damage(u.nome);
- const state=lost?'Persa':Number(u.anno)>year()?'In costruzione':Number(u.ritirato||9999)<=year()?'Ritirata':d?'Danneggiata':'Operativa';
+ const state=lost?'Persa':Number(u.anno)>year()?'In costruzione':Number(u.ritirato||9999)<=year()?'Ritirata':st?repairState(st):d?'Danneggiata':'Operativa';
  return [unitVisual(u,model.row.side),historicalClass(u)||'—',u.tipo,u.pt,u.anno,u.ritirato||'—',lost?'0 / '+u.maxHull:Math.max(0,Number(u.maxHull)-d)+' / '+u.maxHull,port(st?.portId)?.name||'—',state]
  }));
  add(p,'p','Modifica anagrafica, ammodernamenti e raggruppamento delle configurazioni della v1.84 non ancora collegati.','note');
@@ -196,21 +197,78 @@ function catalogView(g,tab){
 function historyView(g){const p=section(g,'Andamento della campagna',true),rounds=model.score?.rounds||[];if(!rounds.length)add(p,'p','Nessuna stagione consolidata.');else table(p,['Stagione','Asse','Alleati'],rounds.map(r=>[SEASONS[r.turn],r.axis,r.allies]));showFinalBattle(p,model.battle,model.contact);add(p,'p','Rapporti completi delle stagioni passate: integrazione API ancora necessaria.','note')}
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
 function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';mountedSide=null;activeTab='porto';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
+function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
+function inTransfer(st){const old=previousBase(st.ship);return Boolean(old&&old!==st.portId)}
+function missionAvailable(st){return damage(st.ship)===0&&!inTransfer(st)&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))}
+function eligibleRepairPorts(st){
+ const r=rule(ship(st.ship)),origin=port(previousBase(st.ship)||st.portId);
+ if(!r)return [];
+ return friendly().filter(p=>{
+ const reachable=!origin||origin.owner!==model.row.side||origin.zoneId===p.zoneId||model.boot.zones.find(z=>z.id===origin.zoneId)?.neighbors?.includes(p.zoneId);
+ const available=Number(p.pcp)-usedPCP(p.id)+(st.portId===p.id?Number(r.pcp):0);
+ return reachable&&r.grade<=p.anchorGrade&&r.grade<=p.repairGrade&&p.pr>=r.pr&&available>=r.pcp;
+ });
+}
+function repairState(st){
+ if(inTransfer(st))return 'In trasferimento';
+ if(!damage(st.ship))return 'Operativa';
+ return eligibleRepairPorts(st).some(p=>p.id===st.portId)?'In riparazione':'Danneggiata — cantiere necessario';
+}
+function repairPlanning(g){
+ const damaged=draft.stations.filter(st=>damage(st.ship)>0&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)));
+ const p=section(g,'Riparazioni e cantieri',true);
+ if(!damaged.length){add(p,'p','Nessuna nave danneggiata assegnata ai porti.');return}
+ add(p,'p','Le navi danneggiate non possono essere impiegate in task force. Selezionare un cantiere compatibile; un trasferimento occupa tutta la stagione. Le riparazioni (max 2 Hull) si confermano dopo la risoluzione.');
+ const rows=damaged.map(st=>{
+ const u=ship(st.ship),r=rule(u),eligible=eligibleRepairPorts(st),cell=el('div'),target=select(cell,'Cantiere', [['','Seleziona porto'],...eligible.map(p=>[p.id,p.name+' · '+p.pr+' PR'])],eligible.some(p=>p.id===st.portId)?st.portId:'');
+ button(cell,'Assegna al cantiere',()=>change(()=>{const dest=eligibleRepairPorts(st).find(p=>p.id===target.value);if(!dest)throw new Error('Selezionare un cantiere compatibile');if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw new Error('Rimuovere prima la task force che impiega la nave');st.portId=dest.id;base=dest.id;zone=dest.zoneId}),'sm',locked()||!eligible.length);
+ if(!eligible.length)add(cell,'small','Nessun cantiere compatibile raggiungibile. Usare un porto intermedio per il trasferimento.');
+ return [unitVisual(u||{nome:st.ship},model.row.side),port(st.portId)?.name||st.portId,Math.max(0,Number(u?.maxHull||0)-damage(st.ship))+' / '+u?.maxHull,repairState(st),r?.pr??'—',cell];
+ });
+ table(p,['Unità','Porto','Hull residui','Stato','PR/Hull','Cantiere'],rows);
+}
+function repairResolution(g){
+ const p=section(g,'Riparazioni nei porti',true),b=model.battle;
+ if(b?.repairsDone){add(p,'p','Riparazioni confermate. Attendere l’altra fazione.');return}
+ add(p,'p','Selezionare fino a 2 Hull per nave. Le navi impegnate nella stagione o in trasferimento non possono essere riparate.');
+ const used=new Map(),rep=[],rows=[];
+ for(const st of draft.stations){
+ if(!damage(st.ship)||(model.own.sunk_hulls||[]).includes(hull(st.ship)))continue;
+ const u=ship(st.ship),r=rule(u),home=port(st.portId),cell=el('div');
+ const reason=draft.forces.some(f=>f.shipIds.includes(st.ship))?'Impegnata nella stagione':inTransfer(st)?'In trasferimento':!r||!home||home.owner!==model.row.side||r.grade>home.repairGrade||home.pr<r.pr?'Cantiere non idoneo':'';
+ if(reason)add(cell,'span',reason);
+ else{
+ const limit=Math.min(2,damage(st.ship),Math.floor(home.pr/r.pr));
+ const amount=Math.max(0,Math.min(limit,Math.floor((home.pr-(used.get(home.id)||0))/r.pr)));
+ used.set(home.id,(used.get(home.id)||0)+amount*r.pr);
+ const x=select(cell,'Hull da riparare',Array.from({length:limit+1},(_,i)=>[String(i),String(i)+' Hull · '+(i*r.pr)+' PR']),String(amount));
+ rep.push({ship:st.ship,x,port:home,cost:r.pr});
+ }
+ rows.push([unitVisual(u||{nome:st.ship},model.row.side),home?.name||st.portId,damage(st.ship),cell]);
+ }
+ if(rows.length)table(p,['Unità','Porto','Hull persi','Riparazioni'],rows);else add(p,'p','Nessuna nave da riparare.');
+ const sum=add(p,'div',undefined,'nhost-info');let invalid=false;
+ const submit=button(p,'Conferma riparazioni',()=>{if(invalid)throw new Error('Capienza PR superata');if(confirm('Confermare le riparazioni selezionate?'))run(()=>mutate('submit_repairs',{turn:turn(),requests:rep.filter(v=>Number(v.x.value)>0).map(v=>({ship:v.ship,hull:Number(v.x.value)})),rev:rev()}))},'primary');
+ function refreshCosts(){const total=new Map();for(const v of rep)total.set(v.port.id,(total.get(v.port.id)||0)+Number(v.x.value)*v.cost);invalid=false;sum.replaceChildren();for(const [id,n] of total){const home=port(id),exceeded=n>home.pr;invalid||=exceeded;add(sum,'div',home.name+': '+n+' / '+home.pr+' PR'+(exceeded?' — capacità superata':''))}if(!total.size)add(sum,'div','Nessun PR utilizzato.');submit.disabled=invalid||busy}
+ for(const v of rep)v.x.onchange=refreshCosts;refreshCosts();
+}
+
 function planner(g){
+ repairPlanning(g);
  const can=!locked(),p=section(g,'Schieramento navale',true),row=add(p,'div',undefined,'row');
  const search=input(row,'Cerca nave','search',shipFilter);search.onchange=()=>{shipFilter=search.value;render()};
  const b=select(row,'Base di destinazione',friendly().map(p=>[p.id,p.name]),base,v=>{base=v;render()});
  const options=activeShips().filter(u=>u.nome.toLowerCase().includes(shipFilter.toLowerCase()));
- const n=select(row,'Profilo attivo',options.map(u=>[u.nome,u.nome+' · '+u.tipo+' · '+u.pt+' PT']),'');
+ const n=select(row,'Profilo attivo',options.map(u=>[u.nome,u.nome+' · '+u.tipo+' · '+u.pt+' PT'+(damage(u.nome)?' · Danneggiata':'')]),'');
  button(row,'Assegna / trasferisci',()=>change(()=>{if(!n.value||!b.value)throw new Error('Selezionare nave e porto');const u=ship(n.value),p=port(b.value),r=rule(u);if(!r||r.grade>p.anchorGrade)throw new Error('Classe non supportata nel porto');const old=draft.stations.find(s=>hull(s.ship)===hull(n.value));if(old&&draft.forces.some(f=>f.shipIds.includes(old.ship)))throw new Error('Rimuovere prima la task force che impiega la nave');const used=usedPCP(b.value)-(old?.portId===b.value?Number(rule(ship(old.ship))?.pcp||0):0);if(used+Number(r.pcp)>p.pcp)throw new Error('Capienza PCP superata');draft.stations=draft.stations.filter(s=>hull(s.ship)!==hull(n.value));draft.stations.push({ship:n.value,portId:b.value})}),'primary',!can);
- table(p,['Unità','Tipo','Base','Hull residuo','PCP',''],draft.stations.map(s=>{const u=ship(s.ship),remove=el('button','Rimuovi','btn sm danger');remove.disabled=!can;remove.onclick=()=>{try{change(()=>{if(draft.forces.some(f=>f.shipIds.includes(s.ship)))throw new Error('Nave in task force');draft.stations=draft.stations.filter(a=>a.ship!==s.ship)})}catch(e){notify(e.message,true)}};return [unitVisual(u||{nome:s.ship},model.row.side),u?.tipo,port(s.portId)?.name||s.portId,Math.max(0,Number(u?.maxHull||0)-damage(s.ship))+' / '+u?.maxHull,rule(u)?.pcp,remove]}));
+ table(p,['Unità','Tipo','Base','Hull residuo','Stato','PCP',''],draft.stations.map(s=>{const u=ship(s.ship),remove=el('button','Rimuovi','btn sm danger');remove.disabled=!can;remove.onclick=()=>{try{change(()=>{if(draft.forces.some(f=>f.shipIds.includes(s.ship)))throw new Error('Nave in task force');draft.stations=draft.stations.filter(a=>a.ship!==s.ship)})}catch(e){notify(e.message,true)}};return [unitVisual(u||{nome:s.ship},model.row.side),u?.tipo,port(s.portId)?.name||s.portId,Math.max(0,Number(u?.maxHull||0)-damage(s.ship))+' / '+u?.maxHull,repairState(s),rule(u)?.pcp,remove]}));
  add(p,'small','Il server valida capienza, disponibilità e trasferimenti. Dopo il primo turno, una nave già basata non può essere rimossa arbitrariamente.');
  const f=section(g,'Task force'),fr=add(f,'div',undefined,'row'),name=input(fr,'Nome','text','TF '+(draft.forces.length+1)),home=select(fr,'Base',friendly().map(p=>[p.id,p.name]),base,v=>{base=v;render()}),mission=select(fr,'Missione',['pattugliamento','intercettazione','convoglio','scorta'].map(x=>[x,x]),'pattugliamento');
  const dynamic=add(f,'div'),members=add(f,'div',undefined,'scroll-x');
- const assigned=draft.stations.filter(s=>s.portId===home.value&&!draft.forces.some(f=>f.shipIds.includes(s.ship)));const checks=[];
+ const assigned=draft.stations.filter(s=>s.portId===home.value&&missionAvailable(s)&&!draft.forces.some(f=>f.shipIds.includes(s.ship)));const checks=[];
  for(const s of assigned){const l=add(members,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';l.append(document.createTextNode(s.ship));checks.push([s.ship,c])}
  let dest,escort;function updateMission(){dynamic.replaceChildren();dest=null;escort=null;if(mission.value==='convoglio')dest=select(dynamic,'Destinazione nella stessa zona',friendly().filter(p=>p.zoneId===port(home.value)?.zoneId&&p.id!==home.value).map(p=>[p.id,p.name]),'');if(mission.value==='scorta')escort=select(dynamic,'Convoglio da scortare',draft.forces.filter(f=>f.mission==='convoglio'&&f.zoneId===port(home.value)?.zoneId).map(f=>[f.id,f.name]),'')}mission.onchange=updateMission;updateMission();
- button(f,'Aggiungi task force',()=>change(()=>{const ids=checks.filter(([,c])=>c.checked).map(([id])=>id);if(!ids.length||!name.value.trim())throw new Error('Indicare nome e navi');const obj={id:crypto.randomUUID(),name:name.value.trim(),portId:home.value,zoneId:port(home.value)?.zoneId,mission:mission.value,shipIds:ids};if(dest){if(!dest.value)throw new Error('Destinazione non disponibile');obj.destinationId=dest.value}if(escort){if(!escort.value)throw new Error('Convoglio non disponibile');obj.escortFor=escort.value}draft.forces.push(obj)}),'primary',!can);
+ button(f,'Aggiungi task force',()=>change(()=>{const ids=checks.filter(([,c])=>c.checked).map(([id])=>id);if(!ids.length||!name.value.trim())throw new Error('Indicare nome e navi');if(ids.some(id=>!draft.stations.some(st=>st.ship===id&&missionAvailable(st))))throw new Error('Nave non operativa');const obj={id:crypto.randomUUID(),name:name.value.trim(),portId:home.value,zoneId:port(home.value)?.zoneId,mission:mission.value,shipIds:ids};if(dest){if(!dest.value)throw new Error('Destinazione non disponibile');obj.destinationId=dest.value}if(escort){if(!escort.value)throw new Error('Convoglio non disponibile');obj.escortFor=escort.value}draft.forces.push(obj)}),'primary',!can);
  for(const t of draft.forces){const r=add(f,'div',undefined,'row');add(r,'span',t.name+' · '+t.mission+' · '+t.shipIds.join(', '),'grow');button(r,'Elimina',()=>change(()=>{if(draft.forces.some(x=>x.escortFor===t.id))throw new Error('Rimuovere prima la scorta');draft.forces=draft.forces.filter(x=>x.id!==t.id)}),'danger',!can)}
  const w=section(g,'Stormi terrestri'),wr=add(w,'div',undefined,'row'),a=select(wr,'Tipo',activeAir().map(u=>[u.nome,u.nome]),''),wb=select(wr,'Base',friendly().map(p=>[p.id,p.name]),base);
  button(wr,'Assegna',()=>change(()=>{if(!a.value||!wb.value)throw new Error('Tipo o base mancante');if(draft.wings.filter(w=>w.typeId===a.value).length>=4)throw new Error('Massimo quattro stormi');draft.wings.push({id:crypto.randomUUID(),typeId:a.value,baseId:wb.value,zoneId:port(wb.value).zoneId})}),'primary',!can);
@@ -272,8 +330,7 @@ function resolution(g){
   for(const v of (b.engagedConvoys||[]).filter(v=>v.side===s)){const x=select(group,'Convoglio '+(draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'');conv.push([v.forceId,x])}
   button(p,'Concludi battaglia',()=>{const r={hits:Object.create(null),convoys:Object.create(null),airLosses:[]};for(const [n,get]of hit){const v=get();if(v)r.hits[n]=v}for(const [n,get]of air)if(get())r.airLosses.push(n);for(const [n,x]of conv){if(!x.value)throw new Error('Specificare tutti gli esiti convoglio');r.convoys[n]=x.value==='true'}if(confirm('Concludere definitivamente la battaglia con i soli esiti della propria fazione?'))run(()=>mutate('submit_battle',{turn:turn(),result:r,rev:rev()}))},'primary');return
  }
- if(b.resolved){add(p,'p','Esito consolidato.');showFinalBattle(p,b,c);if(b.repairsDone){add(p,'p','Riparazioni confermate. Attendere l’altra fazione.');return}
- const rep=[];for(const st of draft.stations){if(!damage(st.ship)||(model.own.sunk_hulls||[]).includes(hull(st.ship))||draft.forces.some(f=>f.shipIds.includes(st.ship)))continue;const r=rule(ship(st.ship)),p=port(st.portId);if(!r||!p||r.grade>p.repairGrade||p.pr<r.pr)continue;const x=select(p,st.ship+' · '+damage(st.ship)+' Hull persi',Array.from({length:Math.min(2,damage(st.ship))+1},(_,i)=>[String(i),String(i)+' Hull']),'0');rep.push([st.ship,x])}button(p,'Conferma riparazioni',()=>{if(confirm('Applicare una sola volta le riparazioni selezionate?'))run(()=>mutate('submit_repairs',{turn:turn(),requests:rep.filter(([,x])=>Number(x.value)>0).map(([ship,x])=>({ship,hull:Number(x.value)})),rev:rev()}))},'primary')}
+ if(b.resolved){add(p,'p','Esito consolidato.');showFinalBattle(p,b,c);add(p,'p','Le riparazioni si gestiscono nella sezione Porto.');button(p,'Apri Porto',()=>{activeTab='porto';render()},'primary')}
 }
 $('login-form').onsubmit=e=>{e.preventDefault();run(async()=>{try{const d=await post(NHOST.authUrl+'/signin/email-password',{email:$('email').value,password:$('password').value});keep(d.session);try{await load()}catch(e){const old=auth;auth=null;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}throw e;}notify('Accesso allo staging riuscito.')}finally{$('password').value=''}})};
 $('show-password').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('show-password').textContent=p.type==='password'?'Mostra password':'Nascondi password'};
