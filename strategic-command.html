@@ -69,13 +69,14 @@ body[data-side] #pennant .fleet-type-entry{white-space:nowrap;word-break:normal;
 body[data-side] #pennant .fleet-type-code,body[data-side] #pennant .fleet-type-count{white-space:nowrap;word-break:normal;overflow-wrap:normal}
 @media(max-width:1150px){body[data-side] #pennant{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"turn season own enemy" "fleet fleet fleet fleet"}}
 @media(max-width:720px){body[data-side] #pennant{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"turn season" "fleet fleet" "own enemy"}body[data-side] #pennant .axis-fleet-cell .naval-four-states,body[data-side] #pennant .axis-fleet-cell .naval-four-states[data-count="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.v2-grid .battle-history{min-width:0}.v2-grid .battle-history-summary{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px}.v2-grid .battle-history .battle-faction{margin:12px 0}.v2-grid .v2-history-zone{margin-bottom:5px}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 067</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.0 • STAGING · build 068</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies — campagna di prova separata</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -317,7 +318,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 067';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.0 • STAGING · build 068';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -629,7 +630,50 @@ function catalogView(g,tab){
  button(actions,ships?'Aggiungi nave':'Aggiungi aereo',()=>catalogEditDialog(tab,null),'primary',!canEditCatalog());
  add(p,'p',model.own.catalogProtocol!=='catalog-v1'?'Installare SQL 067 e configurare la nuova API Hasura.':dirty?'Salvare prima le modifiche locali al piano nella sezione Porto.':locked()?'Catalogo bloccato durante la risoluzione.':'Le modifiche valgono solo per la campagna strategica di prova. Le unità già assegnate o utilizzate sono protette.','note');
 }
-function historyView(g){const p=section(g,'Andamento della campagna',true),rounds=model.score?.rounds||[];if(!rounds.length)add(p,'p','Nessuna stagione consolidata.');else table(p,['Stagione','Asse','Alleati'],rounds.map(r=>[SEASONS[r.turn],r.axis,r.allies]));showFinalBattle(p,model.battle,model.contact);add(p,'p','Rapporti completi delle stagioni passate: integrazione API ancora necessaria.','note')}
+function historicalOutcome(outcome){
+ const labels={illesa:['Illesa','attiva'],danni:['Danni','riparazione'],persa:['Persa','affondata']};
+ const [label,key]=labels[outcome]||['—','ritirata'];
+ const n=el('span',label,'naval-state '+(NAVAL_STATUS[key]?.[2]||''));return n;
+}
+function historicalReport(parent,report){
+ const mine=model.row.side,other=mine==='axis'?'allies':'axis';
+ const p=add(parent,'div',undefined,'nhost-card-body');
+ const zone=report.zoneId?zoneName(report.zoneId):'Nessuna battaglia';
+ const title=add(p,'h3',zone);title.className='v2-history-zone';
+ const winner=report.winner==='none'?'Nessuna battaglia':report.winner==='draw'?'Pareggio':sides[report.winner]||'—';
+ add(p,'p','Esito strategico: '+winner,'note');
+ const scoreRows=[mine,other].map(s=>{const sc=report.sides?.[s]?.score||{};return [sides[s],sc.naval??'—',sc.air??'—',sc.convoy??'—',sc.total??'—']});
+ table(p,['Fazione','Perdite navali inflitte','Perdite aeree inflitte','Obiettivi convogli','Totale PT'],scoreRows);
+ if(report.zoneId)for(const s of [mine,other]){
+ const block=add(p,'div',undefined,'card battle-faction '+s);add(block,'h3',sides[s]+' — '+(s===mine?'Propria formazione':'Formazione avversaria'));
+ const body=add(block,'div',undefined,'nhost-card-body'),data=report.sides?.[s]||{},ships=data.ships||[],wings=data.wings||[];
+ if(ships.length)table(body,['Unità navale','Missione','Esito','Hull persi','Hull dopo battaglia'],ships.map(u=>[u.name,u.mission,historicalOutcome(u.outcome),u.hullLost??'—',u.remainingHull??'—']));
+ else add(body,'p','Nessuna nave impegnata.','note');
+ if(wings.length){const counts=new Map();table(body,['Stormo','Esito'],wings.map(w=>{const n=(counts.get(w.type)||0)+1;counts.set(w.type,n);return [w.type+' · Stormo '+n,historicalOutcome(w.outcome)]}))}
+ else add(body,'p','Nessuno stormo impegnato.','note');
+ }
+ if(report.ownConvoys?.length){add(p,'h3','Convogli propri');table(p,['Convoglio','Zona','Esito'],report.ownConvoys.map(v=>[v.name,zoneName(v.zoneId),String(v.status||'').replaceAll('_',' ')]))}
+ else add(p,'p','Nessun convoglio proprio nella stagione.','note');
+ if(report.ownRepairs?.length){add(p,'h3','Riparazioni proprie');table(p,['Nave','Porto','Hull riparati','Prima','Dopo','PR usati'],report.ownRepairs.map(v=>[v.name,port(v.portId)?.name||v.portId,v.repairedHull,v.remainingBefore+' / '+v.maxHull,v.remainingAfter+' / '+v.maxHull,v.prUsed]))}
+ else add(p,'p','Nessuna riparazione propria registrata.','note');
+ add(p,'small','Gli Hull dopo battaglia sono mostrati quando documentati dagli eventi storici. Nessun dato ricostruito dal catalogo attuale. Le operazioni non ingaggiate dell’altra fazione restano riservate.');
+}
+function historyView(g){
+ const p=section(g,'Andamento della campagna',true),rounds=model.score?.rounds||[],mine=model.row.side,other=mine==='axis'?'allies':'axis';
+ let ownTotal=0,enemyTotal=0;
+ if(rounds.length)table(p,['Stagione','Punti propri','Punti nemici','Totale proprio','Totale nemico'],[...rounds].sort((a,b)=>a.turn-b.turn).map(r=>{ownTotal+=Number(r[mine]||0);enemyTotal+=Number(r[other]||0);return [SEASONS[r.turn]||'Turno '+(r.turn+1),Number(r[mine]||0).toFixed(1),Number(r[other]||0).toFixed(1),ownTotal.toFixed(1),enemyTotal.toFixed(1)]}));
+ else add(p,'p','Nessuna stagione consolidata.','note');
+ if(model.score?.historyProtocol!=='season-reports-v1'){add(p,'p','Installare aggiornamento SQL 068 per recuperare lo storico dettagliato. I punteggi esistenti sono disponibili.','note');return}
+ const history=[...(model.score.history||[])].sort((a,b)=>b.turn-a.turn);
+ for(const [i,report]of history.entries()){
+ const details=add(g,'details',undefined,'card v2-wide battle-history');details.open=i===0;
+ const header=add(details,'summary',undefined,'battle-history-summary');
+ add(header,'span','Rapporto completo · '+(SEASONS[report.turn]||'Turno '+(report.turn+1)),'summary-title');
+ add(header,'span','Proprio '+(report.sides?.[mine]?.score?.total??'—')+' · Avversario '+(report.sides?.[other]?.score?.total??'—'),'summary-stats');
+ historicalReport(details,report);
+ }
+ if(model.own.phase==='locked')add(p,'p','Il rapporto della stagione in corso verrà archiviato dopo la conferma delle riparazioni di entrambe le fazioni.','note');
+}
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
 function logout(){return run(async()=>{if(dirty&&!confirm('Uscire senza salvare il piano?'))return;const old=auth;++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;portView='naviglio';editingForce='';mountedSide=null;activeTab='porto';catalogExpanded.clear();catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}notify('Sessione locale terminata.')})}
 function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
