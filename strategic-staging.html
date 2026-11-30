@@ -10,7 +10,7 @@
 </style>
 </head>
 <body><main>
-<header><div><h1>MARE NOSTRUM</h1><div class="muted">v2.0 • Mediterraneo 1940–43 • STAGING · build 058</div></div><div class="row"><button id="reload" hidden>Aggiorna dati</button><button id="logout" hidden>Esci</button></div></header>
+<header><div><h1>MARE NOSTRUM</h1><div class="muted">v2.0 • Mediterraneo 1940–43 • STAGING · build 059</div></div><div class="row"><button id="reload" hidden>Aggiorna dati</button><button id="logout" hidden>Esci</button></div></header>
 <p class="notice">Ambiente di prova separato dalla v1.84. Dati reali del catalogo, ma campagna staging. Non utilizzare per la campagna ufficiale. Nessun Admin Secret richiesto.</p>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <form id="login" class="panel"><h2>Quadro comando</h2><label>Email della fazione<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Accedi allo staging</button></form>
@@ -46,7 +46,8 @@ async function load(){
  const names=['campaign_v2_read','campaign_v2_contact_report','campaign_v2_battle_status','campaign_v2_scoreboard'];
  const data=await graph('query($id:uuid!){'+names.map(query).join(' ')+'}',{id});
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
- const own=data.campaign_v2_read[0];if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
+ const own=data.campaign_v2_read[0];
+ const bs=payload(data.campaign_v2_battle_status?.[0]);if(bs&&!bs.resolved&&bs.protocol!=='private-own-v1')throw new Error('Aggiornamento SQL 059 necessario: rapporto battaglia non ancora protetto');if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
  for(const name of names){const rows=data[name]||[];if(rows.some(r=>r.side!==boot.side||r.session_id!==id||r.turn_index!==own.turn_index||r.revision!==own.revision))throw new Error('Stato non coerente: aggiornare');}
  model={boot:payload(boot),row:own,own:payload(own),contact:payload(data.campaign_v2_contact_report?.[0]),battle:payload(data.campaign_v2_battle_status?.[0]),score:payload(data.campaign_v2_scoreboard?.[0])};
  draft=structuredClone(model.own.plan);dirty=false;
@@ -142,25 +143,43 @@ function battleOutcome(parent,name,maximum,remaining,initial,plane=false){
  }
  paint();return ()=>value;
 }
+function showFinalBattle(p,b,c){
+ if(!b?.resolved||!b.agreedResult)return;
+ const r=b.agreedResult,battle=c?.battle;
+ if(!battle){add(p,'p','Nessuna battaglia.');return}
+ for(const s of ['axis','allies']){
+  const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',sides[s],s);
+  const rows=[];for(const n of [...new Set((battle[s+'Forces']||[]).flatMap(f=>f.shipIds))]){
+   const h=battle[s+'ShipHull']?.[n],lost=Number(r[s+'Hits']?.[n]||0);
+   rows.push([n,lost===0?'Illesa':h&&lost>=h.remainingHull?'Persa':'Danni ('+lost+' Hull)']);
+  }
+  const counts=new Map();for(const w of battle[s+'Wings']||[]){const num=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,num);rows.push([w.typeId+' · Stormo '+num,(r[s+'AirLosses']||[]).includes(w.id)?'Persa':'Illesa'])}
+  if(rows.length)table(group,['Unità','Esito'],rows);else add(group,'p','Nessuna unità impegnata.');
+ }
+ add(p,'p','Esito strategico: '+(sides[r.winner]||'Pareggio'));
+}
 function resolution(g){
  const p=section(g,'Battaglia e risultati',true),phase=model.own.phase;
  if(phase==='finished'){add(p,'p','Campagna staging conclusa.');return}
- if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');if(model.battle?.agreedResult)add(p,'pre',JSON.stringify(model.battle.agreedResult,null,2));if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),v.status.replaceAll('_',' ')]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
+ if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');showFinalBattle(p,model.battle,model.contact);if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),v.status.replaceAll('_',' ')]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
  const b=model.battle,c=model.contact;if(!b){button(p,'Genera avvistamenti',()=>run(()=>mutate('start_resolution',{turn:turn()})),'primary');return}
  add(p,'h3',c?.battleZone?'Zona di battaglia: '+zoneName(c.battleZone):'Nessuna battaglia');if(b.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],b.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),v.status.replaceAll('_',' ')]));
- if(!b.resolved&&c?.battle){const battle=c.battle,old=b.ownProposal||{},winner=select(p,'Vincitore',[['axis','Asse'],['allies','Alleati'],['draw','Pareggio']],old.winner||'draw'),hit=[],air=[],conv=[];
- for(const s of ['axis','allies']){
+ if(!b.resolved&&c?.battle){
+  if(b.protocol!=='private-own-v1'){add(p,'p','Aggiornamento SQL 059 necessario per la battaglia segreta. Non inviare risultati.','error');return}
+  if(b.ownConcluded){add(p,'p','Battaglia conclusa dalla propria fazione. Attendere la conclusione avversaria.');return}
+  const s=model.row.side,battle=c.battle,hit=[],air=[],conv=[];
+  add(p,'p','Formazione avversaria segreta fino alla conclusione di entrambe le fazioni.');
+  add(p,'small',b.opponentConcluded?'La fazione avversaria ha concluso.':'La fazione avversaria non ha ancora concluso.');
   const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',sides[s],s);
   const ships=[...new Set((battle[s+'Forces']||[]).flatMap(f=>f.shipIds))],hulls=battle[s+'ShipHull'];
-  if(ships.some(n=>!hulls||!Object.hasOwn(hulls,n)||!Number.isInteger(hulls[n]?.remainingHull)||!Number.isInteger(hulls[n]?.maxHull)||hulls[n].remainingHull<1||hulls[n].maxHull>8||hulls[n].remainingHull>hulls[n].maxHull)){add(p,'p','Aggiornamento 058 del rapporto Hull necessario. Invio risultato disabilitato.', 'error');return}
-  for(const n of ships){const h=hulls[n];hit.push([s,n,battleOutcome(group,n,h.maxHull,h.remainingHull,old[s+'Hits']?.[n]||0)])}
+  if(ships.some(n=>!hulls||!Object.hasOwn(hulls,n)||!Number.isInteger(hulls[n]?.remainingHull)||!Number.isInteger(hulls[n]?.maxHull)||hulls[n].remainingHull<1||hulls[n].maxHull>8||hulls[n].remainingHull>hulls[n].maxHull)){add(p,'p','Rapporto Hull non valido. Invio risultato disabilitato.','error');return}
+  for(const n of ships){const h=hulls[n];hit.push([n,battleOutcome(group,n,h.maxHull,h.remainingHull,0)])}
   const wings=battle[s+'Wings']||[],counts=new Map();
-  for(const w of wings){const count=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,count);air.push([s,w.id,battleOutcome(group,w.typeId+' · Stormo '+count,1,1,(old[s+'AirLosses']||[]).includes(w.id)?1:0,true)])}
-  for(const v of (b.engagedConvoys||[]).filter(v=>v.side===s)){const x=select(group,'Convoglio '+v.forceId,[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],old[s+'Convoys']?.[v.forceId]===undefined?'':String(old[s+'Convoys'][v.forceId]));conv.push([s,v.forceId,x])}
+  for(const w of wings){const count=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,count);air.push([w.id,battleOutcome(group,w.typeId+' · Stormo '+count,1,1,0,true)])}
+  for(const v of (b.engagedConvoys||[]).filter(v=>v.side===s)){const x=select(group,'Convoglio '+(draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'');conv.push([v.forceId,x])}
+  button(p,'Concludi battaglia',()=>{const r={hits:Object.create(null),convoys:Object.create(null),airLosses:[]};for(const [n,get]of hit){const v=get();if(v)r.hits[n]=v}for(const [n,get]of air)if(get())r.airLosses.push(n);for(const [n,x]of conv){if(!x.value)throw new Error('Specificare tutti gli esiti convoglio');r.convoys[n]=x.value==='true'}if(confirm('Concludere definitivamente la battaglia con i soli esiti della propria fazione?'))run(()=>mutate('submit_battle',{turn:turn(),result:r,rev:rev()}))},'primary');return
  }
- if(b.otherProposal){add(p,'h3','Proposta avversaria (solo dopo il proprio invio)');add(p,'pre',JSON.stringify(b.otherProposal,null,2))}
- button(p,'Invia proposta esito',()=>{const r={winner:winner.value,axisHits:{},alliesHits:{},axisConvoys:{},alliesConvoys:{},axisAirLosses:[],alliesAirLosses:[]};for(const [s,n,get]of hit){const v=get();if(v)Object.defineProperty(r[s+'Hits'],n,{value:v,enumerable:true})}for(const [s,n,get]of air)if(get())r[s+'AirLosses'].push(n);for(const [s,n,x]of conv){if(!x.value)throw new Error('Specificare tutti gli esiti convoglio');Object.defineProperty(r[s+'Convoys'],n,{value:x.value==='true',enumerable:true})}if(confirm('Inviare questa proposta di risultato?'))run(()=>mutate('submit_battle',{turn:turn(),result:r,rev:rev()}))},'primary');return}
- if(b.resolved){add(p,'p','Esito consolidato.');if(b.agreedResult)add(p,'pre',JSON.stringify(b.agreedResult,null,2));if(b.repairsDone){add(p,'p','Riparazioni confermate. Attendere l’altra fazione.');return}
+ if(b.resolved){add(p,'p','Esito consolidato.');showFinalBattle(p,b,c);if(b.repairsDone){add(p,'p','Riparazioni confermate. Attendere l’altra fazione.');return}
  const rep=[];for(const st of draft.stations){if(!damage(st.ship)||(model.own.sunk_hulls||[]).includes(hull(st.ship))||draft.forces.some(f=>f.shipIds.includes(st.ship)))continue;const r=rule(ship(st.ship)),p=port(st.portId);if(!r||!p||r.grade>p.repairGrade||p.pr<r.pr)continue;const x=select(p,st.ship+' · '+damage(st.ship)+' Hull persi',Array.from({length:Math.min(2,damage(st.ship))+1},(_,i)=>[String(i),String(i)+' Hull']),'0');rep.push([st.ship,x])}button(p,'Conferma riparazioni',()=>{if(confirm('Applicare una sola volta le riparazioni selezionate?'))run(()=>mutate('submit_repairs',{turn:turn(),requests:rep.filter(([,x])=>Number(x.value)>0).map(([ship,x])=>({ship,hull:Number(x.value)})),rev:rev()}))},'primary')}
 }
 $('login').onsubmit=e=>{e.preventDefault();run(async()=>{try{const d=await post(NHOST.authUrl+'/signin/email-password',{email:$('email').value,password:$('password').value});keep(d.session);try{await load()}catch(e){const old=auth;auth=null;if(old)try{await post(NHOST.authUrl+'/signout',{refreshToken:old.refreshToken,all:false},old.accessToken)}catch{}throw e;}notify('Accesso allo staging riuscito.')}finally{$('password').value=''}})};
