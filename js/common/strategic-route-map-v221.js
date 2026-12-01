@@ -1,0 +1,53 @@
+// v2.21: cartographic routes only. No change to strategic distances or missions.
+import {MAP_SECTORS,pointInSector} from './strategic-map-v214.js';
+const STEP=4,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const zoneIds=Object.keys(MAP_SECTORS);
+export function visualZone(p){return zoneIds.find(z=>pointInSector(p,MAP_SECTORS[z]))||null}
+export function createSeaRouter(mask,W,H){
+ if(!mask||mask.length!==W*H)throw Error('Carta marina non disponibile');
+ const nx=Math.ceil(W/STEP),ny=Math.ceil(H/STEP),N=nx*ny;
+ const pts=Array.from({length:N},(_,i)=>[(i%nx)*STEP+2,Math.floor(i/nx)*STEP+2]);
+ const wet=p=>{const x=Math.round(p[0]),y=Math.round(p[1]);return x>=0&&x<W&&y>=0&&y<H&&mask[y*W+x]===1};
+ const zones=pts.map(p=>wet(p)?visualZone(p):null);
+ const lineWet=(a,b)=>{const n=Math.max(1,Math.ceil(dist(a,b)*2));for(let i=0;i<=n;i++)if(!wet([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]))return false;return true};
+ const edges=pts.map((p,i)=>{if(!zones[i])return [];const x=i%nx,y=Math.floor(i/nx),out=[];for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=nx||yy<0||yy>=ny)continue;const j=yy*nx+xx;if(zones[j]&&lineWet(p,pts[j]))out.push([j,Math.hypot(dx,dy)*STEP])}return out});
+ const ids=zones.map((z,i)=>z&&edges[i].length?i:-1).filter(i=>i>=0);
+ const nearest=(p,zone=null)=>{let best=-1,d=Infinity;for(const i of ids){if(zone&&zones[i]!==zone)continue;const q=dist(p,pts[i]);if(q<d){best=i;d=q}}if(best<0||d>42)throw Error('Nessun punto di mare vicino a '+p.join(','));return best};
+ const snapPort=(p,z)=>{try{return nearest(p,z)}catch{return nearest(p)}};
+ function find(a,b,allowed=[],occupied=null){
+ if(a===b)return [a];
+ const permitted=new Set(allowed),cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),heap=[];
+ function push(i,f){let k=heap.length;heap.push([i,f]);while(k){let j=(k-1)>>1;if(heap[j][1]<=f)break;heap[k]=heap[j];k=j;heap[k]=[i,f]}}
+ function pop(){const top=heap[0],tail=heap.pop();if(heap.length){let k=0;heap[0]=tail;for(;;){let j=k*2+1;if(j>=heap.length)break;if(j+1<heap.length&&heap[j+1][1]<heap[j][1])j++;if(heap[k][1]<=heap[j][1])break;[heap[k],heap[j]]=[heap[j],heap[k]];k=j}}return top}
+ cost[a]=0;push(a,dist(pts[a],pts[b]));
+ while(heap.length){const [i,f]=pop();if(f>cost[i]+dist(pts[i],pts[b])+1e-6)continue;if(i===b){const out=[];for(let j=b;j>=0;j=prev[j])out.push(j);return out.reverse()}
+ for(const [j,l]of edges[i]){const crossing=permitted.size&&!permitted.has(zones[j])?3.5:1;const crowd=occupied?Math.min(3,occupied[j]*.35):0;const n=cost[i]+l*(crossing+crowd);if(n+1e-6<cost[j]){cost[j]=n;prev[j]=i;push(j,n+dist(pts[j],pts[b]))}}
+ }throw Error('Percorso marino non disponibile');
+ }
+ const route=(a,b,allowed=[],occupied=null)=>find(a,b,allowed,occupied).map(i=>pts[i]);
+ const simplify=raw=>{if(raw.length<=2)return raw.map(p=>[...p]);const out=[raw[0]];let i=0;while(i<raw.length-1){let j=Math.min(raw.length-1,i+55);while(j>i+1&&!lineWet(raw[i],raw[j]))j--;out.push(raw[j]);i=j}return out};
+ const withPorts=(raw,a=null,b=null)=>[...(a?[a]:[]),...simplify(raw),...(b?[b]:[])].filter((p,i,arr)=>!i||dist(p,arr[i-1])>.1);
+ const zoneTrace=raw=>raw.map(visualZone).filter((z,i,a)=>z&&(i===0||z!==a[i-1]));
+ const occupied=new Uint8Array(N);
+ const mark=raw=>{for(const p of raw){const x=Math.floor(p[0]/STEP),y=Math.floor(p[1]/STEP);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<nx&&yy>=0&&yy<ny){let i=yy*nx+xx;occupied[i]=Math.min(12,occupied[i]+1)}}}};
+ const used={};
+ // Assign one distinct operational station per formation, favouring the real base, open water and separation.
+ function station(zone,start,blocked=[]){
+ const taken=used[zone]??(used[zone]=[]);let best=-1,score=Infinity;
+ for(const i of ids){if(zones[i]!==zone)continue;const p=pts[i],d=dist(p,start);if(d<32||taken.some(q=>dist(p,q)<30)||blocked.some(q=>dist(p,q)<24))continue;
+ if(![[12,0],[-12,0],[0,12],[0,-12],[8,8],[-8,-8],[8,-8],[-8,8]].every(([dx,dy])=>wet([p[0]+dx,p[1]+dy])&&visualZone([p[0]+dx,p[1]+dy])===zone))continue;
+ const s=d+Math.max(0,55-d)*2;if(s<score){score=s;best=i}
+ }
+ if(best<0){for(const i of ids){if(zones[i]!==zone||taken.some(q=>dist(pts[i],q)<12))continue;const d=dist(pts[i],start);if(d<16)continue;if(d<score){score=d;best=i}}}
+ if(best<0)throw Error('Nessun punto operativo distinto in '+zone);
+ taken.push(pts[best]);return best;
+ }
+ return {pts,zones,wet,lineWet,snapPort,nearest,route,simplify,withPorts,zoneTrace,station,occupied,mark};
+}
+export function escortSection(raw,sectors,first,last){
+ const startZone=sectors[first],endZone=sectors[last];let a=first===0?0:raw.findIndex(p=>visualZone(p)===startZone);
+ let b=last===sectors.length-1?raw.length-1:raw.findLastIndex(p=>visualZone(p)===endZone);
+ if(a<0||b<a)throw Error('Tratto scorta non rappresentabile sulla carta');
+ if(first>0&&visualZone(raw[a])!==startZone||last<sectors.length-1&&visualZone(raw[b])!==endZone)throw Error('Tratto scorta non rappresentabile sulla carta');
+ return {a,b,raw:raw.slice(a,b+1)};
+}
