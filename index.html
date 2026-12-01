@@ -499,7 +499,7 @@ function layoutMapCounters(router,forces,wings){
  const b=place(id,w,h,preferred);if(!b)continue;prior=b;cards.push({f,id,box:b,lines});
  }
  const counts=new Map();for(const w of wings.filter(w=>wingZones(w).includes(id))){const k=w.typeId||'—';counts.set(k,(counts.get(k)||0)+1)}
- if(counts.size){const lines=[];let line='';for(const [k,n] of counts){const part=n+' '+k;if(line&&(line+' · '+part).length>26){lines.push(line);line=''}line+=(line?' · ':'')+part}if(line)lines.push(line);const w=Math.min(225,Math.max(89,...lines.map(s=>s.length*6+28))),h=10+lines.length*13;
+ if(counts.size){const lines=[];let line='';for(const [k,n] of counts){const part=n+' '+k;if(line&&(line+' · '+part).length>26){lines.push(line);line=''}line+=(line?' · ':'')+part}if(line)lines.push(line);const w=Math.min(225,Math.max(89,...lines.map(s=>s.length*6+28))),h=Math.max(26,10+lines.length*13);
  const b=place(id,w,h,[anchor[0],anchor[1]+70]);if(b)air.push({id,box:b,lines,count:[...counts.values()].reduce((a,b)=>a+b,0)});
  }
  }
@@ -603,7 +603,7 @@ function mapView(parent){
  const visible=(x,y)=>x>=view[0]&&x<=view[0]+view[2]&&y>=view[1]&&y<=view[1]+view[3];
  const accessible=(g,fn)=>{g.onclick=fn;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}};
  const title=(g,s)=>{const t=svg('title');t.textContent=s;g.append(t)};
- const label=(g,x,y,s,cls,anchor='middle')=>{const t=svg('text',{x,y,class:cls,'text-anchor':anchor,'pointer-events':'none'});t.textContent=s;g.append(t)};
+ const label=(g,x,y,s,cls,anchor='middle')=>{const t=svg('text',{x,y,class:cls,'text-anchor':anchor,'pointer-events':'none'});t.textContent=s;g.append(t);return t};
  m.append(svg('rect',{x:0,y:0,width:MAP_W,height:MAP_H,fill:'#fff'}));
  m.append(svg('image',{href:currentMapImage(),x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none'}));
  // Selection and hover share one topmost sea-only overlay; hover takes precedence.
