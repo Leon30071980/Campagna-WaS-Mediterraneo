@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mare Nostrum — anteprima aeroporti</title><style>
+:root{color-scheme:dark;--bg:#12232e;--card:#203744;--line:#455f6b;--gold:#e4c384;--muted:#aac0ca}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf1f3;font:15px system-ui,sans-serif}main{max-width:1220px;margin:auto;padding:20px}h1{font-family:Georgia,serif;color:var(--gold);margin:0}h2{font-size:20px;margin:26px 0 12px}p{line-height:1.55}.note{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}select,button{background:#294958;color:#fff;border:1px solid #67838d;border-radius:4px;padding:8px 10px;font:inherit;cursor:pointer}button:disabled,select:disabled{opacity:.42;cursor:not-allowed}.primary{background:#267b80}.danger{color:#f3b4a9}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:10px}.field{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:12px}.field h3{margin:0;font-size:15px;color:var(--gold)}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}.slot{min-height:55px;display:grid;place-items:center;align-content:center;border:1px dashed #68838d;border-radius:4px;text-align:center;padding:5px;font-size:12px;color:var(--muted)}.slot.occupied{background:#2b5962;border:1px solid #507a80;color:white}.slot button{font-size:10px;padding:3px 4px;margin-top:3px}.field select{min-width:0;max-width:100%;flex:1}.fleet{display:flex;gap:6px;flex-wrap:wrap}.stock{padding:9px 12px;border:1px solid var(--line);border-radius:5px;background:var(--card);min-width:112px}.stock strong{display:block;color:var(--gold)}.stock small{color:var(--muted)}.tag{font-size:12px;color:var(--muted)}.warn{color:#f8cb75}.notice{min-height:1.5em;color:var(--gold)}a{color:#a7dce5}.right{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:bold}header{border-bottom:1px solid var(--line);padding-bottom:12px}.top{padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+</style></head><body><main>
+<header><h1>MARE NOSTRUM</h1><p class="note">Anteprima aeroporti — prototipo separato dalla campagna v2.24</p><p>Prova l'assegnazione manuale e casuale, gli slot e il rimpiazzo. Nessuna modifica al database, nessun accesso alle partite reali.</p><a href="./">Torna all'applicazione</a></header>
+<div class="top row"><label>Fazione <select id="side"><option value="axis">Asse</option><option value="allies">Alleati</option></select></label><label>Stagione <select id="turn"></select></label><button id="fill-all" class="primary">Riempimento casuale generale</button><button id="next">Stagione successiva</button><button id="reset">Azzera demo</button></div>
+<p class="notice" id="status" role="status"></p><h2>Disponibilità per modello</h2><p class="note">Modelli dimostrativi; il catalogo effettivo e le date di entrata in servizio saranno quelli del server. Il totale include terra e portaerei.</p><div class="fleet" id="stock"></div><h2>Le basi della fazione</h2><p class="note">La capacità è proposta per il gioco. Il controllo territoriale segue, in modo semplificato, il porto di riferimento della campagna esistente; aeroporti e porti restano entità distinte.</p><div id="airfields"></div></main>
+<script type="module">
+import {AIRFIELDS,airportOwner,availableAirfields,modelLimit,aircraftRemaining,freeSlots,assignAirportWing,fillAirfields} from './js/common/airport-rules-preview.js';
+import {STRATEGIC_SEASONS,ZONES} from './js/common/strategic-geography-v213.js';
+const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n},add=(p,tag,txt,cls)=>{const n=el(tag,txt,cls);p.append(n);return n};
+const types={
+ axis:[['S.M.79',0],['C.R.42',0],['MC.200',0],['Ju 87',1],['MC.202',3],['Ju 88',1],['Cant Z.506',0]],
+ allies:[['Swordfish',0],['Hurricane',0],['Gladiator',0],['Blenheim',0],['Wellington',0],['Beaufort',2],['Spitfire',5],['P-40',3]]
+};
+let wings=[],losses=[],turn=0,side='axis',locked=false;
+const catalog=()=>types[side].map(([id,start])=>({id,start,end:10,land:true}));
+const available=()=>catalog().filter(t=>t.start<=turn&&t.end>turn);
+const status=t=>{$('status').textContent=t};
+const idFactory=()=>crypto.randomUUID();
+const btn=(p,label,fn,cls='',disabled=false)=>{const b=add(p,'button',label,cls);b.disabled=disabled;b.onclick=()=>{try{fn()}catch(e){status(e.message)}};return b};
+STRATEGIC_SEASONS.forEach((s,i)=>{const o=add($('turn'),'option',s.label);o.value=i});
+function fill(ids=null){if(locked)throw Error('Battaglia simulata: passa alla stagione successiva');const v=fillAirfields({side,turn,wings,losses,types:catalog(),airportIds:ids,idFactory});wings=v.wings;status(v.added.length?'Assegnati '+v.added.length+' nuovi stormi.':'Nessuno slot o stormo disponibile.');render()}
+function advance(){if(turn===9)return;turn++;wings=[];locked=false;status('Nuova stagione. Gli stormi vengono riassegnati; quelli distrutti nella stagione precedente restano indisponibili.');render()}
+function loss(w){if(!wings.some(q=>q.id===w.id))return;losses.push({id:w.id,typeId:w.typeId,destroyedTurn:turn});wings=wings.filter(q=>q.id!==w.id);locked=true;status('Stormo '+w.typeId+' abbattuto. Pianificazione conclusa in questa stagione; non sarà disponibile nella prossima.');render()}
+function render(){
+ $('side').value=side;$('turn').value=turn;$('turn').disabled=locked;$('fill-all').disabled=locked;$('next').disabled=turn>=9;
+ const stock=$('stock');stock.replaceChildren();
+ for(const t of available()){
+ const n=add(stock,'div',undefined,'stock'),limit=modelLimit(t.id,turn,losses),used=wings.filter(w=>w.typeId===t.id).length;add(n,'strong',t.id);add(n,'div',used+' / '+limit+' assegnati');if(limit<4)add(n,'small',(4-limit)+' in rimpiazzo','warn');
+ }
+ const body=$('airfields');body.replaceChildren();
+ const fields=availableAirfields(side,turn);for(const z of ZONES){const fs=fields.filter(f=>f.zoneId===z.id);if(!fs.length)continue;
+ add(body,'h2',z.name);const grid=add(body,'div',undefined,'cards');
+ for(const f of fs){
+ const c=add(grid,'div',undefined,'field'),head=add(c,'div',undefined,'row');add(head,'h3',f.name);const members=wings.filter(w=>w.airportId===f.id);add(head,'span',members.length+'/'+f.slots,'right');
+ const slots=add(c,'div',undefined,'slots');for(let i=0;i<f.slots;i++){const w=members[i],s=add(slots,'div',undefined,'slot'+(w?' occupied':''));add(s,'span',w?w.typeId:'Libero');if(w){btn(s,'Abbattuto',()=>loss(w),'danger');if(!locked)btn(s,'Rimuovi',()=>{wings=wings.filter(q=>q.id!==w.id);render()})}}
+ const row=add(c,'div',undefined,'row'),pick=add(row,'select');const eligible=available().filter(t=>aircraftRemaining(t.id,turn,wings,losses)>0);
+ for(const t of eligible){const o=add(pick,'option',t.id);o.value=t.id}
+ pick.disabled=locked||!eligible.length||!freeSlots(f,wings);
+ btn(row,'Assegna',()=>{const t=eligible.find(t=>t.id===pick.value);if(!t)throw Error('Selezionare modello');wings.push(assignAirportWing({field:f,type:t,side,turn,wings,losses,idFactory}));render()},'',pick.disabled);
+ btn(c,'Riempimento casuale',()=>fill([f.id]),'primary',locked||!freeSlots(f,wings)||!eligible.length);
+ }}
+ if(!fields.length)add(body,'p','Nessuna base disponibile nella stagione.');
+}
+$('fill-all').onclick=()=>fill();$('next').onclick=advance;$('reset').onclick=()=>{wings=[];losses=[];locked=false;status('Demo azzerata.');render()};
+$('side').onchange=()=>{side=$('side').value;wings=[];losses=[];locked=false;status('Fazione di prova cambiata.');render()};
+$('turn').onchange=()=>{turn=Number($('turn').value);wings=[];losses=[];locked=false;status('Stagione di prova selezionata: storico dimostrativo azzerato.');render()};
+render();
+</script></body></html>
