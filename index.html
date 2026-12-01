@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.15</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.16</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -163,16 +163,22 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v29-compact-ship .v2-unit-visual img,.v29-force-unit .v2-unit-visual img{filter:none;opacity:1}
 .v29-other-group>.v210-external[hidden]{display:none!important}
 
-/* v2.15: mare uniforme, nessun riempimento delle zone, anche durante la selezione. */
+/* v2.16: mare uniforme, nessun riempimento delle zone, anche durante la selezione. */
 .v2-original-map .v2-zone .v2-zone-area[data-zone]{fill:transparent;fill-opacity:0;stroke:#647888;stroke-width:1.55;stroke-dasharray:none;stroke-linejoin:round;pointer-events:all}
-.v2-original-map .v2-zone:hover .v2-zone-area[data-zone],.v2-original-map .v2-zone.is-selected .v2-zone-area[data-zone],.v2-original-map .v2-zone:focus .v2-zone-area[data-zone]{fill:transparent;fill-opacity:0;stroke:#233d52;stroke-width:2.6}
+.v2-original-map .v2-zone.is-selected .v2-zone-area[data-zone],.v2-original-map .v2-zone:focus-visible .v2-zone-area[data-zone]{fill:transparent;fill-opacity:0;stroke:#233d52;stroke-width:2.6}
+.v2-original-map .v216-hover-area{fill:#667788;fill-opacity:.19;stroke:#263e51;stroke-width:3;stroke-linejoin:round;pointer-events:none}
+.v2-original-map .v2-zone-marker.is-hovered .v2-zone-marker-bg{stroke:#132b3c;stroke-width:3}
+.v216-hover-status{min-height:1.55em;font-weight:600;margin:4px 0 6px;font-size:13px}
+.v216-hover-status.is-active{font-weight:700}
+.v216-hover-tooltip text{font:700 14px system-ui,sans-serif;fill:#fff}
+.v216-hover-tooltip rect{fill:#233d52;stroke:#fff;stroke-width:1.2}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.15</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.16</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -240,7 +246,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.15 (migrazione 085). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.16 (migrazione 085). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(payload(own)?.repairProtocol!=='mandatory-port-v1')throw new Error('Aggiornamento del database necessario (SQL 062).');
  const bs=payload(data.campaign_v2_battle_status?.[0]);if(bs&&!bs.resolved&&bs.protocol!=='private-own-v1')throw new Error('Aggiornamento SQL 059 necessario: rapporto battaglia non ancora protetto');if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
@@ -386,6 +392,7 @@ function mapView(parent){
  if(rf)add(parent,'small','Marcatori delle zone: verde = raggiungibile A/R; grigio = fuori raggio. Il mare mantiene il colore originale. Sono mostrate la TF selezionata e le formazioni collegate al suo convoglio.','note');
  button(controls,mapZoom?'Mediterraneo intero':'Ingrandisci zona',()=>{mapZoom=!mapZoom;render()},'sm');if(selectedPort)button(controls,'Torna alla zona',()=>selectZone(zone),'sm');
  if(mapError)add(parent,'p',mapError,'note');
+ const hoverStatus=add(parent,'div','Passa il mouse sul mare per identificare una zona.','v216-hover-status');
  const m=svg('svg',{viewBox:view.join(' '),class:'map v2-strategic-map v2-original-map',role:'group','aria-label':'Mappa strategica del Mediterraneo con territori e porti'});parent.append(m);
  const visible=(x,y)=>x>=view[0]&&x<=view[0]+view[2]&&y>=view[1]&&y<=view[1]+view[3];
  const accessible=(g,fn)=>{g.onclick=fn;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}};
@@ -393,19 +400,21 @@ function mapView(parent){
  const label=(g,x,y,s,cls,anchor='middle')=>{const t=svg('text',{x,y,class:cls,'text-anchor':anchor,'pointer-events':'none'});t.textContent=s;g.append(t)};
  m.append(svg('rect',{x:0,y:0,width:MAP_W,height:MAP_H,fill:'#fff'}));
  m.append(svg('image',{href:currentMapImage(),x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none'}));
- // Only sea areas receive a subtle overlay. Land stays in the territorial colors.
+ // Hover uses a separate topmost sea-only overlay; the normal sea is unchanged.
+ let hoverShape=null;
  if(mapSeaMask){
  const defs=svg('defs'),mask=svg('mask',{id:'v2-sea-mask',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:MAP_W,height:MAP_H,'mask-type':'luminance'});mask.append(svg('image',{href:mapSeaMask,x:0,y:0,width:MAP_W,height:MAP_H}));defs.append(mask);m.append(defs);
  const sea=svg('g',{mask:'url(#v2-sea-mask)'});m.append(sea);
  for(const z of zs){const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;
  const g=svg('g',{role:'button',tabindex:'0','aria-label':z.name+' · '+f+' task force proprie, '+w+' stormi propri','aria-pressed':String(zone===z.id),class:'v2-zone '+(zone===z.id?'is-selected':'')});
  g.append(svg('polygon',{points:points(zonePolygon(z)),class:'v2-zone-area','data-zone':z.id}));title(g,z.name);accessible(g,()=>selectZone(z.id));g.onclick=e=>{const matrix=m.getScreenCTM();if(!matrix||!mapSeaPixels)return;const p=m.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(matrix.inverse()),x=Math.floor(q.x),y=Math.floor(q.y);if(x>=0&&y>=0&&x<MAP_W&&y<MAP_H&&mapSeaPixels[y*MAP_W+x])selectZone(z.id);};sea.append(g)}
+ hoverShape=svg('polygon',{class:'v216-hover-area',visibility:'hidden','pointer-events':'none'});sea.append(hoverShape);
  }
 
  const routeAnchor=svg('g',{'pointer-events':'none'});m.append(routeAnchor);
  const centers=[];
  for(const z of zs){const [x,y]=MAP_ZONES[z.id];if(!visible(x,y))continue;centers.push([x,y]);const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;
- const g=svg('g',{role:'button',tabindex:'0','aria-label':z.name+' · TF '+f+' · Stormi '+w,'aria-pressed':String(zone===z.id),class:'v2-zone-marker'+(zone===z.id?' is-selected':'')});
+ const g=svg('g',{role:'button',tabindex:'0','aria-label':z.name+' · TF '+f+' · Stormi '+w,'aria-pressed':String(zone===z.id),class:'v2-zone-marker'+(zone===z.id?' is-selected':''),'data-hover-zone':z.id});
  g.append(svg('rect',{x:x-15,y:y-11,width:30,height:22,rx:4,class:'v2-zone-marker-bg'}));if(reach){g.lastElementChild.style.fill=reach.get(z.id)?'#267848':'#64717b';}label(g,x,y+4,String(ZONES.indexOf(z)+1),'v2-zone-number');if(reach)g.lastElementChild.style.fill='#fff';
  if(f||w){g.append(svg('rect',{x:x-27,y:y+13,width:54,height:15,rx:3,class:'v2-presence-bg'}));label(g,x,y+24,'TF '+f+' / A '+w,'v2-presence-text')}
  title(g,z.name);accessible(g,()=>selectZone(z.id));m.append(g)}
@@ -463,6 +472,29 @@ function mapView(parent){
  }
  const legend=add(parent,'div',undefined,'v2-map-legend');for(const [cls,t]of [['axis','Asse · '+(model.row.side==='axis'?'propri':'nemici')],['allies','Alleati · '+(model.row.side==='allies'?'propri':'nemici')],['neutral','Neutrali'],['repair','Nave propria danneggiata'],['route','Convoglio'],['escort','Scorta (tratteggio; avvicinamento puntinato)'],['other','Altre missioni']]){const n=add(legend,'span');add(n,'i',undefined,'v2-dot '+cls);add(n,'span',t)}
  const list=add(parent,'div',undefined,'v2-zone-list');for(const z of zs){const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;const b=button(list,(ZONES.indexOf(z)+1)+'. '+z.name+' · TF '+f+' / A '+w,()=>selectZone(z.id),'sm'+(zone===z.id?' primary':''));b.style.borderLeft='5px solid '+MAP_ZONE_COLORS[z.id]}
+ // A single pointer handler checks the real sea mask, so hovering land cannot select a sector.
+ const tip=svg('g',{class:'v216-hover-tooltip',visibility:'hidden','pointer-events':'none','aria-hidden':'true'}),tipBg=svg('rect',{rx:5,height:26}),tipText=svg('text',{x:10,y:18});
+ tip.append(tipBg,tipText);m.append(tip);
+ let hovered='';
+ function showHover(id,q=null){
+ const z=zs.find(v=>v.id===id);id=z?.id||'';
+ if(id!==hovered){hovered=id;hoverStatus.textContent=z?'Zona sotto il mouse: '+(ZONES.indexOf(z)+1)+'. '+z.name:'Passa il mouse sul mare per identificare una zona.';hoverStatus.classList.toggle('is-active',!!z);if(hoverShape){hoverShape.setAttribute('visibility',z?'visible':'hidden');if(z)hoverShape.setAttribute('points',points(zonePolygon(z)));}for(const n of m.querySelectorAll('[data-hover-zone]'))n.classList.toggle('is-hovered',n.getAttribute('data-hover-zone')===id);}
+ if(!z||!q){tip.setAttribute('visibility','hidden');return;}
+ tipText.textContent=(ZONES.indexOf(z)+1)+'. '+z.name;
+ tip.setAttribute('visibility','visible');
+ const width=Math.ceil(tipText.getComputedTextLength())+20;tipBg.setAttribute('width',width);
+ const tx=Math.max(view[0]+3,Math.min(q.x+14,view[0]+view[2]-width-3)),ty=Math.max(view[1]+3,Math.min(q.y+16,view[1]+view[3]-29));tip.setAttribute('transform','translate('+tx+' '+ty+')');
+ }
+ m.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'){showHover('');return;}
+ const matrix=m.getScreenCTM();if(!matrix){showHover('');return;}
+ const p=m.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(matrix.inverse()),x=Math.floor(q.x),y=Math.floor(q.y);
+ const marker=e.target.closest?.('[data-hover-zone]');if(marker){showHover(marker.getAttribute('data-hover-zone'),q);return;}
+ const poly=e.target.closest?.('.v2-zone-area[data-zone]');const inSea=mapSeaPixels&&x>=0&&y>=0&&x<MAP_W&&y<MAP_H&&mapSeaPixels[y*MAP_W+x];
+ showHover(poly&&inSea?poly.getAttribute('data-zone'):'',q);
+ });
+ m.addEventListener('pointerleave',()=>showHover(''));
+ m.addEventListener('pointercancel',()=>showHover(''));
  add(parent,'small','Carta originale fornita dal giocatore. I colori territoriali sono una rappresentazione strategica approssimata per stagione; le fazioni dei porti sono quelle del server. I conteggi indicano le navi proprie assegnate alla base, incluse task force e riparazioni. Nessun conteggio avversario.');
 }
 function zoneDashboard(g){
@@ -546,7 +578,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent=multiportActive()?'v2.15':rangeActive()?'v2.15 · SQL 081 necessario':'v2.15 · SQL 079 necessario';
+ const version=app.querySelector('.nhost-app-version');version.textContent=multiportActive()?'v2.16':rangeActive()?'v2.16 · SQL 081 necessario':'v2.16 · SQL 079 necessario';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -602,7 +634,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.15 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.16 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -691,7 +723,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.15',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.16',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -763,7 +795,7 @@ function rulesView(g){
 }
 
 function render(){
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=multiportActive()?'v2.15':rangeActive()?'v2.15 · SQL 081 necessario':'v2.15 · SQL 079 necessario';$('staging-notice').textContent=multiportActive()?'Mare Nostrum · 6 macrozone · Autonomia, rotte e task force interporto attive':rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive — SQL 081 necessario':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=multiportActive()?'v2.16':rangeActive()?'v2.16 · SQL 081 necessario':'v2.16 · SQL 079 necessario';$('staging-notice').textContent=multiportActive()?'Mare Nostrum · 6 macrozone · Autonomia, rotte e task force interporto attive':rangeActive()?'Mare Nostrum · Autonomia e rotte navali attive — SQL 081 necessario':'Mare Nostrum · Anteprima autonomia — missioni server v2.3';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
