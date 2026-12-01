@@ -25,7 +25,28 @@ export function createSeaRouter(mask,W,H){
  }throw Error('Percorso marino non disponibile');
  }
  const route=(a,b,allowed=[],occupied=null)=>find(a,b,allowed,occupied).map(i=>pts[i]);
- const simplify=raw=>{if(raw.length<=2)return raw.map(p=>[...p]);const out=[raw[0]];let i=0;while(i<raw.length-1){let j=Math.min(raw.length-1,i+55);while(j>i+1&&!lineWet(raw[i],raw[j]))j--;out.push(raw[j]);i=j}return out};
+ // Follow the ordered strategic sectors when possible without inventing centre waypoints.
+ function orderedRoute(a,b,sequence,traffic=null){
+ const seq=sequence.filter((z,i,v)=>!i||z!==v[i-1]);
+ if(!seq.length||zones[a]!==seq[0]||zones[b]!==seq.at(-1))return {raw:route(a,b,seq,traffic),exact:false};
+ const total=N*seq.length,cost=new Float64Array(total).fill(Infinity),prev=new Int32Array(total).fill(-1),heap=[];
+ const goal=(seq.length-1)*N+b,heuristic=i=>dist(pts[i%N],pts[b]);
+ function push(i,f){let k=heap.length;heap.push([i,f]);while(k){const j=(k-1)>>1;if(heap[j][1]<=f)break;heap[k]=heap[j];k=j;heap[k]=[i,f]}}
+ function pop(){const top=heap[0],tail=heap.pop();if(heap.length){let k=0;heap[0]=tail;for(;;){let j=k*2+1;if(j>=heap.length)break;if(j+1<heap.length&&heap[j+1][1]<heap[j][1])j++;if(heap[k][1]<=heap[j][1])break;[heap[k],heap[j]]=[heap[j],heap[k]];k=j}}return top}
+ cost[a]=0;push(a,heuristic(a));
+ while(heap.length){const [state,f]=pop();if(f>cost[state]+heuristic(state)+1e-6)continue;
+ if(state===goal){const out=[];for(let j=goal;j>=0;j=prev[j])out.push(pts[j%N]);return {raw:out.reverse(),exact:true}}
+ const stage=Math.floor(state/N),i=state%N;
+ for(const [j,l]of edges[i]){let next=stage;if(zones[j]!==seq[stage]){if(stage+1>=seq.length||zones[j]!==seq[stage+1])continue;next++}
+ const s=next*N+j,n=cost[state]+l*(1+(traffic?Math.min(3,traffic[j]*.35):0));if(n+1e-6<cost[s]){cost[s]=n;prev[s]=state;push(s,n+heuristic(s))}}
+ }
+ return {raw:route(a,b,seq,traffic),exact:false};
+ }
+ const simplify=raw=>{
+ if(raw.length<=2)return raw.map(p=>[...p]);const out=[raw[0]];let i=0;
+ function closeToLine(a,b,j,k){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(!l)return false;for(let n=j+1;n<k;n++){const q=raw[n],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l));if(Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy)>4.5)return false}return true}
+ while(i<raw.length-1){let j=Math.min(raw.length-1,i+55);while(j>i+1&&(!closeToLine(raw[i],raw[j],i,j)||!lineWet(raw[i],raw[j])))j--;out.push(raw[j]);i=j}return out};
+
  const withPorts=(raw,a=null,b=null)=>[...(a?[a]:[]),...simplify(raw),...(b?[b]:[])].filter((p,i,arr)=>!i||dist(p,arr[i-1])>.1);
  const zoneTrace=raw=>raw.map(visualZone).filter((z,i,a)=>z&&(i===0||z!==a[i-1]));
  const occupied=new Uint8Array(N);
@@ -42,7 +63,8 @@ export function createSeaRouter(mask,W,H){
  if(best<0)throw Error('Nessun punto operativo distinto in '+zone);
  taken.push(pts[best]);return best;
  }
- return {pts,zones,wet,lineWet,snapPort,nearest,route,simplify,withPorts,zoneTrace,station,occupied,mark};
+ const reset=()=>{occupied.fill(0);for(const k of Object.keys(used))delete used[k]};
+ return {pts,zones,wet,lineWet,snapPort,nearest,route,orderedRoute,simplify,withPorts,zoneTrace,station,occupied,mark,reset};
 }
 export function escortSection(raw,sectors,first,last){
  const startZone=sectors[first],endZone=sectors[last];let a=first===0?0:raw.findIndex(p=>visualZone(p)===startZone);
