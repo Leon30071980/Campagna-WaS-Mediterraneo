@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.42 (Nhost)
+# Campagna W@S Mediterraneo — v2.43 (Nhost)
+
+## Novità v2.43
+- Comando operativo: quattro missioni affiancate, riepilogo dinamico delle navi selezionate raggruppato per tipo e ordinato per valore PT (gruppo con nave più costosa per primo), distanza accanto al porto e rossa fuori zona. Aviazione: elenco più compatto, nomi e quantità ingranditi, sigle e colori originali v1.84, rimosse compilazioni automatiche globale e di zona (resta quella specifica TF). Validazioni e salvataggi invariati.
 
 ## Novità v2.42
 - Comando operativo semplificato: eliminati i tre contatori iniziali, azioni centrali più grandi per task force e supporto aereo, selettore missione evidenziato, navi compatibili raggruppate per porto in ordine di distanza (numero minimo di settori adiacenti, poi miglia nautiche verso la zona), task force esistenti in sezione richiudibile. Pulsante Salva piano in evidenza a fondo dialogo; validazioni, assegnazioni, salvataggi e Nhost invariati.
