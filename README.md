@@ -1,9 +1,13 @@
+## v2.52 — aeroporti e navigazione mappa
+- 29 aeroporti con simbolo aereo, proprietà, capacità e occupazione solo delle basi proprie. Dettagli per aeroporto; zone raggiungibili dal modello selezionato secondo matrice Nhost 095. Coordinate cartografiche indicative derivate dalle coordinate strategiche 095, ancorate ai porti vicini; nessuna modifica alle distanze.
+- Zoom 100–500% centrato sul cursore, trascinamento con tasto centrale, reset Mediterraneo intero. Tutti gli elementi restano nella scena SVG durante lo zoom; popup e selezione TF invariati. Nessun aggiornamento Nhost.
+
 ## v2.51 — supporto aereo strategico (richiede migrazione 095)
 - Client compatibile con il server precedente: fino al marker air-operations-v251 mostra v2.50 · 095 da attivare e mantiene le vecchie regole.
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.50 (Nhost)
+# Campagna W@S Mediterraneo — v2.52 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
