@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.44 (Nhost)
+# Campagna W@S Mediterraneo — v2.45 (Nhost)
+
+## Novità v2.45
+- Rotte dei convogli: corrette 235 coppie di porti (470 direzioni) dove il passaggio nello Stretto di Messina riduce il percorso, ricostruito sulla maschera marina originale (220.057 pixel). Distanze strategiche ridotte del detour stimato, arrotondato a 25 NM; invariate le altre rotte e le distanze di pattugliamento. Matrice nuova attiva soltanto dopo SQL 094 e marker Nhost messina-v1. Script transazionale con controlli sulle scorte e sui piani esistenti; nessuna riscrittura dello storico o dei salvataggi. Eseguire Attiva_Messina_v2.45.ps1.
 
 ## Novità v2.44
 - Cartografia: le rotte dirette Tirreno–Ionio e inverse attraversano lo Stretto di Messina tramite un passaggio calibrato sulla mappa, anche se il raster chiude il canale. Nessuna modifica delle matrici strategiche, distanze o regole Nhost; le rotte registrate via Mar di Sicilia restano tali. Verificato il passaggio nei due sensi su maschera di prova, con conservazione dei punti nella semplificazione.
