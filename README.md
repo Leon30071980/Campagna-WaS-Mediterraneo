@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.45 (Nhost)
+# Campagna W@S Mediterraneo — v2.46 (Nhost)
+
+## Novità v2.46
+- Comando operativo, supporto aereo: rimossi i pulsanti Compila automaticamente TF e Svuota tutti. Restano Svuota zona, Svuota TF, assegnazione manuale e collegamento/scollegamento. Nessuna modifica Nhost; migrazione 094 della v2.45 ancora necessaria se non installata.
 
 ## Novità v2.45
 - Rotte dei convogli: corrette 235 coppie di porti (470 direzioni) dove il passaggio nello Stretto di Messina riduce il percorso, ricostruito sulla maschera marina originale (220.057 pixel). Distanze strategiche ridotte del detour stimato, arrotondato a 25 NM; invariate le altre rotte e le distanze di pattugliamento. Matrice nuova attiva soltanto dopo SQL 094 e marker Nhost messina-v1. Script transazionale con controlli sulle scorte e sui piani esistenti; nessuna riscrittura dello storico o dei salvataggi. Eseguire Attiva_Messina_v2.45.ps1.
