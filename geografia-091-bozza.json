@@ -1,0 +1,1562 @@
+{
+  "status": "draft-not-installable",
+  "version": "2.34-proposal",
+  "migration": "091",
+  "sourceVersion": "2.33",
+  "sourceRaster": {
+    "path": "assets/common/maps/mediterranean-regions-v2.png",
+    "sha": "efc78832dd99b8a400c76c146d8212d12fa51237",
+    "width": 1305,
+    "height": 731
+  },
+  "zones": [
+    {
+      "id": "occidente",
+      "name": "Mediterraneo Occidentale",
+      "center": [
+        263,
+        290
+      ],
+      "lon": 2,
+      "lat": 38,
+      "color": "#327da8",
+      "neighbors": [
+        "sardegna"
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          407,
+          0
+        ],
+        [
+          407,
+          155
+        ],
+        [
+          409,
+          170
+        ],
+        [
+          404,
+          187
+        ],
+        [
+          405,
+          209
+        ],
+        [
+          399,
+          227
+        ],
+        [
+          407,
+          250
+        ],
+        [
+          407,
+          277
+        ],
+        [
+          405,
+          301
+        ],
+        [
+          410,
+          326
+        ],
+        [
+          408,
+          362
+        ],
+        [
+          408,
+          731
+        ],
+        [
+          0,
+          731
+        ]
+      ]
+    },
+    {
+      "id": "sardegna",
+      "name": "Mar di Sardegna",
+      "center": [
+        435,
+        267
+      ],
+      "lon": 8.5,
+      "lat": 38.5,
+      "color": "#b78239",
+      "neighbors": [
+        "occidente",
+        "tirreno",
+        "sicilia"
+      ],
+      "polygon": [
+        [
+          407,
+          0
+        ],
+        [
+          438,
+          0
+        ],
+        [
+          438,
+          160
+        ],
+        [
+          450,
+          165
+        ],
+        [
+          462,
+          174
+        ],
+        [
+          475,
+          194
+        ],
+        [
+          484,
+          222
+        ],
+        [
+          481,
+          232
+        ],
+        [
+          489,
+          240
+        ],
+        [
+          490,
+          277
+        ],
+        [
+          492,
+          303
+        ],
+        [
+          498,
+          314
+        ],
+        [
+          517,
+          324
+        ],
+        [
+          533,
+          341
+        ],
+        [
+          527,
+          357
+        ],
+        [
+          529,
+          372
+        ],
+        [
+          529,
+          731
+        ],
+        [
+          408,
+          731
+        ],
+        [
+          408,
+          362
+        ],
+        [
+          410,
+          326
+        ],
+        [
+          405,
+          301
+        ],
+        [
+          407,
+          277
+        ],
+        [
+          407,
+          250
+        ],
+        [
+          399,
+          227
+        ],
+        [
+          405,
+          209
+        ],
+        [
+          404,
+          187
+        ],
+        [
+          409,
+          170
+        ],
+        [
+          407,
+          155
+        ]
+      ]
+    },
+    {
+      "id": "tirreno",
+      "name": "Mar Tirreno",
+      "center": [
+        551,
+        252
+      ],
+      "lon": 13,
+      "lat": 40,
+      "color": "#279b90",
+      "neighbors": [
+        "sardegna",
+        "sicilia",
+        "ionio"
+      ],
+      "polygon": [
+        [
+          438,
+          0
+        ],
+        [
+          540,
+          0
+        ],
+        [
+          540,
+          80
+        ],
+        [
+          550,
+          115
+        ],
+        [
+          575,
+          150
+        ],
+        [
+          595,
+          180
+        ],
+        [
+          620,
+          210
+        ],
+        [
+          650,
+          238
+        ],
+        [
+          680,
+          250
+        ],
+        [
+          687,
+          260
+        ],
+        [
+          680,
+          290
+        ],
+        [
+          660,
+          320
+        ],
+        [
+          650,
+          340
+        ],
+        [
+          617,
+          353
+        ],
+        [
+          578,
+          345
+        ],
+        [
+          568,
+          338
+        ],
+        [
+          551,
+          334
+        ],
+        [
+          533,
+          341
+        ],
+        [
+          517,
+          324
+        ],
+        [
+          498,
+          314
+        ],
+        [
+          492,
+          303
+        ],
+        [
+          490,
+          277
+        ],
+        [
+          489,
+          240
+        ],
+        [
+          481,
+          232
+        ],
+        [
+          484,
+          222
+        ],
+        [
+          475,
+          194
+        ],
+        [
+          462,
+          174
+        ],
+        [
+          450,
+          165
+        ],
+        [
+          438,
+          160
+        ]
+      ]
+    },
+    {
+      "id": "sicilia",
+      "name": "Mar di Sicilia",
+      "center": [
+        586,
+        452
+      ],
+      "lon": 13.5,
+      "lat": 36.2,
+      "color": "#b25888",
+      "neighbors": [
+        "sardegna",
+        "tirreno",
+        "ionio"
+      ],
+      "polygon": [
+        [
+          533,
+          341
+        ],
+        [
+          551,
+          334
+        ],
+        [
+          568,
+          338
+        ],
+        [
+          578,
+          345
+        ],
+        [
+          617,
+          353
+        ],
+        [
+          650,
+          340
+        ],
+        [
+          630,
+          365
+        ],
+        [
+          635,
+          389
+        ],
+        [
+          646,
+          401
+        ],
+        [
+          648,
+          416
+        ],
+        [
+          661,
+          436
+        ],
+        [
+          670,
+          464
+        ],
+        [
+          683,
+          489
+        ],
+        [
+          697,
+          506
+        ],
+        [
+          706,
+          535
+        ],
+        [
+          714,
+          550
+        ],
+        [
+          711,
+          577
+        ],
+        [
+          711,
+          731
+        ],
+        [
+          529,
+          731
+        ],
+        [
+          529,
+          372
+        ],
+        [
+          527,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "ionio",
+      "name": "Mar Ionio",
+      "center": [
+        752,
+        439
+      ],
+      "lon": 19.5,
+      "lat": 36.8,
+      "color": "#ca9e3b",
+      "neighbors": [
+        "tirreno",
+        "sicilia",
+        "adriatico",
+        "egeo",
+        "levante"
+      ],
+      "polygon": [
+        [
+          650,
+          340
+        ],
+        [
+          660,
+          320
+        ],
+        [
+          680,
+          290
+        ],
+        [
+          687,
+          260
+        ],
+        [
+          720,
+          277
+        ],
+        [
+          725,
+          270
+        ],
+        [
+          741,
+          261
+        ],
+        [
+          755,
+          251
+        ],
+        [
+          805,
+          220
+        ],
+        [
+          830,
+          205
+        ],
+        [
+          800,
+          250
+        ],
+        [
+          808,
+          295
+        ],
+        [
+          820,
+          333
+        ],
+        [
+          832,
+          363
+        ],
+        [
+          835,
+          391
+        ],
+        [
+          850,
+          405
+        ],
+        [
+          866,
+          430
+        ],
+        [
+          867,
+          447
+        ],
+        [
+          863,
+          465
+        ],
+        [
+          869,
+          487
+        ],
+        [
+          861,
+          518
+        ],
+        [
+          861,
+          731
+        ],
+        [
+          711,
+          731
+        ],
+        [
+          711,
+          577
+        ],
+        [
+          714,
+          550
+        ],
+        [
+          706,
+          535
+        ],
+        [
+          697,
+          506
+        ],
+        [
+          683,
+          489
+        ],
+        [
+          670,
+          464
+        ],
+        [
+          661,
+          436
+        ],
+        [
+          648,
+          416
+        ],
+        [
+          646,
+          401
+        ],
+        [
+          635,
+          389
+        ],
+        [
+          630,
+          365
+        ]
+      ]
+    },
+    {
+      "id": "adriatico",
+      "name": "Mar Adriatico",
+      "center": [
+        690,
+        184
+      ],
+      "lon": 16.8,
+      "lat": 43,
+      "color": "#9c80bb",
+      "neighbors": [
+        "ionio"
+      ],
+      "polygon": [
+        [
+          540,
+          0
+        ],
+        [
+          830,
+          0
+        ],
+        [
+          830,
+          205
+        ],
+        [
+          805,
+          220
+        ],
+        [
+          755,
+          251
+        ],
+        [
+          741,
+          261
+        ],
+        [
+          725,
+          270
+        ],
+        [
+          720,
+          277
+        ],
+        [
+          687,
+          260
+        ],
+        [
+          680,
+          250
+        ],
+        [
+          650,
+          238
+        ],
+        [
+          620,
+          210
+        ],
+        [
+          595,
+          180
+        ],
+        [
+          575,
+          150
+        ],
+        [
+          550,
+          115
+        ],
+        [
+          540,
+          80
+        ]
+      ]
+    },
+    {
+      "id": "egeo",
+      "name": "Mar Egeo",
+      "center": [
+        908,
+        306
+      ],
+      "lon": 25.2,
+      "lat": 38.3,
+      "color": "#cf7467",
+      "neighbors": [
+        "ionio",
+        "levante"
+      ],
+      "polygon": [
+        [
+          830,
+          0
+        ],
+        [
+          1050,
+          0
+        ],
+        [
+          1050,
+          275
+        ],
+        [
+          1013,
+          376
+        ],
+        [
+          980,
+          388
+        ],
+        [
+          966,
+          397
+        ],
+        [
+          955,
+          415
+        ],
+        [
+          941,
+          428
+        ],
+        [
+          919,
+          440
+        ],
+        [
+          887,
+          439
+        ],
+        [
+          866,
+          430
+        ],
+        [
+          850,
+          405
+        ],
+        [
+          835,
+          391
+        ],
+        [
+          832,
+          363
+        ],
+        [
+          820,
+          333
+        ],
+        [
+          808,
+          295
+        ],
+        [
+          800,
+          250
+        ],
+        [
+          830,
+          205
+        ]
+      ]
+    },
+    {
+      "id": "levante",
+      "name": "Mediterraneo Orientale",
+      "center": [
+        1073,
+        477
+      ],
+      "lon": 31,
+      "lat": 33.5,
+      "color": "#749d64",
+      "neighbors": [
+        "ionio",
+        "egeo"
+      ],
+      "polygon": [
+        [
+          1050,
+          0
+        ],
+        [
+          1305,
+          0
+        ],
+        [
+          1305,
+          731
+        ],
+        [
+          861,
+          731
+        ],
+        [
+          861,
+          518
+        ],
+        [
+          869,
+          487
+        ],
+        [
+          863,
+          465
+        ],
+        [
+          867,
+          447
+        ],
+        [
+          866,
+          430
+        ],
+        [
+          887,
+          439
+        ],
+        [
+          919,
+          440
+        ],
+        [
+          941,
+          428
+        ],
+        [
+          955,
+          415
+        ],
+        [
+          966,
+          397
+        ],
+        [
+          980,
+          388
+        ],
+        [
+          1013,
+          376
+        ],
+        [
+          1050,
+          275
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "occidente",
+      "sardegna"
+    ],
+    [
+      "sardegna",
+      "tirreno"
+    ],
+    [
+      "sardegna",
+      "sicilia"
+    ],
+    [
+      "tirreno",
+      "sicilia"
+    ],
+    [
+      "tirreno",
+      "ionio"
+    ],
+    [
+      "sicilia",
+      "ionio"
+    ],
+    [
+      "ionio",
+      "adriatico"
+    ],
+    [
+      "ionio",
+      "egeo"
+    ],
+    [
+      "ionio",
+      "levante"
+    ],
+    [
+      "egeo",
+      "levante"
+    ]
+  ],
+  "ports": [
+    {
+      "id": "gibilterra",
+      "zoneId": "occidente",
+      "lon": -5.35,
+      "lat": 36.14,
+      "xy": [
+        93,
+        343
+      ]
+    },
+    {
+      "id": "orano",
+      "zoneId": "occidente",
+      "lon": -0.7,
+      "lat": 35.73,
+      "xy": [
+        212,
+        381
+      ]
+    },
+    {
+      "id": "algeri",
+      "zoneId": "occidente",
+      "lon": 3.06,
+      "lat": 36.77,
+      "xy": [
+        317,
+        363
+      ]
+    },
+    {
+      "id": "bougie",
+      "zoneId": "occidente",
+      "lon": 5.07,
+      "lat": 36.75,
+      "xy": [
+        371,
+        370
+      ]
+    },
+    {
+      "id": "marsiglia",
+      "zoneId": "occidente",
+      "lon": 5.36,
+      "lat": 43.3,
+      "xy": [
+        403,
+        158
+      ]
+    },
+    {
+      "id": "tolone",
+      "zoneId": "sardegna",
+      "lon": 5.93,
+      "lat": 43.12,
+      "xy": [
+        417,
+        164
+      ]
+    },
+    {
+      "id": "cagliari",
+      "zoneId": "sardegna",
+      "lon": 9.11,
+      "lat": 39.21,
+      "xy": [
+        484,
+        299
+      ]
+    },
+    {
+      "id": "bona",
+      "zoneId": "sardegna",
+      "lon": 7.77,
+      "lat": 36.9,
+      "xy": [
+        443,
+        373
+      ]
+    },
+    {
+      "id": "biserta",
+      "zoneId": "sardegna",
+      "lon": 9.87,
+      "lat": 37.27,
+      "xy": [
+        500,
+        365
+      ]
+    },
+    {
+      "id": "tunisi",
+      "zoneId": "sardegna",
+      "lon": 10.3,
+      "lat": 36.82,
+      "xy": [
+        509,
+        381
+      ]
+    },
+    {
+      "id": "genova",
+      "zoneId": "tirreno",
+      "lon": 8.93,
+      "lat": 44.41,
+      "xy": [
+        494,
+        128
+      ]
+    },
+    {
+      "id": "la-spezia",
+      "zoneId": "tirreno",
+      "lon": 9.83,
+      "lat": 44.1,
+      "xy": [
+        514,
+        141
+      ]
+    },
+    {
+      "id": "la-maddalena",
+      "zoneId": "tirreno",
+      "lon": 9.41,
+      "lat": 41.21,
+      "xy": [
+        497,
+        235
+      ]
+    },
+    {
+      "id": "napoli",
+      "zoneId": "tirreno",
+      "lon": 14.27,
+      "lat": 40.84,
+      "xy": [
+        619,
+        253
+      ]
+    },
+    {
+      "id": "palermo",
+      "zoneId": "tirreno",
+      "lon": 13.36,
+      "lat": 38.12,
+      "xy": [
+        594,
+        340
+      ]
+    },
+    {
+      "id": "trapani",
+      "zoneId": "sicilia",
+      "lon": 12.49,
+      "lat": 38.02,
+      "xy": [
+        570,
+        344
+      ]
+    },
+    {
+      "id": "malta",
+      "zoneId": "sicilia",
+      "lon": 14.51,
+      "lat": 35.9,
+      "xy": [
+        622,
+        415
+      ]
+    },
+    {
+      "id": "tripoli",
+      "zoneId": "sicilia",
+      "lon": 13.19,
+      "lat": 32.9,
+      "xy": [
+        583,
+        514
+      ]
+    },
+    {
+      "id": "messina",
+      "zoneId": "ionio",
+      "lon": 15.56,
+      "lat": 38.19,
+      "xy": [
+        650,
+        340
+      ]
+    },
+    {
+      "id": "augusta",
+      "zoneId": "ionio",
+      "lon": 15.21,
+      "lat": 37.23,
+      "xy": [
+        641,
+        371
+      ]
+    },
+    {
+      "id": "taranto",
+      "zoneId": "ionio",
+      "lon": 17.24,
+      "lat": 40.47,
+      "xy": [
+        694,
+        266
+      ]
+    },
+    {
+      "id": "valona",
+      "zoneId": "ionio",
+      "lon": 19.48,
+      "lat": 40.46,
+      "xy": [
+        750,
+        265
+      ]
+    },
+    {
+      "id": "navarino",
+      "zoneId": "ionio",
+      "lon": 21.69,
+      "lat": 36.92,
+      "xy": [
+        814,
+        379
+      ]
+    },
+    {
+      "id": "bengasi",
+      "zoneId": "ionio",
+      "lon": 20.06,
+      "lat": 32.12,
+      "xy": [
+        777,
+        537
+      ]
+    },
+    {
+      "id": "venezia",
+      "zoneId": "adriatico",
+      "lon": 12.34,
+      "lat": 45.43,
+      "xy": [
+        575,
+        99
+      ]
+    },
+    {
+      "id": "trieste",
+      "zoneId": "adriatico",
+      "lon": 13.76,
+      "lat": 45.65,
+      "xy": [
+        610,
+        94
+      ]
+    },
+    {
+      "id": "pola",
+      "zoneId": "adriatico",
+      "lon": 13.85,
+      "lat": 44.87,
+      "xy": [
+        612,
+        120
+      ]
+    },
+    {
+      "id": "brindisi",
+      "zoneId": "adriatico",
+      "lon": 17.95,
+      "lat": 40.65,
+      "xy": [
+        713,
+        260
+      ]
+    },
+    {
+      "id": "durazzo",
+      "zoneId": "adriatico",
+      "lon": 19.44,
+      "lat": 41.31,
+      "xy": [
+        749,
+        237
+      ]
+    },
+    {
+      "id": "pireo",
+      "zoneId": "egeo",
+      "lon": 23.63,
+      "lat": 37.94,
+      "xy": [
+        861,
+        337
+      ]
+    },
+    {
+      "id": "suda",
+      "zoneId": "egeo",
+      "lon": 24.07,
+      "lat": 35.48,
+      "xy": [
+        882,
+        420
+      ]
+    },
+    {
+      "id": "lero",
+      "zoneId": "egeo",
+      "lon": 26.85,
+      "lat": 37.14,
+      "xy": [
+        950,
+        360
+      ]
+    },
+    {
+      "id": "rodi",
+      "zoneId": "egeo",
+      "lon": 28.23,
+      "lat": 36.45,
+      "xy": [
+        987,
+        378
+      ]
+    },
+    {
+      "id": "tobruk",
+      "zoneId": "levante",
+      "lon": 23.96,
+      "lat": 32.08,
+      "xy": [
+        885,
+        532
+      ]
+    },
+    {
+      "id": "mersa-matruh",
+      "zoneId": "levante",
+      "lon": 27.24,
+      "lat": 31.35,
+      "xy": [
+        982,
+        547
+      ]
+    },
+    {
+      "id": "alessandria",
+      "zoneId": "levante",
+      "lon": 29.92,
+      "lat": 31.2,
+      "xy": [
+        1058,
+        542
+      ]
+    },
+    {
+      "id": "port-said",
+      "zoneId": "levante",
+      "lon": 32.3,
+      "lat": 31.25,
+      "xy": [
+        1126,
+        530
+      ]
+    },
+    {
+      "id": "haifa",
+      "zoneId": "levante",
+      "lon": 35,
+      "lat": 32.82,
+      "xy": [
+        1191,
+        464
+      ]
+    },
+    {
+      "id": "beirut",
+      "zoneId": "levante",
+      "lon": 35.52,
+      "lat": 33.9,
+      "xy": [
+        1199,
+        428
+      ]
+    },
+    {
+      "id": "limassol",
+      "zoneId": "levante",
+      "lon": 33.04,
+      "lat": 34.67,
+      "xy": [
+        1125,
+        416
+      ]
+    },
+    {
+      "id": "famagosta",
+      "zoneId": "levante",
+      "lon": 33.95,
+      "lat": 35.12,
+      "xy": [
+        1149,
+        396
+      ]
+    }
+  ],
+  "airfields": [
+    {
+      "id": "gibraltar-north-front",
+      "name": "Gibilterra – North Front",
+      "zoneId": "occidente",
+      "slots": 4,
+      "controlPort": "gibilterra",
+      "firstTurn": 0
+    },
+    {
+      "id": "oran-la-senia",
+      "name": "Orano – La Sénia",
+      "zoneId": "occidente",
+      "slots": 4,
+      "controlPort": "orano",
+      "firstTurn": 0
+    },
+    {
+      "id": "algiers-maison-blanche",
+      "name": "Algeri – Maison Blanche",
+      "zoneId": "occidente",
+      "slots": 6,
+      "controlPort": "algeri",
+      "firstTurn": 0
+    },
+    {
+      "id": "bone-les-salines",
+      "name": "Bona – Les Salines",
+      "zoneId": "sardegna",
+      "slots": 4,
+      "controlPort": "bona",
+      "firstTurn": 0
+    },
+    {
+      "id": "grosseto",
+      "name": "Grosseto",
+      "zoneId": "tirreno",
+      "slots": 4,
+      "controlPort": "la-spezia",
+      "firstTurn": 0
+    },
+    {
+      "id": "naples-capodichino",
+      "name": "Napoli – Capodichino",
+      "zoneId": "tirreno",
+      "slots": 4,
+      "controlPort": "napoli",
+      "firstTurn": 0
+    },
+    {
+      "id": "cagliari-elmas",
+      "name": "Cagliari – Elmas",
+      "zoneId": "sardegna",
+      "slots": 4,
+      "controlPort": "cagliari",
+      "firstTurn": 0
+    },
+    {
+      "id": "palermo-boccadifalco",
+      "name": "Palermo – Boccadifalco",
+      "zoneId": "tirreno",
+      "slots": 4,
+      "controlPort": "palermo",
+      "firstTurn": 0
+    },
+    {
+      "id": "catania-gerbini",
+      "name": "Catania – Gerbini",
+      "zoneId": "ionio",
+      "slots": 6,
+      "controlPort": "augusta",
+      "firstTurn": 0
+    },
+    {
+      "id": "comiso",
+      "name": "Comiso",
+      "zoneId": "sicilia",
+      "slots": 4,
+      "controlPort": "augusta",
+      "firstTurn": 0
+    },
+    {
+      "id": "castelvetrano",
+      "name": "Castelvetrano",
+      "zoneId": "sicilia",
+      "slots": 4,
+      "controlPort": "trapani",
+      "firstTurn": 0
+    },
+    {
+      "id": "malta-luqa",
+      "name": "Malta – Luqa",
+      "zoneId": "sicilia",
+      "slots": 4,
+      "controlPort": "malta",
+      "firstTurn": 1
+    },
+    {
+      "id": "malta-hal-far",
+      "name": "Malta – Hal Far",
+      "zoneId": "sicilia",
+      "slots": 2,
+      "controlPort": "malta",
+      "firstTurn": 0
+    },
+    {
+      "id": "malta-ta-qali",
+      "name": "Malta – Ta Qali",
+      "zoneId": "sicilia",
+      "slots": 2,
+      "controlPort": "malta",
+      "firstTurn": 1
+    },
+    {
+      "id": "tunis-el-aouina",
+      "name": "Tunisi – El Aouina",
+      "zoneId": "sardegna",
+      "slots": 4,
+      "controlPort": "tunisi",
+      "firstTurn": 0
+    },
+    {
+      "id": "bizerte-sidi-ahmed",
+      "name": "Biserta – Sidi Ahmed",
+      "zoneId": "sardegna",
+      "slots": 2,
+      "controlPort": "biserta",
+      "firstTurn": 0
+    },
+    {
+      "id": "tripoli-castel-benito",
+      "name": "Tripoli – Castel Benito",
+      "zoneId": "sicilia",
+      "slots": 4,
+      "controlPort": "tripoli",
+      "firstTurn": 0
+    },
+    {
+      "id": "benghazi-benina",
+      "name": "Bengasi – Benina",
+      "zoneId": "ionio",
+      "slots": 4,
+      "controlPort": "bengasi",
+      "firstTurn": 0
+    },
+    {
+      "id": "tobruk-el-adem",
+      "name": "Tobruk – El Adem",
+      "zoneId": "levante",
+      "slots": 2,
+      "controlPort": "tobruk",
+      "firstTurn": 0
+    },
+    {
+      "id": "taranto-grottaglie",
+      "name": "Taranto – Grottaglie",
+      "zoneId": "ionio",
+      "slots": 4,
+      "controlPort": "taranto",
+      "firstTurn": 0
+    },
+    {
+      "id": "brindisi-campo-casale",
+      "name": "Brindisi – Campo Casale",
+      "zoneId": "adriatico",
+      "slots": 4,
+      "controlPort": "brindisi",
+      "firstTurn": 0
+    },
+    {
+      "id": "tirana",
+      "name": "Tirana",
+      "zoneId": "adriatico",
+      "slots": 2,
+      "controlPort": "durazzo",
+      "firstTurn": 0
+    },
+    {
+      "id": "athens-eleusis",
+      "name": "Atene – Eleusi",
+      "zoneId": "egeo",
+      "slots": 4,
+      "controlPort": "pireo",
+      "firstTurn": 0
+    },
+    {
+      "id": "crete-maleme",
+      "name": "Creta – Maleme",
+      "zoneId": "egeo",
+      "slots": 4,
+      "controlPort": "suda",
+      "firstTurn": 0
+    },
+    {
+      "id": "rhodes-maritsa",
+      "name": "Rodi – Maritsa",
+      "zoneId": "egeo",
+      "slots": 2,
+      "controlPort": "rodi",
+      "firstTurn": 0
+    },
+    {
+      "id": "alexandria-aboukir",
+      "name": "Alessandria – Aboukir",
+      "zoneId": "levante",
+      "slots": 6,
+      "controlPort": "alessandria",
+      "firstTurn": 0
+    },
+    {
+      "id": "mersa-matruh-airfield",
+      "name": "Mersa Matruh",
+      "zoneId": "levante",
+      "slots": 4,
+      "controlPort": "mersa-matruh",
+      "firstTurn": 0
+    },
+    {
+      "id": "nicosia",
+      "name": "Nicosia",
+      "zoneId": "levante",
+      "slots": 4,
+      "controlPort": "limassol",
+      "firstTurn": 0
+    },
+    {
+      "id": "lydda",
+      "name": "Lydda",
+      "zoneId": "levante",
+      "slots": 4,
+      "controlPort": "haifa",
+      "firstTurn": 0
+    }
+  ],
+  "unresolved": [
+    "Distance matrix port-zone (328)",
+    "Port-to-port sea-sector routes (1640)",
+    "Current/saved plan migration and history compatibility",
+    "Live Nhost transaction and frontend integration"
+  ],
+  "rules": {
+    "maxShipsPerForce": 100,
+    "airLimitPerModel": 4,
+    "detectionDiceMax": 32,
+    "keepPortToPortNM": true
+  }
+}
