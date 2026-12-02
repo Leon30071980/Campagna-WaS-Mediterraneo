@@ -1,3 +1,6 @@
+## v2.66 — TF allineate per settore
+- Tutti i riquadri dello stesso settore, inclusi convogli e scorte, vengono collocati come un unico blocco centrato sulla parte marittima. Una colonna è preferita per 1–3 TF, con alternative orizzontali e griglie compatte per gruppi maggiori. Le dimensioni possono essere ridotte mantenendo composizione e fascia aerea. Se un blocco completo non entra, si mantiene il maggiore sottogruppo allineato e si cerca spazio vicino per il resto. Nessuna modifica alle meccaniche o al database.
+
 ## v2.65 — mappa operativa più pulita
 - Rimosse le etichette numeriche dalle frecce di aggregazione navali e aeree. Le frecce aeree e le punte adottano il colore della fascia degli stormi (#203b4c), con arrivo sul suo bordo esterno e ricalcolo allo zoom. Le TF, comprese le proiezioni dei convogli, sono disposte vicino al centro marittimo di ogni settore compatibilmente con gli spazi disponibili. Nessuna modifica alle regole o al database.
 
@@ -51,7 +54,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.65 (Nhost)
+# Campagna W@S Mediterraneo — v2.66 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
