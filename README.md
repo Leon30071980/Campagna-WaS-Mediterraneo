@@ -1,3 +1,7 @@
+## v2.58 — provenienza degli stormi sulla mappa
+- Frecce rosse tratteggiate dagli aeroporti effettivi degli stormi terrestri propri verso il riquadro aereo o la TF nel settore operativo assegnato. Raggruppamento per base, settore e TF; numero A = stormi. Gli imbarcati non generano frecce da aeroporti. Per TF multizona con riquadro altrove la freccia indica il settore effettivo.
+- Frecce e contatori seguono lo zoom come le rotte navali; interruttore Rotte task force e aerei. Nessuna modifica alle regole, alle assegnazioni o a Nhost. Rientro in basi alternative non ancora implementato.
+
 ## v2.57 — colori e modello dei coni operativi
 - Coni navali blu, coni aerei rossi tratteggiati con nome del modello in una piccola etichetta rossa semitrasparente a testo bianco. Etichette a dimensione costante durante lo zoom; posizionamento lungo il cono con riduzione delle sovrapposizioni e senza intercettare i clic. Nessuna modifica alle regole, alle origini dei coni o a Nhost.
 
@@ -24,7 +28,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.57 (Nhost)
+# Campagna W@S Mediterraneo — v2.58 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
