@@ -1,3 +1,6 @@
+## v2.62 — confluenza delle rotte navali
+- I gruppi della stessa TF provenienti da porti differenti confluiscono su una linea unica quando condividono un punto della rotta marittima e la medesima sequenza residua dei settori. Le etichette riportano il numero cumulativo delle navi; un’unica freccia terminale indica la TF. Le altre TF, il transito dei convogli, le rotte aeree e le regole del database restano separati. Test sintetici per confluenze progressive e percorsi incompatibili.
+
 ## v2.61 — nomi delle navi sui coni di autonomia
 - Per la TF selezionata, ogni cono blu mostra i nomi delle navi del porto di partenza che hanno autonomia sufficiente per il settore (anche con rientro alternativo). Contorno continuo se tutta la TF è in autonomia, tratteggiato se solo una parte. Etichette compatte a dimensione costante, elenco completo al passaggio del mouse e nel riepilogo espandibile. Nessuna modifica alle validazioni delle missioni o a Nhost.
 
@@ -39,7 +42,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.61 (Nhost)
+# Campagna W@S Mediterraneo — v2.62 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
