@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.41 (Nhost)
+# Campagna W@S Mediterraneo — v2.42 (Nhost)
+
+## Novità v2.42
+- Comando operativo semplificato: eliminati i tre contatori iniziali, azioni centrali più grandi per task force e supporto aereo, selettore missione evidenziato, navi compatibili raggruppate per porto in ordine di distanza (numero minimo di settori adiacenti, poi miglia nautiche verso la zona), task force esistenti in sezione richiudibile. Pulsante Salva piano in evidenza a fondo dialogo; validazioni, assegnazioni, salvataggi e Nhost invariati.
 
 ## Novità v2.41
 - Popup delle zone: 190 px, non modale, senza oscuramento; vicino al clic con riposizionamento ai bordi. Chiusura con X, Esc o clic esterno; comando operativo e collegamenti diretti TF/aviazione invariati. Solo frontend, nessuna migrazione Nhost.
