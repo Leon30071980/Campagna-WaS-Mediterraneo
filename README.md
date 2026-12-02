@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.43 (Nhost)
+# Campagna W@S Mediterraneo — v2.44 (Nhost)
+
+## Novità v2.44
+- Cartografia: le rotte dirette Tirreno–Ionio e inverse attraversano lo Stretto di Messina tramite un passaggio calibrato sulla mappa, anche se il raster chiude il canale. Nessuna modifica delle matrici strategiche, distanze o regole Nhost; le rotte registrate via Mar di Sicilia restano tali. Verificato il passaggio nei due sensi su maschera di prova, con conservazione dei punti nella semplificazione.
 
 ## Novità v2.43
 - Comando operativo: quattro missioni affiancate, riepilogo dinamico delle navi selezionate raggruppato per tipo e ordinato per valore PT (gruppo con nave più costosa per primo), distanza accanto al porto e rossa fuori zona. Aviazione: elenco più compatto, nomi e quantità ingranditi, sigle e colori originali v1.84, rimosse compilazioni automatiche globale e di zona (resta quella specifica TF). Validazioni e salvataggi invariati.
