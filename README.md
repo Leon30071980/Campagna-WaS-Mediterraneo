@@ -1,3 +1,7 @@
+## v2.54 — leggibilità dei porti e degli aeroporti
+- Simboli e testi di porti/aeroporti in pixel dello schermo, indipendenti dallo zoom: ancora circolare e aereo quadrato. Disposizione congiunta di simboli ed etichette; in caso di affollamento rimangono i simboli cliccabili, i nomi si aggiungono quando c’è spazio. Nomi dei porti minori automatici da 150% di zoom.
+- Ricalcolo alla variazione della vista e della dimensione della carta, mantenendo le posizioni geografiche, i dati privati e la navigazione esistente. Riquadri TF, nomi marittimi e rotte invariati. Nessun aggiornamento Nhost.
+
 ## v2.53 — trascinamento mappa con tasto sinistro
 - Trascinamento con tasto sinistro o centrale. Soglia di 5 pixel per distinguere il clic; blocco del clic al termine del trascinamento. Zoom, selezione, aeroporti e regole invariati. Nessun aggiornamento Nhost.
 
@@ -10,7 +14,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.53 (Nhost)
+# Campagna W@S Mediterraneo — v2.54 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
