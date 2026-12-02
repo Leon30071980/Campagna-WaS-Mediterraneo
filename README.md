@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.49 (Nhost)
+# Campagna W@S Mediterraneo — v2.50 (Nhost)
+
+## Novità v2.50
+- Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
 
 ## Novità v2.49
 - Riquadri TF variante B: descrizione della missione in maiuscolo, in piccolo sopra il nome della TF nella fascia colorata. Altezza aumentata di 10 px anche nella variante compatta, con larghezza adattiva; composizione navale, sigle e sagoma aerea invariate. Nessuna modifica Nhost.
