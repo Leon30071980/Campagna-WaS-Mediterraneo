@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.66.0",
+  "version": "2.67.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "test:convoy-position": "node tests/check-convoy-position-v263.mjs",
     "test:convoy-sectors": "node tests/check-convoy-sectors-v264.mjs",
     "test:map-presentation": "node tests/check-map-presentation-v265.mjs",
-    "test:centred-counters": "node tests/check-centred-counters-v266.mjs"
+    "test:centred-counters": "node tests/check-centred-counters-v266.mjs",
+    "test:convoy-route": "node tests/check-convoy-route-v267.mjs"
   }
 }

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {passageRoutePoints,nearestTrackPoint,convoyTrackPlacement} from '../js/common/strategic-convoy-route-v267.js';
+const at=p=>p[0]<50?'a':'b',zones=['a','b','a'],path=[[0,0],[100,0],[0,20]];
+const a=passageRoutePoints(path,zones,0,at),b=passageRoutePoints(path,zones,1,at),c=passageRoutePoints(path,zones,2,at);
+assert.ok(a.every(p=>p[0]<50&&p[1]===0));
+assert.ok(b.every(p=>p[0]>=50));
+assert.ok(c.every(p=>p[0]<50&&p[1]>0));
+assert.deepEqual(passageRoutePoints(path,zones,3,at),[]);
+assert.deepEqual(passageRoutePoints([[0,0],[10,0]],zones,2,at),[]);
+assert.deepEqual(nearestTrackPoint([[0,0],[10,0]],[8,3]).point,[10,0]);
+assert.equal(nearestTrackPoint([],[0,0]).point,null);
+const d={w:20,h:10},points=[[0,0],[20,0],[40,0]];
+assert.deepEqual(convoyTrackPlacement(d,points,[22,0],()=>0).point,[20,0]);
+assert.deepEqual(convoyTrackPlacement(d,points,[22,0],b=>b.x===10?Infinity:0).point,[40,0]);
+assert.equal(convoyTrackPlacement(d,points,[22,0],()=>Infinity),null);
+assert.deepEqual(convoyTrackPlacement(d,points,[22,0],()=>0).box,{x:10,y:-5,w:20,h:10});
+console.log('Convoy track tests passed');
