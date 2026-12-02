@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.46 (Nhost)
+# Campagna W@S Mediterraneo — v2.47 (Nhost)
+
+## Novità v2.47
+- Mappa: contatori TF compatti con composizione sintetica e sigle/totali per ruolo degli stormi associati anche nella variante ridotta; aviazione indipendente per sigle. Clic sul mare apre il comando operativo; clic TF apre solo dettagli della formazione, con editor dedicati naviglio e supporto aereo, eliminazione e salvataggio. In editor TF non si può creare altre forze, cambiare destinatario aereo o svuotare l'intera zona. Per convogli/scorte multizona selezione settore aereo nella scheda TF. Regole e Nhost invariati.
 
 ## Novità v2.46
 - Comando operativo, supporto aereo: rimossi i pulsanti Compila automaticamente TF e Svuota tutti. Restano Svuota zona, Svuota TF, assegnazione manuale e collegamento/scollegamento. Nessuna modifica Nhost; migrazione 094 della v2.45 ancora necessaria se non installata.
