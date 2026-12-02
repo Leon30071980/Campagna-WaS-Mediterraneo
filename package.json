@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.64.0",
+  "version": "2.65.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "test:naval-cones": "node tests/check-naval-cones-v261.mjs",
     "test:route-merge": "node tests/check-route-merge-v262.mjs",
     "test:convoy-position": "node tests/check-convoy-position-v263.mjs",
-    "test:convoy-sectors": "node tests/check-convoy-sectors-v264.mjs"
+    "test:convoy-sectors": "node tests/check-convoy-sectors-v264.mjs",
+    "test:map-presentation": "node tests/check-map-presentation-v265.mjs"
   }
 }
