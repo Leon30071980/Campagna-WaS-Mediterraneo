@@ -1,3 +1,7 @@
+## v2.56 — coni operativi dalle basi
+- Sostituiti i puntini verdi/grigi con coni navali verde petrolio dai porti effettivi delle navi della TF selezionata verso le zone raggiungibili A/R da tutti i gruppi, e coni aerei azzurri tratteggiati dall'aeroporto del modello selezionato. Nessun cono fuori raggio.
+- Sovrapposizioni traslucide sotto nomi, contatori e rotte, senza intercettare i clic; coni navali ritagliati sul mare. Geometria indicativa per zone, non un nuovo calcolo di autonomia. Nessuna modifica alle regole o a Nhost.
+
 ## v2.55 — dimensioni tattiche indipendenti dallo zoom
 - Riquadri TF, stormi indipendenti, testo delle rotte e contatori numerici mantengono la dimensione della vista d’insieme a ogni livello di zoom. Stesse posizioni centrali sulla carta; spessore, frecce e tratteggio non si ingrandiscono. Le frecce verso le TF vengono ritagliate sul nuovo bordo, mantenendo il percorso marittimo. Etichette delle basi evitano gli ingombri aggiornati. Nessun aggiornamento Nhost.
 
@@ -17,7 +21,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.55 (Nhost)
+# Campagna W@S Mediterraneo — v2.56 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
