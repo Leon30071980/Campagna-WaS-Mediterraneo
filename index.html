@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.48</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.49</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -308,7 +308,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.48</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.49</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -428,7 +428,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.48 (otto zone). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.49 (otto zone). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -614,9 +614,11 @@ function mapAircraftTypes(wings,catalog=model.own.catalog_aircraft||[]){
 function compactCounterLines(parts,max=22){
  const lines=[];let line='';for(const part of parts){if(line&&(line+' · '+part).length>max){lines.push(line);line=''}line+=(line?' · ':'')+part}if(line)lines.push(line);return lines;
 }
+// v2.49 — variant B: mission above the TF name within the coloured header.
+function mapCounterMission(f){return mapMission(f).label.toLocaleUpperCase('it');}
 function mapForceCounter(f,wings){
  const lines=compactCounterLines(mapForceComposition(f)),associated=wings.filter(w=>wingForceId(w)===f.id),air=forceAirSummary(f,wings),airLines=compactCounterLines(mapAircraftTypes(associated),21);
- return {f,lines:lines.length?lines:['—'],air,airLines,w:Math.min(126,Math.max(76,...lines.map(x=>x.length*5.2+10),...airLines.map(x=>x.length*5.1+25),Math.min(19,String(f.name).length)*6+10)),h:18+Math.max(1,lines.length)*11+(airLines.length?5+airLines.length*11:0)+3};
+ return {f,lines:lines.length?lines:['—'],air,airLines,w:Math.min(126,Math.max(76,mapCounterMission(f).length*4.6+10,...lines.map(x=>x.length*5.2+10),...airLines.map(x=>x.length*5.1+25),Math.min(19,String(f.name).length)*6+10)),h:28+Math.max(1,lines.length)*11+(airLines.length?5+airLines.length*11:0)+3};
 }
 function mapAirLines(summary){return compactCounterLines(summary.types||[],21);}
 function layoutMapCounters(router,forces,wings,transitPaths=[]){
@@ -656,7 +658,7 @@ function layoutMapCounters(router,forces,wings,transitPaths=[]){
  if(!boxes){
  // Small counter retains mission colour, ship count and attached aircraft count.
  const d=dims[next],lines=[d.f.shipIds.length+' navi'],airLines=compactCounterLines(mapAircraftTypes(wings.filter(w=>wingForceId(w)===d.f.id)),17);
- const compact={...d,lines,airLines,w:Math.max(68,...airLines.map(x=>x.length*5+25)),h:32+(airLines.length?4+airLines.length*11:0),compact:true};
+ const compact={...d,lines,airLines,w:Math.max(68,mapCounterMission(d.f).length*4.3+8,...airLines.map(x=>x.length*5+25)),h:42+(airLines.length?4+airLines.length*11:0),compact:true};
  boxes=rowPlacement(id,[compact],pref)||rowPlacement(id,[compact],pref,false);
  if(boxes){chosen=[compact];n=1}
  }
@@ -926,9 +928,10 @@ function mapView(parent){
  const {f,id,box:b,lines,air,airLines,compact}=item;if(!isBoxVisible(b))continue;
  const mission=mapMission(f),g=svg('g',{class:'v223-tf-card v2-zone-marker',role:'button',tabindex:'0','data-hover-zone':id,'aria-label':f.name+' · '+mission.label+' · '+f.shipIds.length+' navi','aria-pressed':String(mapFleetDetail===f.id),opacity:1});
  g.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:'#fff',stroke:mission.color,'stroke-width':1.8,class:'v223-tf-border'}));
- g.append(svg('path',{d:'M'+(b.x+4)+' '+b.y+' H'+(b.x+b.w-4)+' Q'+(b.x+b.w)+' '+b.y+' '+(b.x+b.w)+' '+(b.y+4)+' V'+(b.y+17)+' H'+b.x+' V'+(b.y+4)+' Q'+b.x+' '+b.y+' '+(b.x+4)+' '+b.y+' Z',fill:mission.color}));
- const name=label(g,b.x+b.w/2,b.y+12.5,String(f.name),'v223-tf-name');name.style.fontSize=Math.min(11.5,(b.w-8)/(Math.max(1,String(f.name).length)*.56))+'px';
- lines.forEach((v,i)=>{const t=label(g,b.x+b.w/2,b.y+28+i*11,v,'v223-tf-composition');t.style.fontSize=Math.min(10,(b.w-6)/(Math.max(1,v.length)*.56))+'px'});
+ g.append(svg('path',{d:'M'+(b.x+4)+' '+b.y+' H'+(b.x+b.w-4)+' Q'+(b.x+b.w)+' '+b.y+' '+(b.x+b.w)+' '+(b.y+4)+' V'+(b.y+27)+' H'+b.x+' V'+(b.y+4)+' Q'+b.x+' '+b.y+' '+(b.x+4)+' '+b.y+' Z',fill:mission.color}));
+ const missionText=mapCounterMission(f),mt=label(g,b.x+b.w/2,b.y+9.5,missionText,'v223-tf-name');mt.style.fontSize=Math.min(8,(b.w-8)/(Math.max(1,missionText.length)*.6))+'px';mt.style.fontWeight='600';
+ const name=label(g,b.x+b.w/2,b.y+22.5,String(f.name),'v223-tf-name');name.style.fontSize=Math.min(11.5,(b.w-8)/(Math.max(1,String(f.name).length)*.56))+'px';
+ lines.forEach((v,i)=>{const t=label(g,b.x+b.w/2,b.y+38+i*11,v,'v223-tf-composition');t.style.fontSize=Math.min(10,(b.w-6)/(Math.max(1,v.length)*.56))+'px'});
  if(air?.count&&airLines.length){
  const ay=b.y+b.h-(5+airLines.length*11);
  g.append(svg('path',{d:'M'+b.x+' '+ay+' H'+(b.x+b.w)+' V'+(b.y+b.h-4)+' Q'+(b.x+b.w)+' '+(b.y+b.h)+' '+(b.x+b.w-4)+' '+(b.y+b.h)+' H'+(b.x+4)+' Q'+b.x+' '+(b.y+b.h)+' '+b.x+' '+(b.y+b.h-4)+' Z',fill:'#203b4c'}));
@@ -1213,7 +1216,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.48';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.49';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -1665,7 +1668,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.48 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.49 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -1754,7 +1757,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.48',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.49',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -1827,7 +1830,7 @@ function rulesView(g){
 
 function render(){
  closeZonePopup();
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent='v2.48';$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent='v2.49';$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){

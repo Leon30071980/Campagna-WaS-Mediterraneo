@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.48 (Nhost)
+# Campagna W@S Mediterraneo — v2.49 (Nhost)
+
+## Novità v2.49
+- Riquadri TF variante B: descrizione della missione in maiuscolo, in piccolo sopra il nome della TF nella fascia colorata. Altezza aumentata di 10 px anche nella variante compatta, con larghezza adattiva; composizione navale, sigle e sagoma aerea invariate. Nessuna modifica Nhost.
 
 ## Novità v2.48
 - Ripristinata la sagoma aereo bianca nella fascia del supporto aereo associato a ogni TF, anche nei contatori compatti. Sigle e quantità invariate; altezza invariata, larghezza adattata all'icona. Nessuna modifica Nhost.
