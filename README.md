@@ -1,3 +1,6 @@
+## v2.63 — posizione dei convogli verso la destinazione
+- Il riquadro del convoglio è collocato nell'ultimo settore operativo, in prossimità dell'ultimo tratto della rotta verso il porto di arrivo. Posizionamento individuale con priorità e controllo di sovrapposizioni; confluendo verso il riquadro si mantiene la sequenza dei settori del convoglio. Nessuna modifica alle zone di avvistamento, alle regole dei convogli o al database Nhost.
+
 ## v2.62 — confluenza delle rotte navali
 - I gruppi della stessa TF provenienti da porti differenti confluiscono su una linea unica quando condividono un punto della rotta marittima e la medesima sequenza residua dei settori. Le etichette riportano il numero cumulativo delle navi; un’unica freccia terminale indica la TF. Le altre TF, il transito dei convogli, le rotte aeree e le regole del database restano separati. Test sintetici per confluenze progressive e percorsi incompatibili.
 
@@ -42,7 +45,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.62 (Nhost)
+# Campagna W@S Mediterraneo — v2.63 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.

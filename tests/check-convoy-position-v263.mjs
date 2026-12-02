@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {convoyDisplayZone,convoyEndAnchor} from '../js/common/strategic-convoy-position-v263.js';
+assert.equal(convoyDisplayZone('convoglio',['sicilia','ionio','levante'],'sicilia'),'levante');
+assert.equal(convoyDisplayZone('convoglio',['ionio','sicilia','ionio'],'ionio'),'ionio');
+assert.equal(convoyDisplayZone('convoglio',['ionio'],'ionio'),'ionio');
+assert.equal(convoyDisplayZone('scorta',['sicilia','ionio'],'levante'),'sicilia');
+assert.equal(convoyDisplayZone('pattugliamento',['ionio'],'sicilia'),'ionio');
+assert.equal(convoyDisplayZone('convoglio',[],'sicilia'),'sicilia');
+const zone=p=>p[0]>=100?'final':'origin',fallback=[500,500];
+assert.deepEqual(convoyEndAnchor([[0,0],[100,0],[120,0],[200,0]],'final',zone,fallback),[185,0]);
+assert.deepEqual(convoyEndAnchor([[0,0],[200,0],[0,0],[100,0],[200,0]],'final',zone,fallback),[185,0]);
+assert.deepEqual(convoyEndAnchor([[0,0],[100,0]],'final',zone,fallback),[100,0]);
+assert.deepEqual(convoyEndAnchor([[0,0]],'final',zone,fallback),fallback);
+assert.deepEqual(convoyEndAnchor([],'final',zone,fallback),fallback);
+assert.deepEqual(convoyEndAnchor([[100,0],[100,100],[200,100]],'final',zone,fallback),[170,100]);
+console.log('Convoy position tests passed');
