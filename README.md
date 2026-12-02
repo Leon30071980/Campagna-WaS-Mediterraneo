@@ -1,3 +1,8 @@
+## v2.51 — supporto aereo strategico (richiede migrazione 095)
+- Client compatibile con il server precedente: fino al marker air-operations-v251 mostra v2.50 · 095 da attivare e mantiene le vecchie regole.
+- Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
+- Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
+
 # Campagna W@S Mediterraneo — v2.50 (Nhost)
 
 ## Novità v2.50
