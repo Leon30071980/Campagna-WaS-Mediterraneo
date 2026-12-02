@@ -1,3 +1,7 @@
+## v2.60 — rientri alternativi operativi (richiede migrazione Nhost 096)
+- Il protocollo alternate-return-v260 deve essere presente in bootstrap e read. Senza 096, resta attiva soltanto la simulazione precedente. Con 096, il comando zona permette di impostare il porto di arrivo della TF per pattugliamento/intercettazione e aeroporto di arrivo per stormi terrestri nuovi o esistenti, con budget andata + ritorno e prenotazione prudenziale di capacità.
+- Dopo conferma del turno, i sopravvissuti navali vengono assegnati alla base di arrivo; gli stormi terrestri trasferiti sopravvissuti e ancora compatibili vengono riproposti nella nuova base. Le missioni ordinarie degli stormi mantengono il precedente reset stagionale. Convogli/scorte mantengono il sistema precedente di destinazione/rifornimento. Frecce di rientro sulla mappa. Migrazione e test SQL da effettuare privatamente, non inclusi nel repository.
+
 ## v2.59 — simulazione rientro alternativo (sola lettura)
 - Nella mappa, selezionando una TF di pattugliamento/intercettazione o un modello aereo da un aeroporto, si può simulare una base amica di arrivo. Calcolo andata + rientro entro il budget esistente; porti compatibili per grado e PCP, aeroporti con slot libero. I coni mostrano le zone simulate. Nessuna modifica al piano, alle rotte effettive o al database.
 - Rientro operativo, salvataggio e risoluzione non ancora attivi. Per la migrazione 096 usare Verifica_Rientri_v259.ps1 in sola lettura e conservare privatamente il risultato.
@@ -32,7 +36,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.59 (Nhost)
+# Campagna W@S Mediterraneo — v2.60 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.
