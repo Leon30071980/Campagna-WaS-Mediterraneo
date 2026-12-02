@@ -1,11 +1,12 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.58.0",
+  "version": "2.59.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node tests/check-repository.mjs",
     "test:v2": "node tests/check-strategic-v2.mjs",
+    "test:return": "node tests/check-return-preview-v259.mjs",
     "test:range": "node tests/check-strategic-range-v24.mjs"
   }
 }

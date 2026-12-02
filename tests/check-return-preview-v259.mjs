@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {assessReturn,returnZones} from '../js/common/strategic-return-preview-v259.js';
+assert.equal(assessReturn(700,700,1000).reachable,false);
+assert.deepEqual(assessReturn(700,250,1000),{required:950,remaining:50,reachable:true});
+assert.equal(assessReturn(500,500,1000).reachable,true);
+for(const x of [null,undefined,NaN,-1,'500'])assert.equal(assessReturn(x,250,1000).reachable,false);
+const distances={a:{x:700,y:300},b:{x:250,y:500},c:{x:400,y:800}};
+const d=(a,z)=>distances[a]?.[z],b=g=>g.budget;
+assert.deepEqual(returnZones(['x','y'],[{origin:'a',budget:1000}],d,b),['y']);
+assert.deepEqual(returnZones(['x','y'],[{origin:'a',budget:1000}],d,b,'b'),['x','y']);
+assert.deepEqual(returnZones(['x','y'],[{origin:'a',budget:1000},{origin:'c',budget:800}],d,b,'b'),['x']);
+assert.deepEqual(returnZones(['x'],[],d,b,'b'),[]);
+console.log('Return preview tests passed');
