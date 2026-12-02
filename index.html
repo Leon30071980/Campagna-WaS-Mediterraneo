@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.40</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.41</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -242,19 +242,20 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v2-original-map .v2-zone .v2-zone-area[data-zone]:active,
 .v2-original-map .v217-active-area,
 .v2-original-map .v217-active-area.is-hovered{stroke:none!important}
-/* v2.40: compact sea-sector gateway, leaving the full command dialog untouched. */
-.v2-ship-picker.v240-zone-preview{width:min(310px,calc(100vw - 24px));padding:14px 16px;text-align:center;overflow:visible}
-.v240-zone-preview::backdrop{background:rgba(0,0,0,.24)}
-.v240-zone-preview h3{margin:0 0 12px;font-size:17px;line-height:1.25}
-.v240-zone-actions{display:grid;gap:7px}
-.v240-zone-actions .btn{width:100%;margin:0;white-space:normal}
+/* v2.41: small non-modal zone gateway positioned next to the pointer. */
+.v241-zone-preview{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(190px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:7px 8px;border:1px solid var(--line,#71818b);border-radius:5px;background:var(--surface2,#26323c);color:var(--text,#fff);box-shadow:0 3px 12px #0003;z-index:1000;font:inherit;overflow:auto;text-align:left}
+.v241-zone-preview::backdrop{background:transparent}
+.v241-zone-head{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:5px}
+.v241-zone-preview h3{margin:0;padding:2px 0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.v241-zone-preview .v241-zone-close.btn{flex:0 0 auto;min-width:20px;min-height:20px;margin:0;padding:0 4px;line-height:18px;font-size:15px}
+.v241-zone-actions .btn{width:100%;min-height:25px;margin:0;padding:4px 5px;line-height:1.2;font-size:12px;white-space:normal}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.40</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.41</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -374,7 +375,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.40 (otto zone). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.41 (otto zone). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -844,7 +845,7 @@ function mapView(parent){
  let activeShape=null;
  if(mapDisplayZones){
  const hitSurface=svg('rect',{x:0,y:0,width:MAP_W,height:MAP_H,fill:'transparent','pointer-events':'all',class:'v238-sea-hit'});
- hitSurface.onclick=e=>{const hit=mapPointer(e);if(hit.id)openZonePopup(hit.id);};m.append(hitSurface);
+ hitSurface.onclick=e=>{const hit=mapPointer(e);if(hit.id)openZonePopup(hit.id,e,hitSurface);};m.append(hitSurface);
  activeShape=svg('image',{x:0,y:0,width:MAP_W,height:MAP_H,href:zoneImage(current?.id),visibility:current?'visible':'hidden',opacity:.07,'pointer-events':'none','aria-hidden':'true'});m.append(activeShape);
  if(mapSeaBorders)m.append(svg('image',{href:mapSeaBorders,x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none','aria-hidden':'true'}));
  }
@@ -862,7 +863,7 @@ function mapView(parent){
  g.append(svg('rect',{x:x-nameW/2,y:y-19,width:nameW,height:lines.length*lineH+5,fill:'transparent','pointer-events':'all'}));
  lines.forEach((s,i)=>label(g,x,y+i*lineH,s,'v219-sea-name'+(small?' small':'')));
  if(reach)g.append(svg('circle',{cx:x+nameW/2+5,cy:y-7,r:5,fill:reach.get(z.id)?'#267848':'#64717b',stroke:'#fff','stroke-width':1.2}));
- title(g,name);accessible(g,()=>openZonePopup(z.id));nameLayer.append(g);centers.push({x:x-nameW/2,y:y-19,w:nameW+5,h:lines.length*lineH+5});
+ title(g,name);accessible(g,e=>openZonePopup(z.id,e,g));nameLayer.append(g);centers.push({x:x-nameW/2,y:y-19,w:nameW+5,h:lines.length*lineH+5});
  }
  let counterData=null,counterError='';try{counterData=forceCounterPlans()}catch(e){counterError=e.message}
  const visibleForces=draft.forces; // Range highlighting must not hide other formations or their routes.
@@ -996,7 +997,7 @@ function mapView(parent){
  button(row,'Evidenzia',()=>{mapRangeForce=f.id;mapZoom=false;showForceRoutes=true;render()},'sm');
  }
  const legend=add(parent,'div',undefined,'v2-map-legend');for(const [cls,t]of [['axis','Asse · '+(model.row.side==='axis'?'propri':'nemici')],['allies','Alleati · '+(model.row.side==='allies'?'propri':'nemici')],['neutral','Neutrali'],['repair','Nave propria danneggiata'],['route','Convoglio'],['escort','Scorta'],['other','Pattugliamento'],['intercept','Intercettazione'],['air','Stormi aerei propri']]){const n=add(legend,'span');add(n,'i',undefined,'v2-dot '+cls);add(n,'span',t)}
- const list=add(parent,'div',undefined,'v2-zone-list');for(const z of zs){const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;const b=button(list,zoneName(z.id)+' · TF '+f+' / Stormi '+w,()=>openZonePopup(z.id),'sm'+(zone===z.id?' primary':''));b.style.borderLeft='3px solid #8798a3'}
+ const list=add(parent,'div',undefined,'v2-zone-list');for(const z of zs){const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;const b=add(list,'button',zoneName(z.id)+' · TF '+f+' / Stormi '+w,'btn sm'+(zone===z.id?' primary':''));b.type='button';b.onclick=e=>{try{openZonePopup(z.id,e,b)}catch(err){notify(err.message,true)}};b.style.borderLeft='3px solid #8798a3'}
  // A single pointer handler checks the real sea mask, so hovering land cannot select a sector.
  const tip=svg('g',{class:'v216-hover-tooltip',visibility:'hidden','pointer-events':'none','aria-hidden':'true'}),tipBg=svg('rect',{rx:5,height:26}),tipText=svg('text',{x:10,y:18});
  tip.append(tipBg,tipText);m.append(tip);
@@ -1159,7 +1160,7 @@ function mount(){
  app.replaceChildren();const t=document.createElement('template');t.innerHTML=model.row.side==='axis'?HEADER_AXIS:HEADER_ALLIES;app.append(t.content.cloneNode(true));
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
- const version=app.querySelector('.nhost-app-version');version.textContent='v2.40';
+ const version=app.querySelector('.nhost-app-version');version.textContent='v2.41';
  // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
  $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
@@ -1227,21 +1228,43 @@ function assignZoneWing(z,typeId,wings=draft.wings,idFactory=()=>crypto.randomUU
  if(!fields.length)throw Error('Nessuno slot aeroportuale libero nella zona');
  return makeLandWing(fields[0],u,wings,idFactory);
 }
-// v2.40: selecting the sea only opens a compact gateway; planning opens on explicit request.
-function openZonePopup(z){
+// v2.41 — non-modal gateway: only the explicit command opens the full dialog.
+let zonePopupCleanup=null;
+function closeZonePopup(){zonePopupCleanup?.();}
+function zonePopupPosition(x,y,w,h,vw,vh){
+ const gap=9,pad=8;
+ const clamp=(n,max)=>Math.max(pad,Math.min(n,Math.max(pad,max)));
+ return {left:clamp(x+gap+w<=vw-pad?x+gap:x-gap-w,vw-w-pad),top:clamp(y+gap+h<=vh-pad?y+gap:y-gap-h,vh-h-pad)};
+}
+function openZonePopup(z,event,anchor){
  if(!model||!model.boot.zones.some(v=>v.id===z))return;
- const previous=document.querySelector('#zone-preview-dialog');if(previous?.open)previous.close();previous?.remove();
- const dialog=el('dialog',undefined,'v2-ship-picker v240-zone-preview');
- dialog.id='zone-preview-dialog';dialog.setAttribute('aria-labelledby','zone-preview-title');
- const head=add(dialog,'h3',zoneName(z));head.id='zone-preview-title';
+ closeZonePopup();
+ const dialog=el('dialog',undefined,'v241-zone-preview');
+ dialog.id='zone-preview-dialog';dialog.setAttribute('aria-labelledby','zone-preview-title');dialog.setAttribute('aria-modal','false');
+ const header=add(dialog,'div',undefined,'v241-zone-head');
+ const head=add(header,'h3',zoneName(z));head.id='zone-preview-title';
  const canPlan=model.own.phase==='planning'&&!locked()&&!busy;
- const actions=add(dialog,'div',undefined,'v240-zone-actions');
- const enter=button(actions,canPlan?'Apri comando operativo':'Visualizza zona',()=>{dialog.close();dialog.remove();if(!model||!model.boot.zones.some(v=>v.id===z))return;if(canPlan)openZoneCommand(z);else selectZone(z)},'primary');
- button(actions,'Chiudi',()=>dialog.close(),'sm');
- dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()});
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ const ctrl=new AbortController(),signal=ctrl.signal;
+ const dismiss=(restore=false)=>{ctrl.abort();if(zonePopupCleanup===dismiss)zonePopupCleanup=null;if(dialog.open)dialog.close();dialog.remove();if(restore&&anchor?.isConnected)anchor.focus?.({preventScroll:true});};
+ zonePopupCleanup=dismiss;
+ const close=button(header,'×',()=>dismiss(true),'sm v241-zone-close');close.setAttribute('aria-label','Chiudi popup zona');
+ const actions=add(dialog,'div',undefined,'v241-zone-actions');
+ const enter=button(actions,canPlan?'Apri comando operativo':'Visualizza zona',()=>{dismiss();if(!model||!model.boot.zones.some(v=>v.id===z))return;if(canPlan)openZoneCommand(z);else selectZone(z)},'primary sm');
  document.body.append(dialog);
- try{dialog.showModal();enter.focus({preventScroll:true})}catch(e){dialog.remove();throw e}
+ try{
+  dialog.style.visibility='hidden';dialog.style.left='0px';dialog.style.top='0px';
+  dialog.show();
+  const r=anchor?.getBoundingClientRect(),pointer=event&&event.detail!==0&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY);
+  const x=pointer?event.clientX:r?r.left+r.width/2:innerWidth/2,y=pointer?event.clientY:r?r.bottom:innerHeight/2;
+  const rect=dialog.getBoundingClientRect(),pos=zonePopupPosition(x,y,rect.width,rect.height,document.documentElement.clientWidth,document.documentElement.clientHeight);
+  dialog.style.left=pos.left+'px';dialog.style.top=pos.top+'px';dialog.style.visibility='visible';
+  enter.focus({preventScroll:true});
+  document.addEventListener('pointerdown',e=>{if(!dialog.contains(e.target))dismiss();},{capture:true,signal});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss(true);}},{signal});
+  window.addEventListener('resize',()=>dismiss(),{signal});
+  document.addEventListener('scroll',e=>{if(!dialog.contains(e.target))dismiss();},{capture:true,signal});
+  dialog.addEventListener('close',()=>dismiss(),{once:true,signal});
+ }catch(e){dismiss();throw e}
 }
 function openZoneCommand(z,tab='naval',forceId=''){
  if(!model||!model.boot.zones.some(v=>v.id===z))return;
@@ -1509,7 +1532,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,editingForce};
- const lines=['Mare Nostrum v2.40 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.41 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -1598,7 +1621,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico v2.40',true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico v2.41',true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -1670,7 +1693,8 @@ function rulesView(g){
 }
 
 function render(){
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent='v2.40';$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ closeZonePopup();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent='v2.41';$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
@@ -1998,7 +2022,7 @@ function historyView(g){
 }
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
 function resetLocalSession(){document.querySelector('#zone-command-dialog')?.close();++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
-function logout(){return run(async()=>{
+function logout(){closeZonePopup();return run(async()=>{
  if(dirty&&!confirm('Uscire senza salvare il piano?'))return;
  const old=auth,id=rememberedSessionId;
  let revoked=true,removed=true;

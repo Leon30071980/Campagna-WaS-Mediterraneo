@@ -1,4 +1,7 @@
-# Campagna W@S Mediterraneo — v2.4 (Nhost)
+# Campagna W@S Mediterraneo — v2.41 (Nhost)
+
+## Novità v2.41
+- Popup delle zone: 190 px, non modale, senza oscuramento; vicino al clic con riposizionamento ai bordi. Chiusura con X, Esc o clic esterno; comando operativo e collegamenti diretti TF/aviazione invariati. Solo frontend, nessuna migrazione Nhost.
 
 ## Novità v2.4
 - Autonomia nominale per classe, budget di missione del 60%, raggio di pattugliamento A/R del 30%; la nave con autonomia minore limita la task force. Stime non documentate contrassegnate da *.
