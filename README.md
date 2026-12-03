@@ -1,3 +1,6 @@
+## v2.73 — gestione diretta dei porti dalla mappa
+- Clic su simbolo o etichetta del porto, o sul nome nella tabella: finestra di gestione per i porti propri con capacità PCP occupata/libera, navi assegnate, aggiunta/rimozione e trasferimenti secondo le regole esistenti, aggiornamento dopo modifiche locali e salvataggio del piano. Porti avversari e neutrali: solo nome, zona e fazione; nessuna occupazione o composizione. Piano bloccato in sola lettura. Nessuna modifica Nhost.
+
 ## v2.72 — composizione navale compatta nei porti
 - Le etichette dei porti propri mostrano quantità per tipo (es. 2 BB - 1 CL - 4 DD), includendo le stesse navi assegnate e non affondate del conteggio precedente. Le composizioni lunghe vanno a capo; i porti vuoti mostrano 0 navi. Nessuna composizione per porti nemici o neutrali. Etichette aeroportuali invariate. Nessuna modifica Nhost.
 
