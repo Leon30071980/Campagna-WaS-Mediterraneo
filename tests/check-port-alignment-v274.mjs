@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {historicalClass} from '../js/common/historical-classes.js';
+import {localShipProfile} from '../js/common/local-ship-profiles.js';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const ships=['LITTORIO','VITTORIO VENETO'].map(nome=>({nome,tipo:'BB',cls:''}));
+const profiles=ships.map(u=>localShipProfile(u,historicalClass(u)));
+assert.ok(profiles[0]&&profiles[1]);assert.equal(profiles[0].image,profiles[1].image);assert.equal(profiles[0].length,profiles[1].length);
+assert.ok(html.includes('.v2-port-card .v29-compact-ship{display:grid;grid-template-columns:34px minmax(0,1fr) 126px 76px'));
+assert.ok(html.includes('grid-template-columns:100px minmax(0,1fr)'));
+assert.ok(html.includes('width:100px;height:32px;max-width:none;max-height:none;object-fit:contain'));
+console.log('Port row alignment and Littorio-class profile checks passed');

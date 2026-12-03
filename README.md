@@ -1,3 +1,6 @@
+## v2.74 — allineamento e scala delle sagome nei porti
+- Griglia uniforme nelle schede porto e nella finestra di gestione: sigla, sagoma e nome, stato/capacità e comando di rimozione. Il contenitore grafico delle navi ha dimensioni fisse indipendenti dalla lunghezza del nome; stessa sagoma e stessa scala per le navi della stessa classe. Adattamento per schermi stretti. Nessuna modifica alle immagini, al catalogo o a Nhost.
+
 ## v2.73 — gestione diretta dei porti dalla mappa
 - Clic su simbolo o etichetta del porto, o sul nome nella tabella: finestra di gestione per i porti propri con capacità PCP occupata/libera, navi assegnate, aggiunta/rimozione e trasferimenti secondo le regole esistenti, aggiornamento dopo modifiche locali e salvataggio del piano. Porti avversari e neutrali: solo nome, zona e fazione; nessuna occupazione o composizione. Piano bloccato in sola lettura. Nessuna modifica Nhost.
 
