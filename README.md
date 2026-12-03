@@ -1,3 +1,6 @@
+## v2.76 — mappa senza etichetta al passaggio sul mare
+- Eliminato il tooltip mobile con il nome del settore e il testo duplicato sopra la mappa. Conservati evidenziazione della zona, nomi fissi, selezione, zoom, informazioni su basi, TF, stormi e autonomia. Nessuna modifica Nhost.
+
 ## v2.75 — inserimento multiplo delle navi nei porti
 - Selezione tramite checkbox, mantenuta attraverso la ricerca; riepilogo aggiornato di unità selezionate, PCP impegnati e residui. Selezioni incompatibili disabilitate; possibilità di deselezionare tutto. Un unico pulsante aggiunge tutte le unità in una modifica locale atomica, con validazione delle regole esistenti e salvataggio del piano invariato. Nessuna modifica Nhost.
 
