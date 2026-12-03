@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {portBatchStatus,fitsPortBatch} from '../js/common/strategic-port-batch-v275.js';
+const p=[{name:'a',hull:'a',pcp:10},{name:'b',hull:'b',pcp:4},{name:'c',hull:'c',pcp:2},{name:'a2',hull:'a',pcp:10}];
+assert.deepEqual(portBatchStatus(p,['a','b'],14),{count:2,cost:14,remaining:0,valid:true,canAdd:true});
+assert.equal(portBatchStatus(p,[],14).canAdd,false);
+assert.equal(portBatchStatus(p,['a','b','c'],14).canAdd,false);
+assert.equal(portBatchStatus(p,['a','a2'],30).canAdd,false);
+assert.equal(portBatchStatus(p,['unknown'],14).canAdd,false);
+assert.equal(portBatchStatus(p,['a','a'],14).count,1);
+assert.equal(portBatchStatus(p,['a'],NaN).canAdd,false);
+assert.equal(fitsPortBatch(p,new Set(['a']),'b',14),true);
+assert.equal(fitsPortBatch(p,new Set(['a','b']),'c',14),false);
+assert.equal(fitsPortBatch(p,new Set(['a','b']),'b',14),true);
+assert.equal(fitsPortBatch(p,new Set(['a']),'a2',30),false);
+console.log('Port batch selection checks passed');
