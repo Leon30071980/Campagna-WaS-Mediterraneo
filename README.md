@@ -1,3 +1,6 @@
+## v2.77 — correzione grafica delle schede porto nella vista zone
+- Layout responsive alla larghezza della singola scheda (container query), non alla finestra del browser. Schede affiancate con larghezza minima 400 px dove disponibile; stato e PCP sotto il nome nelle schede strette, pulsante allineato e sagome a dimensione fissa per ciascun layout. Niente spezzatura lettera per lettera; nome completo disponibile al passaggio del mouse. Finestra di gestione ampia invariata. Nessuna modifica Nhost.
+
 ## v2.76 — mappa senza etichetta al passaggio sul mare
 - Eliminato il tooltip mobile con il nome del settore e il testo duplicato sopra la mappa. Conservati evidenziazione della zona, nomi fissi, selezione, zoom, informazioni su basi, TF, stormi e autonomia. Nessuna modifica Nhost.
 
