@@ -1,3 +1,6 @@
+## v2.71 — mappa essenziale
+- Il pannello informativo sotto la carta è temporaneamente disattivato (`SHOW_MAP_FOOTER=false`): istruzioni, diagnostica delle rotte, riepiloghi TF, tabella autonomia, legenda, pulsanti delle zone e nota cartografica. Conservati integralmente carta interattiva, comandi superiori, coni, rotte e gestione operativa. Nessuna modifica Nhost.
+
 ## v2.70 — tre missioni navali
 - Pattugliamento, Intercettazione e Scorta Convoglio sono le sole categorie di missione negli editor e nel riepilogo. Scorta Convoglio ha due modalità: nuovo convoglio principale e aggregazione a una tratta di un convoglio esistente. Conservati i ruoli tecnici `convoglio` e `scorta` nel piano Nhost, i colori delle rotte, le autonomie e gli ingressi in battaglia; nessuna migrazione o conversione dei piani.
 

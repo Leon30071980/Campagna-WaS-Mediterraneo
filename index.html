@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.70</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.71</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -310,7 +310,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.70</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.71</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -444,7 +444,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.70 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.71 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -479,7 +479,7 @@ const port=id=>model.boot.ports.find(p=>p.id===id);
 const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
-const currentVersion=()=>returnOpsActive()?'v2.70':airOpsActive()?'v2.70 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>returnOpsActive()?'v2.71':airOpsActive()?'v2.71 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -565,6 +565,8 @@ function summarizeWings(wings){const counts=new Map();for(const w of wings){cons
 function forceAirSummary(f,wings=draft.wings){return summarizeWings(wings.filter(w=>wingForceId(w)===f.id))}
 
 function transferInRange(origin,dest,u){if(!origin||origin.id===dest.id||origin.owner!==model.row.side)return true;return rangeActive()?evaluateTransfer(origin.id,dest.id,[u]).reachable:origin.zoneId===dest.zoneId||model.boot.zones.find(z=>z.id===origin.zoneId)?.neighbors?.includes(dest.zoneId)}
+// v2.71 — temporarily suppress the auxiliary panel below the strategic map.
+const SHOW_MAP_FOOTER=false;
 let mapRangeForce='',showForceRoutes=true,mapFleetDetail=null,showAllMapPorts=false;
 let mapViewport=null,showAllMapAirports=false,mapAirportRange=null,mapBaseObserver=null;
 let returnPreviewNav=null,returnPreviewAir=null;
@@ -996,7 +998,7 @@ function openAirportDetails(id){
  }else add(dialog,'p','Le assegnazioni di questa base non sono disponibili alla tua fazione.','note');
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v2.70 — directional display of existing discrete zone reach, not a physical range calculation.
+// v2.71 — directional display of existing discrete zone reach, not a physical range calculation.
 function rangeConeGeometry(origin,target){
  if(!origin||!target||![...origin,...target].every(Number.isFinite))return null;
  const [x,y]=origin,dx=target[0]-x,dy=target[1]-y,r=Math.hypot(dx,dy);
@@ -1056,7 +1058,7 @@ function mapView(parent){
  const hoverStatus=add(parent,'div','Passa il mouse sul mare per identificare una zona.','v216-hover-status');
  const m=svg('svg',{viewBox:viewport.join(' '),class:'map v2-strategic-map v2-original-map v252-map',role:'group','aria-label':'Mappa strategica del Mediterraneo con territori, porti e aeroporti'});parent.append(m);
  function setViewport(v){viewport=clampViewport(v,MAP_W,MAP_H);mapViewport=[...viewport];mapZoom=viewport[2]<MAP_W;m.setAttribute('viewBox',viewport.join(' '));zoomText.textContent=Math.round(MAP_W/viewport[2]*100)+'%';tip.setAttribute('visibility','hidden');closeZonePopup();scheduleBaseLayout();}
- add(parent,'small','Rotella: zoom verso il puntatore (100–500%). Tasto sinistro o centrale premuto: trascina la carta. Clic breve: seleziona.','note');
+ if(SHOW_MAP_FOOTER)add(parent,'small','Rotella: zoom verso il puntatore (100–500%). Tasto sinistro o centrale premuto: trascina la carta. Clic breve: seleziona.','note');
  const visible=(x,y)=>x>=view[0]&&x<=view[0]+view[2]&&y>=view[1]&&y<=view[1]+view[3];
  const accessible=(g,fn)=>{g.onclick=fn;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}};
  const title=(g,s)=>{const t=svg('title');t.textContent=s;g.append(t)};
@@ -1072,7 +1074,7 @@ function mapView(parent){
  if(mapSeaBorders)m.append(svg('image',{href:mapSeaBorders,x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none','aria-hidden':'true'}));
  }
 
- // v2.70: range overlays and model labels are below names, routes and counters; never capture input.
+ // v2.71: range overlays and model labels are below names, routes and counters; never capture input.
  const rangeConeLabels=[],coneHoverBoxes=[],coneLabelLayer=svg('g',{class:'v261-range-cone-labels','pointer-events':'none','aria-hidden':'true'});
  if(rf||rangeUnit){
  const defs=svg('defs'),layer=svg('g',{class:'v256-range-layer','pointer-events':'none','aria-hidden':'true'});
@@ -1289,7 +1291,7 @@ function mapView(parent){
  routeReport.push({f,data});
  }catch(err){routeReport.push({f,error:err.message})}
  }
- // v2.70 — own land-based aircraft: airport to their actual operational counter/sector.
+ // v2.71 — own land-based aircraft: airport to their actual operational counter/sector.
  // Carrier-based aircraft are already represented by their task force and must not generate airport routes.
  const airOriginGroups=new Map();
  for(const w of draft.wings){
@@ -1319,6 +1321,7 @@ function mapView(parent){
  airRoutes.append(g);airRoutesDrawn++;
  }
  layer.append(airRoutes,routeLabels);
+ if(SHOW_MAP_FOOTER){
  const report=add(parent,'div',undefined,'v28-route-report');
  add(report,'small','Frecce aeree blu petrolio tratteggiate: '+airRoutesDrawn+' collegamenti da aeroporti propri direttamente alla sezione degli stormi. Gli imbarcati seguono la TF.','note');
  if(model.boot.messinaProtocol!=='messina-v1')add(report,'p','Rotte dei convogli: matrice precedente. Installare la migrazione 094 per attivare i percorsi brevi via Messina.','note');
@@ -1328,6 +1331,8 @@ function mapView(parent){
  for(const r of routeReport){const row=add(report,'div',undefined,'v28-route-row');const f=r.f;add(row,'span',f.name+' · '+missionLabel(f.mission),'v28-route-kind '+(f.mission==='scorta'?'escort':f.mission==='convoglio'?'convoy':'other'));if(r.error)add(row,'span','Non disegnata: '+r.error,'note');else {add(row,'span',(port(f.portId)?.name||f.portId)+' → '+r.data.destination+' · '+f.shipIds.length+' navi'+(r.data.convoy?' · Convoglio '+r.data.convoy:''));if(r.data.originErrors.length)add(row,'small','Frecce parziali: '+r.data.originErrors.join(' · '),'note');if(r.data.layoutFallback)add(row,'small','Rotta marittima mantenuta: possibile passaggio sotto un riquadro.','note');if(r.data.transitError)add(row,'small','Rotta convoglio non disegnata: '+r.data.transitError,'note');else if(!r.data.exact)add(row,'small','Tracciato cartografico indicativo: sequenza operativa '+r.data.sequence.map(zoneName).join(' → '),'note');button(row,'Evidenzia',()=>{mapRangeForce=f.id;mapZoom=false;showForceRoutes=true;render()},'sm')}}
  if(rf)button(report,'Azzera evidenziazione',()=>{mapRangeForce='';mapZoom=false;render()},'sm');
  }
+ }
+ if(SHOW_MAP_FOOTER){
  if(rf&&navalCones.length){const d=add(parent,'details',undefined,'v261-naval-range-details');add(d,'summary','Autonomia navale · elenco completo per porto e settore');table(d,['Partenza','Settore','Distanza totale','TF raggiungibile','Navi da questo porto'],navalCones.map(c=>[port(c.portId)?.name||c.portId,zoneName(c.zoneId),c.required+' NM',c.count+' / '+c.total,c.units.map(u=>u.nome).join(' · ')]));}
  // The roster remains complete even if the sea chart cannot accommodate all counters.
  const roster=add(parent,'div',undefined,'v232-map-roster');
@@ -1342,6 +1347,7 @@ function mapView(parent){
  }
  const legend=add(parent,'div',undefined,'v2-map-legend');for(const [cls,t]of [['axis','Asse · '+(model.row.side==='axis'?'propri':'nemici')],['allies','Alleati · '+(model.row.side==='allies'?'propri':'nemici')],['neutral','Neutrali'],['repair','Nave propria danneggiata'],['route','Scorta Convoglio · principale'],['escort','Scorta Convoglio · tratta'],['other','Pattugliamento'],['intercept','Intercettazione'],['air','Stormi aerei propri']]){const n=add(legend,'span');add(n,'i',undefined,'v2-dot '+cls);add(n,'span',t)}
  const list=add(parent,'div',undefined,'v2-zone-list');for(const z of zs){const f=draft.forces.filter(f=>forceZones(f).includes(z.id)).length,w=draft.wings.filter(w=>wingZones(w).includes(z.id)).length;const b=add(list,'button',zoneName(z.id)+' · TF '+f+' / Stormi '+w,'btn sm'+(zone===z.id?' primary':''));b.type='button';b.onclick=e=>{try{openZonePopup(z.id,e,b)}catch(err){notify(err.message,true)}};b.style.borderLeft='3px solid #8798a3'}
+ }
  // A single pointer handler checks the real sea mask, so hovering land cannot select a sector.
  const tip=svg('g',{class:'v216-hover-tooltip',visibility:'hidden','pointer-events':'none','aria-hidden':'true'}),tipBg=svg('rect',{rx:5,height:26}),tipText=svg('text',{x:10,y:18});
  tip.append(tipBg,tipText);m.append(tip);
@@ -1402,7 +1408,7 @@ function mapView(parent){
  m.addEventListener('pointerleave',e=>{if(drag&&!drag.active)stopDrag(e);showHover('')});
  m.addEventListener('pointercancel',()=>showHover(''));
  drawBaseLayer();scheduleBaseLayout();if(typeof ResizeObserver==='function'){mapBaseObserver=new ResizeObserver(()=>scheduleBaseLayout());mapBaseObserver.observe(m)}
- add(parent,'small','Carta originale fornita dal giocatore. I colori territoriali sono una rappresentazione strategica approssimata per stagione; le fazioni dei porti sono quelle del server. I conteggi indicano le navi proprie assegnate alla base, incluse task force e riparazioni. Nessun conteggio avversario. Aeroporti: posizioni indicative sulla carta, capacità pubblica e occupazione solo delle basi proprie. Cerchio con ancora = porto; quadrato con aereo = aeroporto. Per impostazione predefinita si mostrano soltanto i nomi delle basi della propria fazione. Le due opzioni mostrano indipendentemente tutti i nomi dei porti e degli aeroporti. In zone affollate restano i simboli cliccabili; ingrandisci per vedere più etichette. Riquadri TF, aviazione e simboli delle rotte mantengono le dimensioni della vista d’insieme durante lo zoom.');
+ if(SHOW_MAP_FOOTER)add(parent,'small','Carta originale fornita dal giocatore. I colori territoriali sono una rappresentazione strategica approssimata per stagione; le fazioni dei porti sono quelle del server. I conteggi indicano le navi proprie assegnate alla base, incluse task force e riparazioni. Nessun conteggio avversario. Aeroporti: posizioni indicative sulla carta, capacità pubblica e occupazione solo delle basi proprie. Cerchio con ancora = porto; quadrato con aereo = aeroporto. Per impostazione predefinita si mostrano soltanto i nomi delle basi della propria fazione. Le due opzioni mostrano indipendentemente tutti i nomi dei porti e degli aeroporti. In zone affollate restano i simboli cliccabili; ingrandisci per vedere più etichette. Riquadri TF, aviazione e simboli delle rotte mantengono le dimensioni della vista d’insieme durante lo zoom.');
 }
 function mapFleetDetails(parent,forces){
  const visibleForces=mapFleetDetail==='*'?forces:forces.filter(f=>f.id===mapFleetDetail);
@@ -2004,7 +2010,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.70 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.71 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2093,7 +2099,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.70':'v2.50'),true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.71':'v2.50'),true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
