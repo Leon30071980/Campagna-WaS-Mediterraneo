@@ -1,3 +1,6 @@
+## v2.80 — popup grafico delle basi
+- Tooltip SVG personalizzato con lo stesso carattere, colore della fazione e bordo delle etichette permanenti. Dimensioni costanti allo zoom, posizione adattata ai bordi e nessuna interferenza con i clic. Basi vuote e non proprie mostrano soltanto il nome; le basi proprie occupate mostrano anche la composizione o gli slot. Nessun popup di settore marittimo. Nessuna modifica Nhost.
+
 ## v2.79 — etichette soltanto per basi occupate
 - Per default i porti propri senza navi e gli aeroporti propri senza stormi terrestri hanno soltanto l'icona; il nome appare al passaggio del mouse. Basi non proprie: icone e nome al passaggio, nessuna inferenza sull'occupazione. I flag «Mostra tutti» ripristinano esplicitamente le etichette di tutte le basi della categoria. Clic e gestione invariati. Nessuna modifica Nhost.
 
