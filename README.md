@@ -1,3 +1,6 @@
+## v2.69 — etichette di porti e aeroporti
+- Nomi delle sole basi della propria fazione per impostazione predefinita; due checkbox indipendenti «Mostra tutti i porti» e «Mostra tutti gli aeroporti». Simboli pubblici e dettagli al passaggio del mouse restano disponibili, senza esporre occupazione avversaria. Le rotte e i coni aerei non dipendono più dal filtro etichette. Nessuna modifica Nhost.
+
 ## v2.68 — sei zone operative (Nhost 097)
 - Mar di Sardegna accorpato al Mediterraneo Occidentale; Mar di Sicilia e Mar Ionio accorpati nel Mediterraneo Centrale (ID interno ionio). Sei poligoni, sette collegamenti, 41 porti, 29 aeroporti. Matrici navali e 1640 rotte corrispondenti alla migrazione 097 confermata; politica MIN per le distanze operative delle aree accorpate. Le vecchie definizioni restano nel repository per i test e la compatibilità storica, non sono usate per la mappa operativa. Richiede Nhost 097.
 
