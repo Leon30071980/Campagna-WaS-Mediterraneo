@@ -1,3 +1,6 @@
+## v2.68 — sei zone operative (Nhost 097)
+- Mar di Sardegna accorpato al Mediterraneo Occidentale; Mar di Sicilia e Mar Ionio accorpati nel Mediterraneo Centrale (ID interno ionio). Sei poligoni, sette collegamenti, 41 porti, 29 aeroporti. Matrici navali e 1640 rotte corrispondenti alla migrazione 097 confermata; politica MIN per le distanze operative delle aree accorpate. Le vecchie definizioni restano nel repository per i test e la compatibilità storica, non sono usate per la mappa operativa. Richiede Nhost 097.
+
 ## v2.67 — rotta unica del convoglio
 - La rotta viola tratteggiata conserva il percorso marittimo calcolato tra i porti, senza deviazioni attorno ai riquadri. Ogni riquadro di passaggio è ancorato alla propria rotta, preferibilmente vicino al centro del settore; in caso di spazio insufficiente usa un collegamento grafico breve. I rinforzi da altri porti raggiungono il porto di partenza del convoglio, senza duplicare la tratta offshore. Le TF non convoglio mantengono il layout allineato. Nessuna modifica alle regole o a Nhost.
 
@@ -57,7 +60,7 @@
 - Raggio operativo per modello, base fisica distinta da settore operativo, distanze di riferimento dal server, 4 stormi terrestri per TF (imbarcati esclusi), avvistamento graduato, estrazione indipendenti D6 4+ server-side. Possibilità di scegliere base e riallocare stormi esistenti senza cancellarli.
 - Valori iniziali di bilanciamento, non raggi storici misurati. Migrazione e verifica Nhost tramite pacchetto amministrativo 095 fornito al proprietario; nessun admin secret in repository.
 
-# Campagna W@S Mediterraneo — v2.67 (Nhost)
+# Campagna W@S Mediterraneo — v2.68 (Nhost)
 
 ## Novità v2.50
 - Ripristinato il piccolo popup non modale vicino al clic sulle zone di mare, sui nomi delle zone e nella lista zone, con apertura esplicita del comando operativo. Restano invariati i collegamenti diretti ai dettagli TF e alla gestione aviazione, nonché i riquadri della v2.49. Nessuna modifica Nhost.

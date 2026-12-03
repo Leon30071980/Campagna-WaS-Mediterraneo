@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.67</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.68</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -310,7 +310,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.67</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.68</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -330,7 +330,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 <div id="status" class="nhost-info v2-status" role="status" aria-live="polite"></div>
 <dialog id="dlg"><div class="dbody"><h3 id="dlg-t"></h3><div class="note" id="dlg-m"></div></div><div class="dfoot"><button class="btn primary" id="dlg-ok">Chiudi</button></div></dialog>
 <script type="module">
-import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js';
+import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v268.js?v=2.68';
 import {tacticalScale,scaledTacticalBox,tacticalTransform,scaledDash} from './js/common/strategic-tactical-scale-v255.js?v=2.55';
 import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strategic-base-labels-v254.js?v=2.54';
 import {AIRPORT_MAP,clampViewport,zoomViewport,panViewport,airportPublicSummary} from './js/common/strategic-map-controls-v252.js?v=2.52';
@@ -348,10 +348,10 @@ import {HEADER_AXIS} from './js/axis/header.js';
 import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
-import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes} from './js/common/strategic-range-v245.js';
-import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js';
-import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v244.js';
-import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v260.js?v=2.60';
+import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes} from './js/common/strategic-range-v268.js?v=2.68';
+import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v268.js?v=2.68';
+import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v268.js?v=2.68';
+import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v268.js?v=2.68';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
@@ -442,7 +442,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.67 (otto zone). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.68 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -477,7 +477,7 @@ const port=id=>model.boot.ports.find(p=>p.id===id);
 const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
-const currentVersion=()=>returnOpsActive()?'v2.67':airOpsActive()?'v2.67 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>returnOpsActive()?'v2.68':airOpsActive()?'v2.68 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -535,8 +535,8 @@ function fillLandWings(fields,wings=draft.wings,random=Math.random,idFactory=()=
  }return {wings:out,added};
 }
 
-const LEGACY_ZONE_NAMES=Object.freeze({centrale:'Mediterraneo Centrale (storico)',baleari:'Mare delle Baleari',ligure:'Mar Ligure','africa-ovest':'Costa nordafricana occidentale',sicilia:'Canale di Sicilia',ionio:'Mar Ionio',libia:'Mar Libico',creta:'Mar di Creta'});
-const DISPLAY_ZONE_NAMES=Object.freeze({"occidente":"Mediterraneo Occidentale","sardegna":"Mar di Sardegna","tirreno":"Mar Tirreno","sicilia":"Mar di Sicilia","ionio":"Mar Ionio","adriatico":"Mar Adriatico","egeo":"Mar Egeo","levante":"Mediterraneo Orientale"});
+const LEGACY_ZONE_NAMES=Object.freeze({sardegna:'Mar di Sardegna (storico)',centrale:'Mediterraneo Centrale (storico)',baleari:'Mare delle Baleari',ligure:'Mar Ligure','africa-ovest':'Costa nordafricana occidentale',sicilia:'Canale di Sicilia',ionio:'Mar Ionio',libia:'Mar Libico',creta:'Mar di Creta'});
+const DISPLAY_ZONE_NAMES=Object.freeze({"occidente":"Mediterraneo Occidentale","tirreno":"Mar Tirreno","ionio":"Mediterraneo Centrale","adriatico":"Mar Adriatico","egeo":"Mar Egeo","levante":"Mediterraneo Orientale"});
 const zoneName=id=>DISPLAY_ZONE_NAMES[id]||ZONES.find(z=>z.id===id)?.name||LEGACY_ZONE_NAMES[id]||id;
 const ship=n=>ownShips().find(u=>u.nome===n);
 const rule=u=>{const type=String(u?.tipo||'').trim().toUpperCase();return model.boot.unitRules.find(r=>r.typeId===(type==='BB'&&u?.refitted===true?'BB2':type))};
@@ -645,8 +645,8 @@ function forceMapPlans(){
 
 // v2.40 — one coloured operational counter per own formation, not one aggregate per sea.
 const MAP_MISSIONS=Object.freeze({convoglio:{label:'Convoglio',color:'#7928a8',arrow:'convoy'},scorta:{label:'Scorta di settore',color:'#d65408',arrow:'escort'},pattugliamento:{label:'Pattugliamento',color:'#007d87',arrow:'other'},intercettazione:{label:'Intercettazione',color:'#b53636',arrow:'intercept'}});
-const MAP_NAME_POS={"occidente":[245,305],"sardegna":[435,266],"tirreno":[568,235],"sicilia":[590,452],"ionio":[752,439],"adriatico":[690,184],"egeo":[908,306],"levante":[1073,477]};
-const MAP_CARD_POS={"occidente":[263,326],"sardegna":[435,297],"tirreno":[551,286],"sicilia":[586,418],"ionio":[752,404],"adriatico":[690,219],"egeo":[908,339],"levante":[1073,515]};
+const MAP_NAME_POS={"occidente":[325,305],"tirreno":[568,235],"ionio":[690,439],"adriatico":[690,184],"egeo":[908,306],"levante":[1073,477]};
+const MAP_CARD_POS={"occidente":[340,326],"tirreno":[551,286],"ionio":[690,404],"adriatico":[690,219],"egeo":[908,339],"levante":[1073,515]};
 const mapMission=f=>MAP_MISSIONS[f.mission]||{label:f.mission,color:'#647584',arrow:'other'};
 const boxOverlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 function mapForceZone(f){return convoyDisplayZone(f.mission,forceZones(f),f.mission==='convoglio'?(port(f.destinationId)?.zoneId||f.zoneId):f.zoneId||port(f.portId)?.zoneId)}
@@ -658,7 +658,7 @@ function mapForceComposition(f){
 function mapAirSummary(id,wings=draft.wings){const list=wings.filter(w=>!wingForceId(w)&&wingZones(w).includes(id));return {...summarizeWings(list),types:mapAircraftTypes(list)}}
 function mapAirFallbackBox(id){
  const [x,y]=MAP_NAME_POS[id]||MAP_ZONES[id],wide=zoneName(id).startsWith('Mediterraneo');
- const lines=mapAirLines(mapAirSummary(id));const w=Math.min(145,Math.max(68,...lines.map(v=>v.length*5.1+22)));return {x:x-w/2,y:y+(wide||id==='sardegna'?25:8),w,h:Math.max(19,5+lines.length*11)};
+ const lines=mapAirLines(mapAirSummary(id));const w=Math.min(145,Math.max(68,...lines.map(v=>v.length*5.1+22)));return {x:x-w/2,y:y+(wide?25:8),w,h:Math.max(19,5+lines.length*11)};
 }
 // v2.47 — map labels show counts by aircraft role, never individual model names.
 function mapAircraftTypes(wings,catalog=model.own.catalog_aircraft||[]){
@@ -679,7 +679,7 @@ function mapForceCounter(f,wings,sector=null){
 function mapAirLines(summary){return compactCounterLines(summary.types||[],21);}
 function layoutMapCounters(router,forces,wings,transitPaths=[],convoyRoutes=new Map()){
  const used=Object.values(MAP_PORTS).map(([x,y])=>({x:x-10,y:y-10,w:20,h:20})),cards=[],air=[],omitted=[],sectorCentres=seaSectorCentres(router.pts,router.zones);
- for(const [id,[x,y]]of Object.entries(MAP_NAME_POS)){const wide=zoneName(id).startsWith('Mediterraneo'),twoLines=wide||id==='sardegna';used.push({x:x-(wide?67:54),y:y-20,w:wide?134:108,h:twoLines?43:25});
+ for(const [id,[x,y]]of Object.entries(MAP_NAME_POS)){const wide=zoneName(id).startsWith('Mediterraneo'),twoLines=wide;used.push({x:x-(wide?67:54),y:y-20,w:wide?134:108,h:twoLines?43:25});
  if(mapAirSummary(id,wings).count){const b=mapAirFallbackBox(id);used.push({x:b.x-3,y:b.y-2,w:b.w+6,h:b.h+4})}
  }
  const fits=(b,id)=>b.x>=3&&b.y>=3&&b.x+b.w<=MAP_W-3&&b.y+b.h<=MAP_H-3&&visualZone([b.x+b.w/2,b.y+b.h/2])===id&&router.wet([b.x+b.w/2,b.y+b.h/2]);
@@ -848,11 +848,12 @@ function sharedSeaEdges(zones,polygon){
 // Operational polygons, hit testing, adjacency and route calculations are unchanged.
 function visibleMaritimeEdge(e){
  const pair=[...e.zones].sort().join('|'),yMin=Math.min(e.a[1],e.b[1]),yMax=Math.max(e.a[1],e.b[1]),xMin=Math.min(e.a[0],e.b[0]),xMax=Math.max(e.a[0],e.b[0]);
- if(pair==='adriatico|tirreno'||pair==='adriatico|egeo'||pair==='ionio|tirreno')return false;
+ if(pair==='adriatico|tirreno'||pair==='adriatico|egeo')return false;
+ if(pair==='ionio|tirreno')return xMax<=650&&yMin>=334;
  // Restore the France–Corsica crossing and the Bonifacio passage; omit only the marked Corsican coastal spur.
- if(pair==='sardegna|tirreno')return !(xMin===475&&xMax===484&&yMin===194&&yMax===222);
+ if(pair==='occidente|tirreno')return !(xMin===475&&xMax===484&&yMin===194&&yMax===222);
  // Keep the crossing towards Tunisia, not the long artificial line hugging its coast.
- if(pair==='sardegna|sicilia')return yMax<=372;
+ if(pair==='ionio|occidente')return yMax<=372;
  // Keep the Otranto crossing only, not the line across the Italian heel / Gulf of Taranto.
  if(pair==='adriatico|ionio')return xMin>=725&&yMin>=220;
  // Remove the near-coast outline south of Crete and the marked spur near Rhodes.
@@ -876,7 +877,7 @@ function buildDisplayZones(sea,W,H,zones,polygon,contains,edges){
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)barrier[(y+dy)*W+x+dx]=1;
  }}
  const labels=base.slice(),seen=new Uint8Array(n),q=new Int32Array(n),adjusted=[];
- const allowed=new Set(['sardegna>sicilia','tirreno>ionio','adriatico>ionio']);
+ const allowed=new Set(['occidente>ionio','tirreno>ionio','adriatico>ionio']);
  const neighbors=i=>[i%W>0?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W].filter(j=>j>=0&&j<n);
  for(let i=0;i<n;i++){if(!sea[i]||seen[i]||barrier[i])continue;
  let head=0,tail=0;const counts=new Int32Array(ids.length);seen[i]=1;q[tail++]=i;
@@ -987,13 +988,13 @@ function openAirportDetails(id){
  const detail=add(dialog,'div');function update(){detail.replaceChildren();const u=available.find(v=>v.nome===pick.value);if(!u)return;table(detail,['Zona','Distanza','Raggiungibile'],ZONES.map(z=>[zoneName(z.id),airDistance(id,z.id)+' km',airReach(u,f,z.id)?'Sì':'No']));}
  pick.onchange=update;update();
  button(r,'Evidenzia sulla mappa',()=>{if(!available.some(u=>u.nome===pick.value))throw Error('Selezionare modello');mapAirportRange={baseId:id,typeId:pick.value};dialog.close();render()},'primary sm',!available.length);
- add(dialog,'small','Raggiungibilità dei punti operativi delle 8 zone secondo Nhost 095. Nessun cerchio in scala cartografica.','note');
+ add(dialog,'small','Raggiungibilità delle 6 zone secondo Nhost 097 (distanza minima delle zone accorpate). Nessun cerchio in scala cartografica.','note');
  }
  if(!locked()&&!busy){const sectors=[...new Set([f.zoneId,...members.map(w=>w.zoneId)])];const selectRow=add(dialog,'div',undefined,'row'),pick=select(selectRow,'Settore da gestire',sectors.map(z=>[z,zoneName(z)]),f.zoneId);button(selectRow,'Apri supporto aereo',()=>{dialog.close();openZoneCommand(pick.value,'air')},'primary sm');}
  }else add(dialog,'p','Le assegnazioni di questa base non sono disponibili alla tua fazione.','note');
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v2.67 — directional display of existing discrete zone reach, not a physical range calculation.
+// v2.68 — directional display of existing discrete zone reach, not a physical range calculation.
 function rangeConeGeometry(origin,target){
  if(!origin||!target||![...origin,...target].every(Number.isFinite))return null;
  const [x,y]=origin,dx=target[0]-x,dy=target[1]-y,r=Math.hypot(dx,dy);
@@ -1069,7 +1070,7 @@ function mapView(parent){
  if(mapSeaBorders)m.append(svg('image',{href:mapSeaBorders,x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none','aria-hidden':'true'}));
  }
 
- // v2.67: range overlays and model labels are below names, routes and counters; never capture input.
+ // v2.68: range overlays and model labels are below names, routes and counters; never capture input.
  const rangeConeLabels=[],coneHoverBoxes=[],coneLabelLayer=svg('g',{class:'v261-range-cone-labels','pointer-events':'none','aria-hidden':'true'});
  if(rf||rangeUnit){
  const defs=svg('defs'),layer=svg('g',{class:'v256-range-layer','pointer-events':'none','aria-hidden':'true'});
@@ -1103,8 +1104,8 @@ function mapView(parent){
  const unitLayer=svg('g');m.append(unitLayer);
  const centers=[],tacticalCards=[],tacticalLabels=[],routeStrokes=[],assemblyRoutes=[],airSectionRoutes=[];
  for(const z of zs){
- const [x,y]=MAP_NAME_POS[z.id],name=zoneName(z.id),lines=name.startsWith('Mediterraneo ')?name.split(' '):z.id==='sardegna'?['Mar di','Sardegna']:[name];
- const small=['adriatico','egeo','sardegna'].includes(z.id),lineH=small?16:19,nameW=Math.max(...lines.map(s=>s.length))*(small?8:9)+12;
+ const [x,y]=MAP_NAME_POS[z.id],name=zoneName(z.id),lines=name.startsWith('Mediterraneo ')?name.split(' '):[name];
+ const small=['adriatico','egeo'].includes(z.id),lineH=small?16:19,nameW=Math.max(...lines.map(s=>s.length))*(small?8:9)+12;
  if(!visible(x,y))continue;
  const g=svg('g',{role:'button',tabindex:'0',class:'v219-name-button v2-zone-marker','data-hover-zone':z.id,'aria-label':name,'aria-pressed':String(zone===z.id)});
  g.append(svg('rect',{x:x-nameW/2,y:y-19,width:nameW,height:lines.length*lineH+5,fill:'transparent','pointer-events':'all'}));
@@ -1286,7 +1287,7 @@ function mapView(parent){
  routeReport.push({f,data});
  }catch(err){routeReport.push({f,error:err.message})}
  }
- // v2.67 — own land-based aircraft: airport to their actual operational counter/sector.
+ // v2.68 — own land-based aircraft: airport to their actual operational counter/sector.
  // Carrier-based aircraft are already represented by their task force and must not generate airport routes.
  const airOriginGroups=new Map();
  if(showMapAirports)for(const w of draft.wings){
@@ -2001,14 +2002,14 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.67 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.68 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
  await load();
  lines.push('Fazione: '+sides[model.row.side]+' · '+SEASONS[turn()]+' · '+phases[model.own.phase]);
- check('Cartografia originale e maschera delle zone disponibili',Boolean(mapRaster&&mapSeaMask&&mapDisplayZones&&mapZoneImages.size===8&&!mapError));
- check('8 zone e 41 porti',model.boot.zones.length===8&&model.boot.ports.length===41);
+ check('Cartografia originale e maschera delle zone disponibili',Boolean(mapRaster&&mapSeaMask&&mapDisplayZones&&mapZoneImages.size===6&&!mapError));
+ check('6 zone e 41 porti',model.boot.zones.length===6&&model.boot.ports.length===41);
  check('Cataloghi e piano privato disponibili',Array.isArray(model.own.catalog_ships)&&Array.isArray(model.own.catalog_aircraft)&&Array.isArray(draft.stations)&&Array.isArray(draft.forces)&&Array.isArray(draft.wings));
  for(const [name,actual,expected]of [['Riparazioni',model.own.repairProtocol,'mandatory-port-v1'],['Cataloghi',model.own.catalogProtocol,'catalog-v1'],['Portaerei',model.own.carrierProtocol,'carrier-v1'],['Storico',model.score?.historyProtocol,'season-reports-v1'],['Gestione',model.own.management?.protocol,'management-v1']])check('Protocollo '+name,actual===expected);
  check('Conteggi navali solo per porti propri',model.boot.ports.every(p=>p.owner===model.row.side||ownPortShipCount(p)===null));
@@ -2090,7 +2091,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.67':'v2.50'),true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.68':'v2.50'),true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -2103,7 +2104,7 @@ function rulesView(g){
  table(p,['Turno','Stagione'],SEASONS.map((s,i)=>[i+1,s]));
  });
  chapter('2','Mappa e porti',p=>{
- bullets(p,['Le 8 zone marittime (Occidentale, Sardegna, Tirreno, Sicilia, Ionio, Adriatico, Egeo, Orientale) definiscono le operazioni. Il budget è il 60% dell’autonomia, il raggio A/R il 30%. Per il pattugliamento le nuove distanze porto-zona sono stime prudenziali sulla carta marina (90° percentile, arrotondato a 25 NM); le distanze porto-porto restano invariate. Per ogni gruppo di provenienza della task force vale il limite della nave meno autonoma; ogni gruppo deve poter completare la missione dalla propria base.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
+ bullets(p,['Le 6 zone marittime (Occidentale, Tirreno, Centrale, Adriatico, Egeo, Orientale) definiscono le operazioni. Il budget è il 60% dell’autonomia, il raggio A/R il 30%. Per il pattugliamento si utilizza la distanza minore delle zone originarie accorpate; le distanze porto-porto restano invariate. Per ogni gruppo di provenienza della task force vale il limite della nave meno autonoma; ogni gruppo deve poter completare la missione dalla propria base.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
  const zs=model.boot.zones||[];table(p,['Zona','Zone adiacenti'],zs.map(z=>[zoneName(z.id),(z.neighbors||[]).map(zoneName).join(' · ')]));
  const ports=model.boot.ports||[];table(p,['Porto','Zona','Controllo attuale','PCP','PR','Grado ancoraggio','Grado cantiere'],ports.map(v=>[v.name,zoneName(v.zoneId),portFactionBadge(v),v.pcp,v.pr,v.anchorGrade,v.repairGrade]));
  });
@@ -2166,7 +2167,7 @@ function rulesView(g){
 function render(){
  mapBaseObserver?.disconnect();mapBaseObserver=null;
  closeZonePopup();
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=currentVersion();$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=currentVersion();$('staging-notice').textContent='Mare Nostrum · 6 zone · 29 aeroporti · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
