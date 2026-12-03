@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {portShipSummary,compactPortLines} from '../js/common/strategic-port-composition-v272.js';
+import {layoutBaseMarkers} from '../js/common/strategic-base-labels-v272.js';
+const p={id:'a',owner:'axis'}, types={a:'DD',b:'BB',c:'DD',d:'CL',e:'BB',f:'DD',g:'DD',h:'DD',i:'CA',j:'CV'};
+const stations=Object.keys(types).map(ship=>({ship,portId:ship==='j'?'b':'a'}));
+const get=s=>({tipo:types[s]}),hull=s=>s,lost=new Set(['i','h']);
+const summary=portShipSummary(p,'axis',stations,lost,hull,get);
+assert.deepEqual(summary,{count:7,parts:['2 BB','1 CL','4 DD']});
+assert.equal(portShipSummary(p,'allies',stations,lost,hull,get),null);
+assert.deepEqual(portShipSummary({...p,id:'c'},'axis',stations,lost,hull,get),{count:0,parts:[]});
+assert.deepEqual(compactPortLines(summary.parts),['2 BB - 1 CL - 4 DD']);
+assert.deepEqual(compactPortLines([]),['0 navi']);
+const parts=['2 BB','1 CV','4 CA','5 CL','12 DD','3 SUB'];
+const lines=compactPortLines(parts);assert.equal(lines.join(' - '),parts.join(' - '));assert.ok(lines.every(s=>s.length<=24));
+const placed=layoutBaseMarkers([{id:'a',x:200,y:200,showLabel:true,priority:1,labelWidth:120,subtitle:lines.join(' - '),subtitleLines:lines}],[],500,400);
+assert.equal(placed[0].labelBox.h,32+11*(lines.length-1));
+const airport=layoutBaseMarkers([{id:'b',x:200,y:200,showLabel:true,priority:1,labelWidth:100,subtitle:'2/4 slot'}],[],500,400);assert.equal(airport[0].labelBox.h,32);
+console.log('Port composition checks passed');

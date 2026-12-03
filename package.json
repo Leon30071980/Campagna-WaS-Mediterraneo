@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.71.0",
+  "version": "2.72.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,6 +17,7 @@
     "test:convoy-route": "node tests/check-convoy-route-v267.mjs",
     "test:six-zones": "node tests/check-six-zones-v268.mjs",
     "test:base-label-filter": "node tests/check-base-label-filter-v269.mjs",
-    "test:naval-missions": "node tests/check-naval-missions-v270.mjs"
+    "test:naval-missions": "node tests/check-naval-missions-v270.mjs",
+    "test:port-composition": "node tests/check-port-composition-v272.mjs"
   }
 }

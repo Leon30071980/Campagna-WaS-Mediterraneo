@@ -1,3 +1,6 @@
+## v2.72 — composizione navale compatta nei porti
+- Le etichette dei porti propri mostrano quantità per tipo (es. 2 BB - 1 CL - 4 DD), includendo le stesse navi assegnate e non affondate del conteggio precedente. Le composizioni lunghe vanno a capo; i porti vuoti mostrano 0 navi. Nessuna composizione per porti nemici o neutrali. Etichette aeroportuali invariate. Nessuna modifica Nhost.
+
 ## v2.71 — mappa essenziale
 - Il pannello informativo sotto la carta è temporaneamente disattivato (`SHOW_MAP_FOOTER=false`): istruzioni, diagnostica delle rotte, riepiloghi TF, tabella autonomia, legenda, pulsanti delle zone e nota cartografica. Conservati integralmente carta interattiva, comandi superiori, coni, rotte e gestione operativa. Nessuna modifica Nhost.
 
