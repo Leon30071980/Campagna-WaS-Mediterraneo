@@ -1,3 +1,6 @@
+## v2.79 — etichette soltanto per basi occupate
+- Per default i porti propri senza navi e gli aeroporti propri senza stormi terrestri hanno soltanto l'icona; il nome appare al passaggio del mouse. Basi non proprie: icone e nome al passaggio, nessuna inferenza sull'occupazione. I flag «Mostra tutti» ripristinano esplicitamente le etichette di tutte le basi della categoria. Clic e gestione invariati. Nessuna modifica Nhost.
+
 ## v2.78 — classe e dettagli laterali nelle schede porto
 - Stato, PCP e Hull tornano a lato del nome; classe storica sotto il nome nella stessa colonna. Righe compatte con sagome fisse, pulsanti allineati e fallback su due righe solo nelle schede molto strette. Ordinamento naviglio e selettore per tipo, PCP decrescenti, Hull massimo decrescente, classe e nome. Nessuna modifica Nhost.
 

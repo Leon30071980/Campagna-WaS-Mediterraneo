@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.78.0",
+  "version": "2.79.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
     "test:port-alignment": "node tests/check-port-alignment-v274.mjs",
     "test:port-batch": "node tests/check-port-batch-v275.mjs",
     "test:port-responsive": "node tests/check-port-responsive-v277.mjs",
-    "test:port-order": "node tests/check-port-order-v278.mjs"
+    "test:port-order": "node tests/check-port-order-v278.mjs",
+    "test:occupied-base-labels": "node tests/check-occupied-base-labels-v279.mjs"
   }
 }
