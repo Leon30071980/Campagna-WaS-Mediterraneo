@@ -1,3 +1,6 @@
+## v2.70 — tre missioni navali
+- Pattugliamento, Intercettazione e Scorta Convoglio sono le sole categorie di missione negli editor e nel riepilogo. Scorta Convoglio ha due modalità: nuovo convoglio principale e aggregazione a una tratta di un convoglio esistente. Conservati i ruoli tecnici `convoglio` e `scorta` nel piano Nhost, i colori delle rotte, le autonomie e gli ingressi in battaglia; nessuna migrazione o conversione dei piani.
+
 ## v2.69 — etichette di porti e aeroporti
 - Nomi delle sole basi della propria fazione per impostazione predefinita; due checkbox indipendenti «Mostra tutti i porti» e «Mostra tutti gli aeroporti». Simboli pubblici e dettagli al passaggio del mouse restano disponibili, senza esporre occupazione avversaria. Le rotte e i coni aerei non dipendono più dal filtro etichette. Nessuna modifica Nhost.
 
