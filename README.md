@@ -1,3 +1,6 @@
+## v2.78 — classe e dettagli laterali nelle schede porto
+- Stato, PCP e Hull tornano a lato del nome; classe storica sotto il nome nella stessa colonna. Righe compatte con sagome fisse, pulsanti allineati e fallback su due righe solo nelle schede molto strette. Ordinamento naviglio e selettore per tipo, PCP decrescenti, Hull massimo decrescente, classe e nome. Nessuna modifica Nhost.
+
 ## v2.77 — correzione grafica delle schede porto nella vista zone
 - Layout responsive alla larghezza della singola scheda (container query), non alla finestra del browser. Schede affiancate con larghezza minima 400 px dove disponibile; stato e PCP sotto il nome nelle schede strette, pulsante allineato e sagome a dimensione fissa per ciascun layout. Niente spezzatura lettera per lettera; nome completo disponibile al passaggio del mouse. Finestra di gestione ampia invariata. Nessuna modifica Nhost.
 

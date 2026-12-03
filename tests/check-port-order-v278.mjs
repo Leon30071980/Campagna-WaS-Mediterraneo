@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {comparePortInventory} from '../js/common/strategic-port-order-v278.js';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const ships=[{nome:'D',tipo:'DD',maxHull:2,pcp:1,cls:'Soldati'},{nome:'A',tipo:'BB',maxHull:5,pcp:8,cls:'Cavour'},{nome:'Z',tipo:'BB',maxHull:6,pcp:10,cls:'Littorio'},{nome:'B',tipo:'BB',maxHull:6,pcp:10,cls:'Littorio'},{nome:'C',tipo:'BB',maxHull:7,pcp:8,cls:'Other'},{nome:'Y',tipo:'CA',maxHull:4,pcp:4,cls:'Zara'},{nome:'X',tipo:'CA',maxHull:3,pcp:4,cls:'Trento'}];
+const order=['BB','CA','DD'],rule=u=>({pcp:u?.pcp}),cls=u=>u?.cls,sort=(a,b)=>comparePortInventory(a,b,order,rule,cls);
+assert.deepEqual([...ships].sort(sort).map(u=>u.nome),['B','Z','C','A','Y','X','D']);
+assert.ok(sort({nome:'A',tipo:'CA',pcp:4,maxHull:4,cls:'Zara'},{nome:'Z',tipo:'CA',pcp:4,maxHull:4,cls:'Trento'})>0);
+assert.ok(sort(ships[0],null)<0);
+assert.ok(html.includes('sort((a,b)=>comparePortStock(ship(a.ship),ship(b.ship)))'));
+assert.ok(html.includes("el('small','Classe '+cls,'v278-ship-class')"));
+assert.ok(html.includes('grid-template-columns:26px minmax(0,1fr) 86px 60px'));
+assert.ok(html.includes('@container portcard (max-width:360px)'));
+assert.ok(html.includes('white-space:nowrap;overflow-wrap:normal;word-break:normal'));
+console.log('Port order and lateral detail layout checks passed');
