@@ -1,3 +1,6 @@
+## v2.84 — comando operativo compatto
+- Finestra operativa ridotta a 780 px, intestazione e missioni più basse, nome TF sulla riga del titolo, filtri e riepilogo compatti. Eliminati spazi delle righe vuote; dettaglio delle navi selezionate espandibile. Lista navale più densa, footer e Salva piano ridotti. Stili circoscritti al comando operativo, inclusa vista aerea; gestione porti e altre finestre invariate. Nessuna modifica Nhost.
+
 ## v2.83 — salvataggio unico task force e piano
 - Rimossi i pulsanti intermedi di aggiunta/aggiornamento TF e Salva TF e assegna stormi. Salva piano valida e include automaticamente la formazione nel piano, invia una sola mutation e chiude la finestra solo dopo il completamento. Passando al supporto aereo, una formazione valida viene preparata localmente e selezionata per l'associazione degli stormi; nessun invio al server fino a Salva piano. In caso di errore la finestra resta aperta, le selezioni e il piano locale vengono conservati; la conferma definitiva resta separata. Nessuna modifica Nhost.
 
