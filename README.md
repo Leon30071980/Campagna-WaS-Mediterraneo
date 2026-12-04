@@ -1,3 +1,6 @@
+## v3.2 — composizione sulle frecce
+- Piccole sigle con quantità di navi e stormi sulle frecce di provenienza, colore della rotta e contorno bianco. Tratti navali aggregati: composizione dei soli porti contribuenti; rotta convoglio: navi organiche, scorte identificate sulle proprie frecce. Le etichette seguono drag e zoom e cercano spazio libero. Nessuna modifica alle missioni o a Nhost.
+
 ## v3.1 — accostamento dei riquadri allo zoom corrente
 - Corretto il controllo delle collisioni durante il drag: usa le dimensioni effettivamente visibili, non quelle nominali della carta. Le posizioni manuali già convalidate non vengono scartate dal layout automatico al ricaricamento. Le frecce non bloccano gli spostamenti. Riducendo lo zoom, riquadri molto vicini possono sovrapporsi visivamente; ripristino automatico disponibile. Nessun aggiornamento Nhost.
 

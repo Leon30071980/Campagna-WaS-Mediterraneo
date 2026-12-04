@@ -17,3 +17,7 @@ assert.ok(mergeAssemblyRoutes([a,diverge],tr).some(x=>x.count===5&&JSON.stringif
 const zoneTrace=raw=>raw.map(q=>q[1]===2?'alt':'ionio').filter((z,i,v)=>!i||z!==v[i-1]);
 assert.ok(mergeAssemblyRoutes([a,diverge],zoneTrace).some(x=>x.count===5&&JSON.stringify(x.points)===JSON.stringify([p(7),end])));
 console.log('Route merge tests passed');
+
+assert.deepEqual(s.find(x=>x.terminal).portIds,['a','b','c']);
+assert.deepEqual(s.find(x=>x.count===5).portIds,['a','b']);
+assert.deepEqual(s.find(x=>x.count===2).portIds,['a']);

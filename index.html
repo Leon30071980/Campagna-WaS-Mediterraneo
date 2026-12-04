@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.1</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -117,6 +117,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 /* v2.10 — rotte leggibili anche quando scorta e convoglio coincidono. */
 .v2-map-legend .v2-dot.escort{background:#d65408}.v2-map-legend .v2-dot.other{background:#007d87}
 .v2-original-map .v28-route-label{font:700 13px Arial,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.v2-original-map .v32-route-units{font:700 9px Arial,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:2.4px;stroke-linejoin:round;pointer-events:none}
 .v28-route-report{display:flex;flex-direction:column;gap:5px;margin:9px 0}.v28-route-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88em}.v28-route-kind{font-weight:700;border-left:4px solid;padding-left:6px}.v28-route-kind.convoy{border-color:#7928a8}.v28-route-kind.escort{border-color:#d65408}.v28-route-kind.other{border-color:#007d87}
 /* v2.10 — cartografia calibrata e porto compatto con i colori del vecchio porto v1.84. */
 .v2-original-map .v2-zone-area{fill:#b9d8e9;fill-opacity:.40;stroke:#6f96ae;stroke-width:1.55;stroke-dasharray:none;stroke-linejoin:round}
@@ -451,7 +452,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.1</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.2</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -488,7 +489,7 @@ import {SEAPLANE_PROTOCOL,SEAPLANE_FIELDS,SEAPLANE_MAP,isSeaplaneField,compatibl
 const AIRPORT_MAP=Object.freeze({...LAND_AIRPORT_MAP,...SEAPLANE_MAP});
 import {assessReturn,returnZones} from './js/common/strategic-return-preview-v259.js?v=2.59';
 import {navalConeGroups,navalConeName} from './js/common/strategic-naval-cones-v261.js?v=2.61';
-import {mergeAssemblyRoutes} from './js/common/strategic-route-merge-v262.js?v=2.62';
+import {mergeAssemblyRoutes} from './js/common/strategic-route-merge-v262.js?v=3.2';
 import {convoyDisplayZone} from './js/common/strategic-convoy-position-v263.js?v=2.63';
 import {convoyPassages} from './js/common/strategic-convoy-sectors-v264.js?v=2.64';
 import {AIR_SECTION_COLOR,seaSectorCentres,airSectionRoute} from './js/common/strategic-map-presentation-v265.js?v=2.65';
@@ -595,7 +596,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.1 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.2 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
@@ -634,7 +635,7 @@ const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
-const currentVersion=()=>seaplaneActive()?'v3.1':returnOpsActive()?'v3.1 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.2':returnOpsActive()?'v3.2 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1352,7 +1353,7 @@ function mapView(parent){
  const nameLayer=svg('g');m.append(nameLayer);
  const routeAnchor=svg('g',{'pointer-events':'none'});m.append(routeAnchor);
  const unitLayer=svg('g');m.append(unitLayer);
- const centers=[],tacticalCards=[],tacticalLabels=[],routeStrokes=[],assemblyRoutes=[],airSectionRoutes=[],returnCounterRoutes=[];
+ const centers=[],tacticalCards=[],tacticalLabels=[],routeStrokes=[],assemblyRoutes=[],airSectionRoutes=[],returnCounterRoutes=[],routeUnitLabels=[];
  const draggableCards=new Map();
  for(const z of zs){
  const [x,y]=MAP_NAME_POS[z.id],name=zoneName(z.id),lines=name.startsWith('Mediterraneo ')?name.split(' '):[name];
@@ -1503,12 +1504,35 @@ function mapView(parent){
  }
  }
  function scheduleBaseLayout(){if(baseFrame)return;baseFrame=requestAnimationFrame(()=>{baseFrame=0;drawBaseLayer()})}
+ // v3.2 — compact source composition labels follow the actual rendered polylines.
+ function updateRouteUnitLabels(k,moved=null){
+ const occupied=[...tacticalCards.map(c=>scaledTacticalBox(moved?.original===c.box?moved.box:c.box,k)),...routeBaseObstacles,...tacticalLabels.map(c=>scaledTacticalBox(c.box,k))];
+ for(const r of routeUnitLabels){
+ const path=r.line.getAttribute('points')?.trim().split(/\s+/).map(p=>p.split(',').map(Number))||[];
+ const lengths=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1])),total=lengths.reduce((a,b)=>a+b,0);
+ if(!(total>0)){r.node.setAttribute('visibility','hidden');continue}
+ let best=null,score=Infinity;
+ for(const fraction of [.45,.3,.6,.18,.78,.9]){
+ let d=total*fraction,i=0;while(i<lengths.length-1&&d>lengths[i])d-=lengths[i++];
+ const a=path[i],b=path[i+1],t=lengths[i]?d/lengths[i]:0,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+ for(const offset of [-8,8,-15,15,-23,23]){
+ const cx=x,cy=y+offset*k,box={x:cx-r.w*k/2,y:cy-r.h*k/2,w:r.w*k,h:r.h*k};
+ if(box.x<0||box.y<0||box.x+box.w>MAP_W||box.y+box.h>MAP_H)continue;
+ const cost=occupied.reduce((s,o)=>s+boxOverlap(box,o),0)*30+Math.abs(fraction-.45)*40+Math.abs(offset);
+ if(cost<score){score=cost;best={cx,cy,box}}
+ }}
+ if(!best){r.node.setAttribute('visibility','hidden');continue}
+ r.node.setAttribute('visibility','visible');r.node.setAttribute('transform','translate('+best.cx+' '+best.cy+') scale('+k+')');
+ occupied.push(best.box);Object.assign(r.box,{x:best.cx-r.w/2,y:best.cy-r.h/2,w:r.w,h:r.h});
+ }
+ }
  function updateTacticalScale(k){
  for(const c of [...tacticalCards,...tacticalLabels])c.node.setAttribute('transform',tacticalTransform(c.box,k));
  for(const r of routeStrokes){r.node.setAttribute('stroke-width',r.width*k);if(r.radius!=null)r.node.setAttribute('r',r.radius*k);if(r.dash)r.node.setAttribute('stroke-dasharray',scaledDash(r.dash,k))}
  for(const r of assemblyRoutes){const pts=trimCounterArrow(r.points,scaledTacticalBox(r.box,k));for(const node of r.nodes)node.setAttribute('points',points(pts))}
  for(const r of airSectionRoutes){let pts=airSectionRoute(r.source,scaledTacticalBox(r.box,k),r.airHeight*k);if(r.reverse)pts=pts.slice().reverse();for(const node of r.nodes)node.setAttribute('points',points(pts))}
  for(const r of returnCounterRoutes){const pts=trimCounterArrow(r.points,scaledTacticalBox(r.box,k)).slice().reverse();for(const node of r.nodes)node.setAttribute('points',points(pts))}
+ updateRouteUnitLabels(k);
  }
  // Draw operational routes above sea names and selection, below unit badges and port labels.
  const routeReport=[];
@@ -1526,6 +1550,12 @@ function mapView(parent){
  const line=svg('polyline',{points:points(p),fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':dash,...(arrowEnd?{'marker-end':'url(#v28-arrow-'+kind+')'}:{})});
  group.append(line);nodes.push(line);routeStrokes.push({node:line,width,dash});return nodes;
  }
+ function unitRouteLabel(nodes,parts,color){
+ if(!nodes.length||!parts.length)return;
+ const text=parts.join(' · '),w=Math.ceil(textWidth(text,'700 9px Arial')+6),h=12,box={x:0,y:0,w,h};
+ const g=svg('g',{'pointer-events':'none','data-route-unit-label':text}),tag=svg('text',{x:0,y:3,'text-anchor':'middle',class:'v32-route-units',fill:color});tag.textContent=text;g.append(tag);routeLabels.append(g);
+ routeUnitLabels.push({node:g,line:nodes.at(-1),w,h,box});routeLabelObstacles.push(box);scalableBoxes.add(box);
+ }
  function routeLabel(p,text,color,preferBelow=false,numeric=false){
  if(!p.length)return;const w=numeric?Math.max(20,text.length*8+9):Math.max(45,text.length*7+8),h=19;let best=null,score=Infinity;
  const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
@@ -1538,7 +1568,7 @@ function mapView(parent){
  for(const f of visibleForces.filter(f=>f.mission==='convoglio')){
  const data=counterData?.convoys.get(f.id);if(!data||data.error||!data.main?.length)continue;
  const g=svg('g',{'data-convoy-route':f.id}),color=MAP_MISSIONS.convoglio.color;
- drawLine(g,data.main,color,'convoy',rf?.id===f.id?5:3.8,'8 5');routeLabel(data.main,f.name+' → '+data.destination,color);
+ const convoyNodes=drawLine(g,data.main,color,'convoy',rf?.id===f.id?5:3.8,'8 5');routeLabel(data.main,f.name+' → '+data.destination,color);unitRouteLabel(convoyNodes,mapForceComposition(f),color);
  for(const c of counterData.cards.filter(c=>c.f.id===f.id&&c.routeLink)){const b=c.box,full=[c.routeLink,[b.x+b.w/2,b.y+b.h/2]],pts=trimCounterArrow(full,b),nodes=drawLine(g,pts,color,'convoy',1.5,'3 4',false,false);if(nodes.length)assemblyRoutes.push({nodes,points:full,box:b});}
  layer.append(g);
  }
@@ -1552,7 +1582,7 @@ function mapView(parent){
  for(const segment of [...segments].sort((a,b)=>a.count-b.count||Number(a.terminal)-Number(b.terminal))){
  const toCard=segment.terminal&&!item.assemblyAtPort,pts=toCard?trimCounterArrow(segment.points,b):segment.points;
  const nodes=drawLine(group,pts,mission.color,mission.arrow,rf?.id===f.id?3.5:2.5,'none',false,segment.terminal);if(toCard&&nodes.length)assemblyRoutes.push({nodes,points:segment.points,box:b});
-
+ const sourcePorts=new Set(segment.portIds||[segment.portId]),sourceShips=f.shipIds.filter(id=>sourcePorts.has(draft.stations.find(st=>st.ship===id)?.portId));unitRouteLabel(nodes,mapForceComposition({...f,shipIds:sourceShips}),mission.color);
  }
  if(f.returnBaseId&&MAP_PORTS[f.returnBaseId]){
  try{const home=port(f.returnBaseId),pin=MAP_PORTS[f.returnBaseId],target=[b.x+b.w/2,b.y+b.h/2],router=routeRouter;
@@ -1591,7 +1621,7 @@ function mapView(parent){
  const desc=(airfield(entry.baseId)?.name||entry.baseId)+' → '+zoneName(entry.zoneId)+(entry.force?' · '+entry.force.name:'')+' · '+summarizeWings(entry.wings).parts.join(' · ');
  title(g,desc);
  const color=AIR_SECTION_COLOR,nodes=drawLine(g,pts,color,'air',1.8,'5 4');
- if(nodes.length)airSectionRoutes.push({nodes,source,box:b,airHeight,reverse:false});
+ if(nodes.length)airSectionRoutes.push({nodes,source,box:b,airHeight,reverse:false});unitRouteLabel(nodes,mapAircraftTypes(entry.wings),color);
  if(entry.arrival&&entry.arrival!==entry.baseId&&AIRPORT_MAP[entry.arrival]){const ap2=AIRPORT_MAP[entry.arrival],destination=[ap2.x,ap2.y],out=airSectionRoute(destination,b,airHeight).slice().reverse(),backNodes=drawLine(g,out,color,'air',1.8,'2 5');if(backNodes.length)airSectionRoutes.push({nodes:backNodes,source:destination,box:b,airHeight,reverse:true});routeLabel(out,'Arrivo '+(airfield(entry.arrival)?.name||entry.arrival),color,true);}
  airRoutes.append(g);airRoutesDrawn++;
  }
@@ -1602,7 +1632,7 @@ function mapView(parent){
  if(model.boot.messinaProtocol!=='messina-v1')add(report,'p','Rotte dei convogli: matrice precedente. Installare la migrazione 094 per attivare i percorsi brevi via Messina.','note');
  add(report,'strong','Task force con frecce di composizione: '+routeReport.filter(r=>!r.error&&!r.data.originErrors.length).length+' / '+routeReport.length);
  if(!routeReport.length)add(report,'small','Nessuna task force pianificata.');
- else add(report,'small','Frecce colorate: porti di provenienza → TF; i gruppi della stessa TF confluiscono nei tratti marittimi comuni, senza numeri sulle frecce. Le TF non convoglio sono disposte in un blocco centrato; i riquadri dei convogli seguono la propria rotta tratteggiata, con eventuale breve collegamento grafico quando manca spazio. Ogni riquadro viola indica la forza del medesimo convoglio in quel passaggio: navi organiche più scorta di settore, con gli stormi associati localmente. I riquadri delle scorte restano visibili per la gestione e non rappresentano navi aggiuntive. Rotta tratteggiata viola = unico viaggio tra i porti esatti del convoglio; non viene deviata dai riquadri. I rinforzi si aggregano nel porto di partenza. Il riepilogo segnala eventuali sovrapposizioni.','note');
+ else add(report,'small','Frecce colorate: porti di provenienza → TF; i gruppi della stessa TF confluiscono nei tratti marittimi comuni, con sigle e quantità delle unità sui collegamenti. Le TF non convoglio sono disposte in un blocco centrato; i riquadri dei convogli seguono la propria rotta tratteggiata, con eventuale breve collegamento grafico quando manca spazio. Ogni riquadro viola indica la forza del medesimo convoglio in quel passaggio: navi organiche più scorta di settore, con gli stormi associati localmente. I riquadri delle scorte restano visibili per la gestione e non rappresentano navi aggiuntive. Rotta tratteggiata viola = unico viaggio tra i porti esatti del convoglio; non viene deviata dai riquadri. I rinforzi si aggregano nel porto di partenza. Il riepilogo segnala eventuali sovrapposizioni.','note');
  for(const r of routeReport){const row=add(report,'div',undefined,'v28-route-row');const f=r.f;add(row,'span',f.name+' · '+missionLabel(f.mission),'v28-route-kind '+(f.mission==='scorta'?'escort':f.mission==='convoglio'?'convoy':'other'));if(r.error)add(row,'span','Non disegnata: '+r.error,'note');else {add(row,'span',(port(f.portId)?.name||f.portId)+' → '+r.data.destination+' · '+f.shipIds.length+' navi'+(r.data.convoy?' · Convoglio '+r.data.convoy:''));if(r.data.originErrors.length)add(row,'small','Frecce parziali: '+r.data.originErrors.join(' · '),'note');if(r.data.layoutFallback)add(row,'small','Rotta marittima mantenuta: possibile passaggio sotto un riquadro.','note');if(r.data.transitError)add(row,'small','Rotta convoglio non disegnata: '+r.data.transitError,'note');else if(!r.data.exact)add(row,'small','Tracciato cartografico indicativo: sequenza operativa '+r.data.sequence.map(zoneName).join(' → '),'note');button(row,'Evidenzia',()=>{mapRangeForce=f.id;mapZoom=false;showForceRoutes=true;render()},'sm')}}
  if(rf)button(report,'Azzera evidenziazione',()=>{mapRangeForce='';mapZoom=false;render()},'sm');
  }
@@ -1651,6 +1681,7 @@ function mapView(parent){
  for(const r of assemblyRoutes.filter(r=>r.box===d.card.box)){const pts=trimCounterArrow(retargetCounterPath(r.points,b),scaled);for(const n of r.nodes)n.setAttribute('points',points(pts))}
  for(const r of airSectionRoutes.filter(r=>r.box===d.card.box)){let pts=airSectionRoute(r.source,scaled,r.airHeight*k);if(r.reverse)pts=pts.slice().reverse();for(const n of r.nodes)n.setAttribute('points',points(pts))}
  for(const r of returnCounterRoutes.filter(r=>r.box===d.card.box)){const pts=trimCounterArrow(retargetCounterPath(r.points,b),scaled).slice().reverse();for(const n of r.nodes)n.setAttribute('points',points(pts))}
+ updateRouteUnitLabels(k,{original:d.card.box,box:b});
  }
  function endCounterDrag(e){if(!counterDrag||counterDrag.id!==e.pointerId)return;const d=counterDrag;counterDrag=null;m.classList.remove('v295-counter-dragging');if(m.hasPointerCapture(e.pointerId))m.releasePointerCapture(e.pointerId);if(!d.active)return;suppressDragClick=true;
  if(e.type==='pointerup'&&d.next){const p=[d.next.x+d.next.w/2,d.next.y+d.next.h/2];writeCounterPositions({...readCounterPositions(),[itemCounterKey(d.card.item)]:p});}else previewCounter(d,d.card.box);
@@ -2340,7 +2371,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.1 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.2 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{

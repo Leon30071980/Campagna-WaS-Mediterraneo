@@ -21,11 +21,11 @@ export function mergeAssemblyRoutes(origins,trace){
  }
  // Reverse trie: identical remaining geometry is a single trunk. Branch totals
  // accumulate from the contributing ports, never from a different TF.
- const root={point:accepted[0].end,count:0,own:0,children:new Map()};
+ const root={point:accepted[0].end,count:0,own:0,ports:new Set(),children:new Map()};
  for(const o of accepted){
   const pts=uniqueAdjacent([o.start,...o.raw,o.end]);if(pts.length<2||key(pts.at(-1))!==key(root.point))throw Error('Destinazione comune non valida');
-  let n=root;n.count+=o.count;
-  for(let i=pts.length-2;i>=0;i--){const p=pts[i],k=key(p);if(!n.children.has(k))n.children.set(k,{point:p,count:0,own:0,children:new Map()});n=n.children.get(k);n.count+=o.count}
+  let n=root;n.count+=o.count;n.ports.add(o.portId);
+  for(let i=pts.length-2;i>=0;i--){const p=pts[i],k=key(p);if(!n.children.has(k))n.children.set(k,{point:p,count:0,own:0,ports:new Set(),children:new Map()});n=n.children.get(k);n.count+=o.count;n.ports.add(o.portId)}
   n.own+=o.count;
  }
  const segments=[];
@@ -33,7 +33,7 @@ export function mergeAssemblyRoutes(origins,trace){
   for(const first of parent.children.values()){
    const rev=[parent.point,first.point];let n=first;
    while(!n.own&&n.children.size===1){const next=n.children.values().next().value;if(next.count!==first.count)break;rev.push(next.point);n=next}
-   segments.push({points:rev.reverse(),count:first.count,terminal});
+   segments.push({points:rev.reverse(),count:first.count,terminal,portIds:[...first.ports].sort()});
    walk(n,false);
   }
  }
