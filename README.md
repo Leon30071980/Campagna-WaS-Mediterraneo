@@ -1,3 +1,6 @@
+## v2.97 — punti tattici nei riquadri operativi
+- Totale PT in grassetto su ogni TF e supporto aereo indipendente; le TF includono stormi associati e imbarcati, dettaglio navale/aereo nel tooltip. Convogli: composizione e punti per tratta, scorte incluse. I PT provengono dal catalogo, senza alterare ricognizione o punteggi strategici. Valore non disponibile indicato con — PT. Dimensioni riquadri adeguate, drag e rotte invariati.
+
 ## v2.96 — selezione multipla delle navi per porto nella task force
 - Nel selettore delle navi ogni porto ha il comando Seleziona tutte / Deseleziona tutte e il conteggio selezionate/compatibili. Il comando usa tutte le navi compatibili del porto, anche se nascoste dai filtri; mantiene le selezioni degli altri porti, rispetta il limite di 100 navi e conserva le verifiche di missione, autonomia e capacità. Nessun aggiornamento Nhost.
 

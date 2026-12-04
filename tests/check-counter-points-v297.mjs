@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=h.indexOf('function mapUnitPoints('),end=h.indexOf('function mapAirSummary(',start);
+assert.ok(start>=0&&end>start);
+const c=vm.createContext({});vm.runInContext(h.slice(start,end),c);
+assert.equal(vm.runInContext("mapUnitPoints([{pt:12},{pt:'3.5'}])",c),15.5);
+assert.equal(vm.runInContext("mapUnitPoints([])",c),0);
+assert.equal(vm.runInContext("mapUnitPoints([{pt:12},undefined])",c),null);
+assert.equal(vm.runInContext("mapWingPoints([{typeId:'A'},{typeId:'A'},{typeId:'B'}],[{nome:'A',pt:8},{nome:'B',pt:12}])",c),28);
+assert.equal(vm.runInContext("mapWingPoints([{typeId:'unknown'}],[])",c),null);
+assert.ok(h.includes('navalPoints+airPoints'));
+assert.ok(h.includes('sector?.shipIds||f.shipIds'));
+assert.ok(h.includes('associated=sector?sector.wings:'));
+assert.ok(h.includes('mapPointsText(totalPoints)'));
+assert.ok(h.includes('mapPointsText(airPoints)'));
+console.log('Catalog points, repeated wings, unknown values and sector projection checked');
