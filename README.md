@@ -1,3 +1,6 @@
+## v2.81 — rientro alla base per missioni ordinarie
+- Rimossi i selettori di partenza/rientro operativo per pattugliamento, intercettazione e stormi. Il porto di riferimento è automatico; i nuovi stormi usano la base amica compatibile più vicina. La gestione fisica delle basi e la riallocazione di stormi incompatibili restano disponibili. Convogli e scorte conservano itinerari, tratte e rifornimento. I rientri alternativi esistenti non vengono cancellati automaticamente: comando esplicito di ripristino, verifica A/R e salvataggio prima della conferma. Nessuna modifica Nhost; protocollo storico mantenuto per leggere i piani già confermati.
+
 ## v2.80 — popup grafico delle basi
 - Tooltip SVG personalizzato con lo stesso carattere, colore della fazione e bordo delle etichette permanenti. Dimensioni costanti allo zoom, posizione adattata ai bordi e nessuna interferenza con i clic. Basi vuote e non proprie mostrano soltanto il nome; le basi proprie occupate mostrano anche la composizione o gli slot. Nessun popup di settore marittimo. Nessuna modifica Nhost.
 
