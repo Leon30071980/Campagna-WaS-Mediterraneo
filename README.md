@@ -1,3 +1,6 @@
+## v2.82 — supporto aereo compatto
+- Finestra aerea più stretta, riepilogo su righe separate e lista a densità maggiore. Posizionamento esplicito di tipo, sagoma/nome, disponibilità e comandi −/quantità/+ nella stessa riga; nessuna riga vuota per modelli non assegnati. Informazioni sulle basi effettive e comandi di collegamento restano sotto soltanto quando necessari. Layout mobile adattato. Assegnazione automatica e regole invariate; nessuna modifica Nhost.
+
 ## v2.81 — rientro alla base per missioni ordinarie
 - Rimossi i selettori di partenza/rientro operativo per pattugliamento, intercettazione e stormi. Il porto di riferimento è automatico; i nuovi stormi usano la base amica compatibile più vicina. La gestione fisica delle basi e la riallocazione di stormi incompatibili restano disponibili. Convogli e scorte conservano itinerari, tratte e rifornimento. I rientri alternativi esistenti non vengono cancellati automaticamente: comando esplicito di ripristino, verifica A/R e salvataggio prima della conferma. Nessuna modifica Nhost; protocollo storico mantenuto per leggere i piani già confermati.
 
