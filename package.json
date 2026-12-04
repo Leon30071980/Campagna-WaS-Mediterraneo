@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.89.0",
+  "version": "2.90.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,6 +33,7 @@
     "test:map-navigation": "node tests/check-map-navigation-v286.mjs",
     "test:map-plan-actions": "node tests/check-map-plan-actions-v287.mjs",
     "test:zone-selection": "node tests/check-zone-selection-v288.mjs",
-    "test:air-range-dismiss": "node tests/check-air-range-dismiss-v289.mjs"
+    "test:air-range-dismiss": "node tests/check-air-range-dismiss-v289.mjs",
+    "test:airport-range-models": "node tests/check-airport-range-models-v290.mjs"
   }
 }

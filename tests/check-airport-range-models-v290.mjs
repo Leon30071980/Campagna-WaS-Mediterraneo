@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const models=h.slice(h.indexOf('const AIR_RANGE_COLORS='),h.indexOf('function openAirportDetails('));
+const geom=h.slice(h.indexOf('function rangeConeGeometry('),h.indexOf('// v2.87 — global plan actions'));
+const c={aircraftRadius:u=>u?.radius??null};
+vm.createContext(c);vm.runInContext(models+geom,c);
+const result=vm.runInContext("airportRangeModels('a',[{baseId:'a',typeId:'F1'},{baseId:'a',typeId:'F1'},{baseId:'a',typeId:'B1'},{baseId:'b',typeId:'X'},{baseId:'a',typeId:'X',carrierShip:'CV'}],[{nome:'F1',tipo:'F',radius:300},{nome:'B1',tipo:'B',radius:800},{nome:'X',tipo:'TB',radius:900}])",c);
+assert.equal(result.length,2);assert.equal(result.find(a=>a.name==='F1').count,2);assert.equal(result.find(a=>a.name==='B1').radius,800);assert.notEqual(result[0].color,result[1].color);
+assert.notEqual(vm.runInContext('rangeConeGeometry([0,0],[100,0],0,2).d',c),vm.runInContext('rangeConeGeometry([0,0],[100,0],1,2).d',c));
+assert.ok(h.includes('m.append(airForeground,baseLayer,coneLabelLayer,baseHoverLayer)'));
+assert.ok(h.includes('mapAirportRange=assigned.length?{baseId:id}:null;render()'));
+assert.ok(!/\brangeUnit\b/.test(h));
+console.log('Assigned airport models, role colours, split cones and foreground labels verified');

@@ -1,3 +1,6 @@
+## v2.90 — raggi aerei di tutti gli stormi della base
+- Clic sull'aeroporto proprio: anteprima automatica dei soli modelli effettivamente assegnati, raggruppati per nome con quantità, tipo e raggio in km. Eliminato selettore del modello. Coni suddivisi per modello nelle zone raggiungibili, colore per ruolo; etichette in primo piano e legenda sopra la carta, azzeramento e X conservati. Coni indicativi, non cerchi geografici in scala; regole, piani e Nhost invariati.
+
 ## v2.89 — chiusura rapida del raggio aereo
 - Accanto al nome del velivolo evidenziato, sopra la mappa, compare una X rossa che cancella soltanto l'anteprima del raggio aereo. Il comando esistente Azzera raggio aereo resta disponibile; entrambi usano la stessa azione locale. Nessuna modifica alle assegnazioni, alle rotte operative o a Nhost.
 
