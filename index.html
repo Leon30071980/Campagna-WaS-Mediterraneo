@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.86</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.87</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -427,13 +427,21 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v286-map-planning-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 0;padding:0}
 .v286-map-planning-nav .btn{width:100%;min-width:0;min-height:36px;margin:0;padding:6px 8px;white-space:normal;font-weight:700;line-height:1.2;box-sizing:border-box}
 @media(max-width:680px){.v286-map-planning-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}}
+/* v2.87 — compact, centered planning commands above the strategic map. */
+.v287-map-plan-actions{display:flex;flex:0 1 auto;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;max-width:100%;margin-inline:auto}
+.v287-map-plan-actions .btn{white-space:nowrap;min-height:32px;margin:0;padding:5px 10px;font-weight:700}
+.v287-map-plan-actions .v287-save-plan:not(:disabled){background:#285e91;border-color:#396fa4;color:#fff}
+.v287-map-plan-actions .v287-confirm-plan:not(:disabled){background:#276748;border-color:#397e59;color:#fff}
+.v287-map-plan-actions .btn:disabled{background:#62676c;border-color:#777d82;color:#eee;opacity:.65;cursor:not-allowed}
+.v287-map-plan-status{display:grid;gap:3px;margin:0 0 7px;line-height:1.25}
+@media(max-width:680px){.v287-map-plan-actions{flex:1 1 100%;justify-content:center}}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.86</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.87</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -574,7 +582,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.86 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.87 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -609,7 +617,7 @@ const port=id=>model.boot.ports.find(p=>p.id===id);
 const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
-const currentVersion=()=>returnOpsActive()?'v2.86':airOpsActive()?'v2.86 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>returnOpsActive()?'v2.87':airOpsActive()?'v2.87 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1175,6 +1183,22 @@ function rangeConeGeometry(origin,target){
  const p=[x+r*Math.cos(a-h),y+r*Math.sin(a-h)],q=[x+r*Math.cos(a+h),y+r*Math.sin(a+h)];
  return {x,y,r,d:'M '+x+' '+y+' L '+p.join(' ')+' A '+r+' '+r+' 0 0 1 '+q.join(' ')+' Z'};
 }
+// v2.87 — global plan actions in the map toolbar.
+function mapPlanActions(controls,parent){
+ const planning=model.own.phase==='planning',submitted=!!model.own.submitted,can=!locked()&&!submitted&&!busy;
+ const issues=planning&&!submitted?ordinaryPlanIssues():[];
+ const group=add(controls,'div',undefined,'v287-map-plan-actions');
+ group.setAttribute('role','group');group.setAttribute('aria-label','Pianificazione della fazione');
+ const blocked=busy?'Operazione in corso.':submitted?'Piano inviato. Attendere la conferma avversaria e aggiornare.':!can?'Pianificazione bloccata.':issues.length?'Correggere '+issues.length+' incompatibilità del piano operativo.':'';
+ const save=button(group,'Salva piano',()=>run(()=>mutate('save_plan',{plan:draft,rev:rev()})),'sm v287-save-plan',!can||!dirty||issues.length>0);
+ const submit=button(group,'Conferma piano',()=>{if(confirm('Bloccare definitivamente il piano di questa stagione?'))run(()=>mutate('submit_plan',{rev:rev()}))},'sm v287-confirm-plan',!can||dirty||issues.length>0);
+ save.title=blocked||(!dirty?'Nessuna modifica da salvare.':'Salva tutte le modifiche locali.');
+ submit.title=blocked||(dirty?'Salvare prima le modifiche.':'Conferma definitivamente il piano salvato.');
+ const status=add(parent,'div',undefined,'v287-map-plan-status');
+ status.setAttribute('role','status');
+ add(status,'small','Intero piano della fazione: '+draft.stations.length+' assegnazioni navali · '+draft.forces.length+' task force · '+draft.wings.length+' stormi. '+(blocked||(dirty?'Modifiche da salvare prima della conferma.':'Nessuna modifica locale non salvata.')),issues.length?'error':'note');
+ for(const issue of issues)add(status,'small',issue,'error');
+}
 function mapView(parent){
  const ns='http://www.w3.org/2000/svg',svg=(tag,attrs={})=>{const n=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);return n};
  const points=pts=>pts.map(p=>p.map(x=>Number(x.toFixed(2))).join(',')).join(' '),zs=ZONES.filter(z=>model.boot.zones.some(v=>v.id===z.id)&&MAP_ZONES[z.id]),current=zs.find(z=>z.id===zone);
@@ -1187,6 +1211,7 @@ function mapView(parent){
  const navArrival=rf?.returnBaseId||'';
  if(navArrival)reach=new Set(returnZones(zs.map(z=>z.id),rangeGroups.map(g=>({origin:g.portId,units:g.units})),distanceToZone,g=>forceBudget(g.units).budget,navArrival));
  const navalCones=navalConeGroups(rangeGroups,zs.map(z=>z.id),navArrival,distanceToZone,u=>endurance(u).budget);
+ mapPlanActions(controls,parent);
  select(controls,'Raggio task force',[['','Nessuna evidenziazione'],...draft.forces.map(f=>[f.id,f.name])],rf?.id||'',v=>{mapRangeForce=v;showForceRoutes=true;mapZoom=false;render()});
  const routeToggle=add(controls,'label',undefined,'check');const routeCheck=add(routeToggle,'input');routeCheck.type='checkbox';routeCheck.checked=showForceRoutes;routeCheck.onchange=()=>{showForceRoutes=routeCheck.checked;render()};add(routeToggle,'span','Rotte task force e aerei');
  const portToggle=add(controls,'label',undefined,'check'),portCheck=add(portToggle,'input');portCheck.type='checkbox';portCheck.checked=showAllMapPorts;portCheck.onchange=()=>{showAllMapPorts=portCheck.checked;render()};add(portToggle,'span','Mostra tutti i porti');portToggle.title='Mostra anche i nomi dei porti vuoti, avversari e neutrali, dove c’è spazio';
@@ -2184,7 +2209,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.86 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.87 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2273,7 +2298,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.86':'v2.50'),true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.87':'v2.50'),true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -2782,10 +2807,7 @@ function planner(g){
  if(portView==='naviglio')navalPlanning(g,local,can);
   else repairPlanning(g);
  }else add(section(g,'Operazioni',true),'p','Selezionare una zona con un proprio porto oppure un porto controllato dalla propria fazione.');
- const s=section(g,'Conferma pianificazione',true);
- add(s,'small','Intero piano della fazione: '+draft.stations.length+' assegnazioni navali · '+draft.forces.length+' task force · '+draft.wings.length+' stormi. '+(dirty?'Modifiche da salvare.':'Nessuna modifica locale non salvata.'));
- if(model.own.submitted)add(s,'p','Piano inviato. Attendere la conferma avversaria e aggiornare.');
- else {const issues=ordinaryPlanIssues();if(issues.length){add(s,'strong','Correggere '+issues.length+' incompatibilità del piano operativo','error');for(const issue of issues)add(s,'small',issue,'error')}button(s,'Salva piano',()=>run(()=>mutate('save_plan',{plan:draft,rev:rev()})),'primary',!can||!dirty||issues.length>0);button(s,'Conferma piano salvato',()=>{if(confirm('Bloccare definitivamente il piano di questa stagione?'))run(()=>mutate('submit_plan',{rev:rev()}))},'',!can||dirty||issues.length>0)}
+
 }
 // v2.1: slots in each port are dynamic; PCP, not ship count, determines capacity.
 function portSlotPool(p){

@@ -1,3 +1,6 @@
+## v2.87 — salvataggio e conferma sopra la mappa
+- Salva piano e Conferma piano spostati dalla sezione in fondo alla pagina alla barra superiore della mappa, prima di Raggio task force. Blu per salvataggio, verde per conferma, grigio per azione non disponibile. Riepilogo, stato ed errori del piano riportati sopra la carta; mantenute le mutation, la revisione e la conferma esplicita. Nessuna modifica Nhost.
+
 ## v2.86 — navigazione operativa sotto la mappa
 - Rimossi i tre pulsanti Comando zona, Ingrandisci zona e Mediterraneo intero dalla barra superiore; zoom e trascinamento restano invariati. Durante la pianificazione, quattro pulsanti sotto la carta: Porti e naviglio, Aeroporti e stormi, Task Force, Riparazioni e cantieri. Dettagli della zona temporaneamente nascosti (`SHOW_ZONE_DASHBOARD=false`), codice conservato. Clic sulle zone, basi e unità invariati. Nessuna modifica Nhost.
 
