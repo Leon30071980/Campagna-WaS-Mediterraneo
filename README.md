@@ -1,3 +1,6 @@
+## v2.95 — trascinamento grafico dei riquadri sulla mappa
+- Drag con mouse su TF e supporto aereo indipendente nel proprio settore; convogli agganciati alla tratta. Frecce aeree e navali aggiornate in anteprima e ricalcolo marittimo al rilascio. Disposizione salvata localmente per campagna/fazione/stagione, con ripristino automatico. Nessuna modifica al piano o al database; verifica browser da eseguire.
+
 ## v2.94 — grafica supporto aereo indipendente
 - Il supporto aereo non associato a TF usa un riquadro con intestazione blu petrolio, icona aereo, titolo Supporto aereo / Indipendente e composizione per tipologia su fondo bianco, in stile TF. Dimensioni del layout e bersaglio delle frecce aggiornati. Nessun cambiamento a stormi associati, missioni o regole Nhost.
 

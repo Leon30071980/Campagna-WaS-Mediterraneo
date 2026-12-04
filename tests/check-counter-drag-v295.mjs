@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {counterKey,manualCounterBox,retargetCounterPath} from '../js/common/strategic-counter-drag-v295.js';
+const b={x:100,y:100,w:80,h:40},zoneAt=p=>p[0]<300?'a':'b';
+assert.deepEqual(manualCounterBox(b,[180,160],'a',zoneAt),{x:140,y:140,w:80,h:40});
+assert.equal(manualCounterBox(b,[320,160],'a',zoneAt),null);
+assert.equal(manualCounterBox(b,[180,160],'a',zoneAt,[{x:150,y:150,w:20,h:20}]),null);
+assert.deepEqual(manualCounterBox(b,[210,160],'a',zoneAt,[],[[190,170],[250,180]]),{x:150,y:150,w:80,h:40});
+assert.equal(manualCounterBox(b,[210,160],'a',zoneAt,[],[]),null);
+assert.notEqual(counterKey('a','tf',0),counterKey('a','tf',1));
+assert.deepEqual(retargetCounterPath([[0,0],[90,90],[140,120]],{x:140,y:140,w:80,h:40}),[[0,0],[90,90],[180,160]]);
+console.log('Counter movement constraints and preview endpoints verified');

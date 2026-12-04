@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.94.0",
+  "version": "2.95.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -37,6 +37,7 @@
     "test:airport-range-models": "node tests/check-airport-range-models-v290.mjs",
     "test:seaplane-candidate": "node tests/check-seaplane-v291.mjs",
     "test:air-bulk": "node tests/check-air-bulk-v292.mjs",
-    "test:independent-air-card": "node tests/check-independent-air-card-v294.mjs"
+    "test:independent-air-card": "node tests/check-independent-air-card-v294.mjs",
+    "test:counter-drag": "node tests/check-counter-drag-v295.mjs"
   }
 }
