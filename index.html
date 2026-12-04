@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.95</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.96</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -451,7 +451,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.95</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.96</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -595,7 +595,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.95 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.96 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
@@ -634,7 +634,7 @@ const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
-const currentVersion=()=>seaplaneActive()?'v2.95':returnOpsActive()?'v2.95 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v2.96':returnOpsActive()?'v2.96 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1986,6 +1986,13 @@ function openForceDetails(id,z='',passageIndex=undefined){
  button(foot,'Salva piano',()=>{if(!dirty){err.textContent='Nessuna modifica da salvare';return}dialog.close();run(()=>mutate('save_plan',{plan:draft,rev:rev()}))},'primary v242-save',!can);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
+// v2.96 — port-wide selection includes all compatible candidates, even when filtered.
+function portTaskForceSelection(ids,pool,portId,limit=100){
+ const members=[...new Set(pool.filter(x=>x.st.portId===portId).map(x=>x.st.ship))];
+ const selected=new Set(ids),missing=members.filter(n=>!selected.has(n)),all=members.length>0&&missing.length===0;
+ return {members,missing,all,canAdd:missing.length>0&&selected.size+missing.length<=limit,
+ next:all?ids.filter(n=>!members.includes(n)):[...selected,...missing]};
+}
 function openZoneCommand(z,tab='naval',forceId='',focused=false){
  if(!model||!model.boot.zones.some(v=>v.id===z))return;
  closeZonePopup();
@@ -2154,12 +2161,14 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false){
  function drawList(){
  const oldTop=list.scrollTop;
  list.replaceChildren();const q=state.query.trim().toLowerCase(),visible=pool.filter(x=>(!state.type||shipType(x.u)===state.type)&&(!q||(x.u.nome+' '+shipType(x.u)+' '+port(x.st.portId)?.name).toLowerCase().includes(q)));
- add(list,'small',visible.length+' / '+pool.length+' navi compatibili','note');
+ add(list,'small',visible.length+' / '+pool.length+' navi compatibili · Seleziona tutte agisce su tutte le navi compatibili del porto, anche se filtrate.','note');
  const grouped=new Map();for(const item of visible){const id=item.st.portId;if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(item)}
  for(const p of friendlyPorts){
  const members=grouped.get(p.id);if(!members?.length)continue;
  const d=distanceByPort.get(p.id),group=add(list,'section',undefined,'v242-port-group'),header=add(group,'div',undefined,'v242-port-title'+(d.zones===0?' is-local':''));
- const title=add(header,'div',undefined,'v243-port-name');add(title,'strong',p.name);add(title,'span',d.zones===0?'Nella zona':Number.isFinite(d.zones)?'A '+d.zones+(d.zones===1?' zona':' zone')+' di distanza':'Distanza non disponibile','v243-distance'+(d.zones!==0?' is-remote':''));add(header,'small',members.length+(members.length===1?' nave':' navi'));
+ const title=add(header,'div',undefined,'v243-port-name');add(title,'strong',p.name);add(title,'span',d.zones===0?'Nella zona':Number.isFinite(d.zones)?'A '+d.zones+(d.zones===1?' zona':' zone')+' di distanza':'Distanza non disponibile','v243-distance'+(d.zones!==0?' is-remote':''));const batch=portTaskForceSelection(state.ids,pool,p.id);add(header,'small',(batch.members.length-batch.missing.length)+' / '+batch.members.length+' selezionate');
+ const bulk=button(header,batch.all?'Deseleziona tutte':'Seleziona tutte',()=>{const next=portTaskForceSelection(state.ids,pool,p.id);if(!next.all&&!next.canAdd)return;state.ids=next.next;updateSummary();drawList()},'sm'+(batch.all?'':' primary'),!batch.all&&!batch.canAdd);
+ bulk.title=batch.all?'Deseleziona tutte le navi compatibili di '+p.name:batch.canAdd?'Seleziona tutte le '+batch.members.length+' navi compatibili di '+p.name+' (anche quelle nascoste dai filtri)':'Limite di 100 navi per task force: libera posti prima di selezionare tutto.';bulk.setAttribute('aria-label',(batch.all?'Deseleziona tutte le navi di ':'Seleziona tutte le navi compatibili di ')+p.name);
  for(const item of members){
  const {st,u,range}=item,row=add(group,'label',undefined,'check v226-ship-row');styleShipClass(row,u);
  const check=add(row,'input');check.type='checkbox';check.checked=state.ids.includes(st.ship);check.disabled=!check.checked&&state.ids.length>=100;
@@ -2307,7 +2316,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.95 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.96 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{

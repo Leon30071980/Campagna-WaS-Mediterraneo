@@ -1,3 +1,6 @@
+## v2.96 — selezione multipla delle navi per porto nella task force
+- Nel selettore delle navi ogni porto ha il comando Seleziona tutte / Deseleziona tutte e il conteggio selezionate/compatibili. Il comando usa tutte le navi compatibili del porto, anche se nascoste dai filtri; mantiene le selezioni degli altri porti, rispetta il limite di 100 navi e conserva le verifiche di missione, autonomia e capacità. Nessun aggiornamento Nhost.
+
 ## v2.95 — trascinamento grafico dei riquadri sulla mappa
 - Drag con mouse su TF e supporto aereo indipendente nel proprio settore; convogli agganciati alla tratta. Frecce aeree e navali aggiornate in anteprima e ricalcolo marittimo al rilascio. Disposizione salvata localmente per campagna/fazione/stagione, con ripristino automatico. Nessuna modifica al piano o al database; verifica browser da eseguire.
 

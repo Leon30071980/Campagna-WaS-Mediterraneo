@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=h.indexOf('function portTaskForceSelection('),end=h.indexOf('function openZoneCommand(',start);
+assert.ok(start>=0&&end>start);
+const c=vm.createContext({});vm.runInContext(h.slice(start,end),c);
+const run=(expr)=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',c));
+vm.runInContext("const pool=[{st:{ship:'a',portId:'p'}},{st:{ship:'b',portId:'p'}},{st:{ship:'c',portId:'q'}}]",c);
+assert.deepEqual(run("portTaskForceSelection(['c','a'],pool,'p').next"),['c','a','b']);
+assert.equal(run("portTaskForceSelection(['c','a'],pool,'p').canAdd"),true);
+assert.equal(run("portTaskForceSelection(['c','a'],pool,'p',2).canAdd"),false);
+assert.deepEqual(run("portTaskForceSelection(['c','a','b'],pool,'p').next"),['c']);
+assert.equal(run("portTaskForceSelection([],pool,'unknown').canAdd"),false);
+assert.ok(h.includes('portTaskForceSelection(state.ids,pool,p.id)'));
+assert.ok(h.includes('updateSummary();drawList()'));
+console.log('Port bulk selection, limit, deselection and preservation verified');
