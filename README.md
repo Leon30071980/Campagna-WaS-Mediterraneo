@@ -1,3 +1,6 @@
+## v2.92 — gestione e assegnazione casuale delle basi aeree
+- La scheda mostra soltanto aeroporti/idroscali della propria fazione nella zona selezionata. Comandi in alto per tutte le basi amiche e per la zona; anche comandi per singola base. Riempimento casuale delle disponibilità compatibili, nel settore fisico se raggiungibile, senza sovrascrivere assegnazioni; svuotamento con conferma degli stormi indipendenti, conservando quelli associati alle TF e imbarcati. Salvataggio manuale e regole server invariati.
+
 ## v2.91 — idroscali operativi (migrazione Nhost 098)
 - Verifica post-installazione fornita dall'amministratore: 50 basi, 172 slot, 21 idroscali, 126 nuove distanze e protocollo attivo; nessuno stormo da riallocare. Gli idroscali sono esclusivi per IDRO e hanno capacità indipendenti. UI e versione aggiornate, con icone dedicate e anteprima automatica dei raggi; 29 aeroporti terrestri invariati. Posizioni e capacità convenzionali di gioco. Compatibilità con il server precedente mantenuta; collaudo in browser ancora da eseguire.
 

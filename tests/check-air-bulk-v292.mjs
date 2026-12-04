@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=h.indexOf('function clearIndependentBaseWings('),end=h.indexOf('function airBulkControls(',start);
+assert.ok(start>=0&&end>start);
+const c={model:{row:{side:'axis'}},fields:[{id:'a',owner:'axis'},{id:'b',owner:'allies'},{id:'c',owner:'axis'}],wings:[{id:'free',baseId:'a'},{id:'tf',baseId:'a',forceId:'TF'},{id:'carrier',baseId:'a',carrierShip:'CV'},{id:'other',baseId:'b'},{id:'outside',baseId:'d'}]};
+vm.createContext(c);vm.runInContext(h.slice(start,end),c);
+assert.equal(vm.runInContext("clearIndependentBaseWings(fields,wings).map(w=>w.id).join(',')",c),'tf,carrier,other,outside');
+const panel=h.slice(h.indexOf('function airPlanning('),h.indexOf('// UI esiti:',h.indexOf('function airPlanning(')));
+assert.ok(panel.includes('for(const f of localFields)'));
+assert.ok(panel.indexOf('airBulkControls(p,friendlyAirfields()')<panel.indexOf('const stock='));
+assert.ok(panel.includes("airBulkControls(p,localFields,can,' — questa zona')"));
+assert.ok(panel.includes('airBulkControls(body,[f],can)'));
+assert.ok(h.includes('const result=fillLandWings(fields)'));
+console.log('Friendly airbase filter, bulk controls, protected TF and carrier wings verified');
