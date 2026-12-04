@@ -1,3 +1,6 @@
+## v2.94 — grafica supporto aereo indipendente
+- Il supporto aereo non associato a TF usa un riquadro con intestazione blu petrolio, icona aereo, titolo Supporto aereo / Indipendente e composizione per tipologia su fondo bianco, in stile TF. Dimensioni del layout e bersaglio delle frecce aggiornati. Nessun cambiamento a stormi associati, missioni o regole Nhost.
+
 ## v2.93 — disponibilità aerei in fondo
 - La tabella Disponibilità complessiva per modello è spostata dopo aeroporti, idroscali, eventuali riallocazioni e portaerei. Rimane aperta e accessibile anche senza protocollo portaerei. Nessuna modifica alle regole o ai dati.
 

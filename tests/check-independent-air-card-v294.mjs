@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=h.indexOf('function mapAirCounterDimensions('),end=h.indexOf('function layoutMapCounters(',start);
+assert.ok(start>=0&&end>start);
+const c=vm.createContext({});vm.runInContext(h.slice(start,end),c);
+assert.equal(vm.runInContext("mapAirCounterDimensions(['4 F']).h",c),42);
+assert.equal(vm.runInContext("mapAirCounterDimensions(['4 F','2 TB']).h",c),53);
+const draw=h.slice(h.indexOf('function drawAirCounter('),h.indexOf('for(const item of counterData?.air',h.indexOf('function drawAirCounter(')));
+for(const s of ['SUPPORTO AEREO','Indipendente','v223-tf-border','v223-tf-composition','AIR_SECTION_COLOR',"openZoneCommand(id,'air')"])assert.ok(draw.includes(s),s);
+assert.ok(h.includes('Math.max(0,(b?.h||0)-27)'));
+assert.ok(h.includes('!wingForceId(w)&&wingZones(w).includes(id)'));
+console.log('Independent air counter appearance, layout and routing verified');
