@@ -1,3 +1,6 @@
+## v2.98 — fascia oro per i punti tattici
+- Totale PT su fascia oro (#d9ba69), immediatamente sotto il nome della TF o del supporto aereo indipendente e prima della composizione. Dimensioni dei riquadri, calcolo dei PT, posizioni manuali e rotte invariati.
+
 ## v2.97 — punti tattici nei riquadri operativi
 - Totale PT in grassetto su ogni TF e supporto aereo indipendente; le TF includono stormi associati e imbarcati, dettaglio navale/aereo nel tooltip. Convogli: composizione e punti per tratta, scorte incluse. I PT provengono dal catalogo, senza alterare ricognizione o punteggi strategici. Valore non disponibile indicato con — PT. Dimensioni riquadri adeguate, drag e rotte invariati.
 
