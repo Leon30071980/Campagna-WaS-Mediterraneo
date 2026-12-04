@@ -12,5 +12,7 @@ assert.ok(panel.includes('for(const f of localFields)'));
 assert.ok(panel.indexOf('airBulkControls(p,friendlyAirfields()')<panel.indexOf('const stock='));
 assert.ok(panel.includes("airBulkControls(p,localFields,can,' — questa zona')"));
 assert.ok(panel.includes('airBulkControls(body,[f],can)'));
+assert.ok(panel.indexOf('const stock=')>panel.indexOf("const c=section(g,'Portaerei"));
+assert.ok(panel.includes("const stock=add(g,'details')"));
 assert.ok(h.includes('const result=fillLandWings(fields)'));
 console.log('Friendly airbase filter, bulk controls, protected TF and carrier wings verified');

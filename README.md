@@ -1,3 +1,6 @@
+## v2.93 — disponibilità aerei in fondo
+- La tabella Disponibilità complessiva per modello è spostata dopo aeroporti, idroscali, eventuali riallocazioni e portaerei. Rimane aperta e accessibile anche senza protocollo portaerei. Nessuna modifica alle regole o ai dati.
+
 ## v2.92 — gestione e assegnazione casuale delle basi aeree
 - La scheda mostra soltanto aeroporti/idroscali della propria fazione nella zona selezionata. Comandi in alto per tutte le basi amiche e per la zona; anche comandi per singola base. Riempimento casuale delle disponibilità compatibili, nel settore fisico se raggiungibile, senza sovrascrivere assegnazioni; svuotamento con conferma degli stormi indipendenti, conservando quelli associati alle TF e imbarcati. Salvataggio manuale e regole server invariati.
 
