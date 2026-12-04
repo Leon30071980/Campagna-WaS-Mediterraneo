@@ -1,0 +1,3214 @@
+[
+  {
+    "origin": "alessandria",
+    "destination": "algeri",
+    "nm": 1650,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "algeri",
+    "destination": "alessandria",
+    "nm": 1650,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "augusta",
+    "nm": 1000,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "augusta",
+    "destination": "alessandria",
+    "nm": 1000,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "biserta",
+    "nm": 1325,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "biserta",
+    "destination": "alessandria",
+    "nm": 1325,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "bona",
+    "nm": 1750,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bona",
+    "destination": "alessandria",
+    "nm": 1750,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "bougie",
+    "nm": 1625,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "alessandria",
+    "nm": 1625,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "brindisi",
+    "nm": 1400,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "brindisi",
+    "destination": "alessandria",
+    "nm": 1400,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "cagliari",
+    "nm": 2025,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "alessandria",
+    "nm": 2025,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "durazzo",
+    "nm": 1425,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "durazzo",
+    "destination": "alessandria",
+    "nm": 1425,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "genova",
+    "nm": 1725,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "genova",
+    "destination": "alessandria",
+    "nm": 1725,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "gibilterra",
+    "nm": 2075,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "gibilterra",
+    "destination": "alessandria",
+    "nm": 2075,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "la-maddalena",
+    "nm": 1575,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "la-maddalena",
+    "destination": "alessandria",
+    "nm": 1575,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "la-spezia",
+    "nm": 1725,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "la-spezia",
+    "destination": "alessandria",
+    "nm": 1725,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "malta",
+    "nm": 875,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "malta",
+    "destination": "alessandria",
+    "nm": 875,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "marsiglia",
+    "nm": 1875,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "marsiglia",
+    "destination": "alessandria",
+    "nm": 1875,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "messina",
+    "nm": 1025,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "messina",
+    "destination": "alessandria",
+    "nm": 1025,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "napoli",
+    "nm": 1450,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "napoli",
+    "destination": "alessandria",
+    "nm": 1450,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "navarino",
+    "nm": 950,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "navarino",
+    "destination": "alessandria",
+    "nm": 950,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "orano",
+    "nm": 1925,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "alessandria",
+    "nm": 1925,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "palermo",
+    "nm": 1550,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "palermo",
+    "destination": "alessandria",
+    "nm": 1550,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "pola",
+    "nm": 1425,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "pola",
+    "destination": "alessandria",
+    "nm": 1425,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "taranto",
+    "nm": 1050,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "taranto",
+    "destination": "alessandria",
+    "nm": 1050,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "tolone",
+    "nm": 1850,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tolone",
+    "destination": "alessandria",
+    "nm": 1850,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "trapani",
+    "nm": 1300,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "trapani",
+    "destination": "alessandria",
+    "nm": 1300,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "trieste",
+    "nm": 1475,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "trieste",
+    "destination": "alessandria",
+    "nm": 1475,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "tunisi",
+    "nm": 1300,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tunisi",
+    "destination": "alessandria",
+    "nm": 1300,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "valona",
+    "nm": 1450,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "valona",
+    "destination": "alessandria",
+    "nm": 1450,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "alessandria",
+    "destination": "venezia",
+    "nm": 1500,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "venezia",
+    "destination": "alessandria",
+    "nm": 1500,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "algeri",
+    "destination": "haifa",
+    "nm": 1700,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "algeri",
+    "nm": 1700,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "algeri",
+    "destination": "mersa-matruh",
+    "nm": 1750,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "algeri",
+    "nm": 1750,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "algeri",
+    "destination": "port-said",
+    "nm": 1650,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "algeri",
+    "nm": 1650,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "augusta",
+    "destination": "cagliari",
+    "nm": 1400,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "augusta",
+    "nm": 1400,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "beirut",
+    "destination": "cagliari",
+    "nm": 2125,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "beirut",
+    "nm": 2125,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ]
+  },
+  {
+    "origin": "bengasi",
+    "destination": "cagliari",
+    "nm": 1350,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "bengasi",
+    "nm": 1350,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "bengasi",
+    "destination": "famagosta",
+    "nm": 950,
+    "old_zones": [
+      "ionio",
+      "levante",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "famagosta",
+    "destination": "bengasi",
+    "nm": 950,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "levante",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "bengasi",
+    "destination": "limassol",
+    "nm": 875,
+    "old_zones": [
+      "ionio",
+      "levante",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "limassol",
+    "destination": "bengasi",
+    "nm": 875,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "levante",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "bengasi",
+    "destination": "rodi",
+    "nm": 850,
+    "old_zones": [
+      "ionio",
+      "levante",
+      "egeo",
+      "levante",
+      "egeo"
+    ],
+    "zones": [
+      "ionio",
+      "levante",
+      "egeo"
+    ]
+  },
+  {
+    "origin": "rodi",
+    "destination": "bengasi",
+    "nm": 850,
+    "old_zones": [
+      "egeo",
+      "levante",
+      "egeo",
+      "levante",
+      "ionio"
+    ],
+    "zones": [
+      "egeo",
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "biserta",
+    "destination": "mersa-matruh",
+    "nm": 1425,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "biserta",
+    "nm": 1425,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "biserta",
+    "destination": "port-said",
+    "nm": 1325,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "biserta",
+    "nm": 1325,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bona",
+    "destination": "mersa-matruh",
+    "nm": 1850,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "bona",
+    "nm": 1850,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bona",
+    "destination": "port-said",
+    "nm": 1750,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "bona",
+    "nm": 1750,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "brindisi",
+    "nm": 1375,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "brindisi",
+    "destination": "bougie",
+    "nm": 1375,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "durazzo",
+    "nm": 1400,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "durazzo",
+    "destination": "bougie",
+    "nm": 1400,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "haifa",
+    "nm": 1675,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "bougie",
+    "nm": 1675,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "mersa-matruh",
+    "nm": 1725,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "bougie",
+    "nm": 1725,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "messina",
+    "nm": 975,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "messina",
+    "destination": "bougie",
+    "nm": 975,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "pola",
+    "nm": 1400,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "pola",
+    "destination": "bougie",
+    "nm": 1400,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "port-said",
+    "nm": 1625,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "bougie",
+    "nm": 1625,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "taranto",
+    "nm": 1025,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "taranto",
+    "destination": "bougie",
+    "nm": 1025,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "trieste",
+    "nm": 1450,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "trieste",
+    "destination": "bougie",
+    "nm": 1450,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "valona",
+    "nm": 1425,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "valona",
+    "destination": "bougie",
+    "nm": 1425,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "bougie",
+    "destination": "venezia",
+    "nm": 1475,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "venezia",
+    "destination": "bougie",
+    "nm": 1475,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "brindisi",
+    "destination": "gibilterra",
+    "nm": 1800,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "gibilterra",
+    "destination": "brindisi",
+    "nm": 1800,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "brindisi",
+    "destination": "orano",
+    "nm": 1675,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "brindisi",
+    "nm": 1675,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "mersa-matruh",
+    "nm": 2125,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "cagliari",
+    "nm": 2125,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "cagliari",
+    "destination": "port-said",
+    "nm": 2025,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "cagliari",
+    "nm": 2025,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "durazzo",
+    "destination": "gibilterra",
+    "nm": 1825,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "gibilterra",
+    "destination": "durazzo",
+    "nm": 1825,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "durazzo",
+    "destination": "orano",
+    "nm": 1700,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "durazzo",
+    "nm": 1700,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "genova",
+    "destination": "haifa",
+    "nm": 1775,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "genova",
+    "nm": 1775,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "genova",
+    "destination": "port-said",
+    "nm": 1725,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "genova",
+    "nm": 1725,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "la-maddalena",
+    "nm": 1625,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "la-maddalena",
+    "destination": "haifa",
+    "nm": 1625,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "la-spezia",
+    "nm": 1775,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "la-spezia",
+    "destination": "haifa",
+    "nm": 1775,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "malta",
+    "nm": 1275,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "malta",
+    "destination": "haifa",
+    "nm": 1275,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "marsiglia",
+    "nm": 1925,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "marsiglia",
+    "destination": "haifa",
+    "nm": 1925,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "messina",
+    "nm": 1075,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "messina",
+    "destination": "haifa",
+    "nm": 1075,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "napoli",
+    "nm": 1500,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "napoli",
+    "destination": "haifa",
+    "nm": 1500,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "navarino",
+    "nm": 1000,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "navarino",
+    "destination": "haifa",
+    "nm": 1000,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "orano",
+    "nm": 1975,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "haifa",
+    "nm": 1975,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "palermo",
+    "nm": 1600,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "palermo",
+    "destination": "haifa",
+    "nm": 1600,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "pola",
+    "nm": 1475,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "pola",
+    "destination": "haifa",
+    "nm": 1475,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "taranto",
+    "nm": 1100,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "taranto",
+    "destination": "haifa",
+    "nm": 1100,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "tolone",
+    "nm": 1900,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tolone",
+    "destination": "haifa",
+    "nm": 1900,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "trapani",
+    "nm": 1350,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "trapani",
+    "destination": "haifa",
+    "nm": 1350,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "trieste",
+    "nm": 1525,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "trieste",
+    "destination": "haifa",
+    "nm": 1525,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "tunisi",
+    "nm": 1350,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tunisi",
+    "destination": "haifa",
+    "nm": 1350,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "valona",
+    "nm": 1500,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "valona",
+    "destination": "haifa",
+    "nm": 1500,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "haifa",
+    "destination": "venezia",
+    "nm": 1550,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "venezia",
+    "destination": "haifa",
+    "nm": 1550,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "la-maddalena",
+    "destination": "port-said",
+    "nm": 1575,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "la-maddalena",
+    "nm": 1575,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "la-spezia",
+    "destination": "port-said",
+    "nm": 1725,
+    "old_zones": [
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "la-spezia",
+    "nm": 1725,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno"
+    ]
+  },
+  {
+    "origin": "marsiglia",
+    "destination": "port-said",
+    "nm": 1875,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "marsiglia",
+    "nm": 1875,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "messina",
+    "nm": 1125,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "messina",
+    "destination": "mersa-matruh",
+    "nm": 1125,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "navarino",
+    "nm": 1050,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "navarino",
+    "destination": "mersa-matruh",
+    "nm": 1050,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "orano",
+    "nm": 2025,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "mersa-matruh",
+    "nm": 2025,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "pola",
+    "nm": 1525,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "pola",
+    "destination": "mersa-matruh",
+    "nm": 1525,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "taranto",
+    "nm": 1150,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "taranto",
+    "destination": "mersa-matruh",
+    "nm": 1150,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "trapani",
+    "nm": 1400,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "trapani",
+    "destination": "mersa-matruh",
+    "nm": 1400,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "trieste",
+    "nm": 1575,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "trieste",
+    "destination": "mersa-matruh",
+    "nm": 1575,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "tunisi",
+    "nm": 1400,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tunisi",
+    "destination": "mersa-matruh",
+    "nm": 1400,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "valona",
+    "nm": 1550,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "valona",
+    "destination": "mersa-matruh",
+    "nm": 1550,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "mersa-matruh",
+    "destination": "venezia",
+    "nm": 1600,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "venezia",
+    "destination": "mersa-matruh",
+    "nm": 1600,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "messina",
+    "destination": "orano",
+    "nm": 1275,
+    "old_zones": [
+      "ionio",
+      "tirreno",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "messina",
+    "nm": 1275,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "tirreno",
+      "ionio"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "orano",
+    "destination": "port-said",
+    "nm": 1925,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "orano",
+    "nm": 1925,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "pireo",
+    "destination": "tobruk",
+    "nm": 950,
+    "old_zones": [
+      "egeo",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "egeo",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "tobruk",
+    "destination": "pireo",
+    "nm": 950,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "egeo"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "egeo"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "taranto",
+    "nm": 1050,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "taranto",
+    "destination": "port-said",
+    "nm": 1050,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "tolone",
+    "nm": 1850,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "tirreno",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tolone",
+    "destination": "port-said",
+    "nm": 1850,
+    "old_zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "tirreno",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "trapani",
+    "nm": 1300,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "trapani",
+    "destination": "port-said",
+    "nm": 1300,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "trieste",
+    "nm": 1475,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "trieste",
+    "destination": "port-said",
+    "nm": 1475,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "tunisi",
+    "nm": 1300,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "occidente"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "occidente"
+    ]
+  },
+  {
+    "origin": "tunisi",
+    "destination": "port-said",
+    "nm": 1300,
+    "old_zones": [
+      "occidente",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "occidente",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "valona",
+    "nm": 1450,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio"
+    ],
+    "zones": [
+      "levante",
+      "ionio"
+    ]
+  },
+  {
+    "origin": "valona",
+    "destination": "port-said",
+    "nm": 1450,
+    "old_zones": [
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "port-said",
+    "destination": "venezia",
+    "nm": 1500,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "adriatico"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "adriatico"
+    ]
+  },
+  {
+    "origin": "venezia",
+    "destination": "port-said",
+    "nm": 1500,
+    "old_zones": [
+      "adriatico",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "adriatico",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "suda",
+    "destination": "tobruk",
+    "nm": 775,
+    "old_zones": [
+      "egeo",
+      "ionio",
+      "egeo",
+      "levante"
+    ],
+    "zones": [
+      "egeo",
+      "ionio",
+      "levante"
+    ]
+  },
+  {
+    "origin": "tobruk",
+    "destination": "suda",
+    "nm": 775,
+    "old_zones": [
+      "levante",
+      "egeo",
+      "ionio",
+      "egeo"
+    ],
+    "zones": [
+      "levante",
+      "ionio",
+      "egeo"
+    ]
+  }
+]
