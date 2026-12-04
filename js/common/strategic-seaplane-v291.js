@@ -1,4 +1,4 @@
-// v2.91 candidate — independent seaplane bases, awaiting Nhost migration 098.
+// v2.91 — independent seaplane bases, enabled by Nhost migration 098.
 // Coordinates and slot capacities are provisional gameplay proposals. No client-side distance override.
 export const SEAPLANE_PROTOCOL='seaplane-bases-v1';
 export const SEAPLANE_FIELDS=Object.freeze([
