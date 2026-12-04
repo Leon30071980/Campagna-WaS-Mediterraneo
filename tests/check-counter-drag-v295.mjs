@@ -9,3 +9,10 @@ assert.equal(manualCounterBox(b,[210,160],'a',zoneAt,[],[]),null);
 assert.notEqual(counterKey('a','tf',0),counterKey('a','tf',1));
 assert.deepEqual(retargetCounterPath([[0,0],[90,90],[140,120]],{x:140,y:140,w:80,h:40}),[[0,0],[90,90],[180,160]]);
 console.log('Counter movement constraints and preview endpoints verified');
+
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes('manualCounterBox(b,p,d.card.item.id,counterSeaZone,[],track)'));
+assert.ok(html.includes('router.orderedRoute(start,target,seq,null,boxes)'));
+assert.ok(html.includes('if(e.type===\'pointerup\'&&d.next)'));
+assert.ok(html.includes('.v28-routes *'));

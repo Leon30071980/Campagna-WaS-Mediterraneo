@@ -1,3 +1,6 @@
+## v3.0 — icona aereo centrata e trascinamento senza ostacoli delle frecce
+- Icona sopra il titolo Supporto aereo, centrata. Rotte non interattive e libere di incrociarsi; eliminata la penalizzazione del traffico per le frecce di composizione. Anteprima di trascinamento non bloccata da altri riquadri, rilascio all'ultima posizione valida senza sovrapposizioni di riquadri. Vincolo di settore e percorso convoglio conservati. Nessun aggiornamento Nhost.
+
 ## v2.99 — supporto aereo più compatto
 - Eliminata la dicitura Indipendente dal riquadro aereo sulla mappa. Intestazione a una riga con icona e Supporto aereo, fascia oro PT immediatamente sotto; dimensioni e bersaglio delle frecce adeguati. TF e regole operative invariate.
 
