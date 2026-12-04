@@ -1,3 +1,6 @@
+## v3.3 — correzione rotte navali (attivazione Nhost 099 richiesta)
+- Audit cartografico completo: 820 coppie / 1.640 rotte, 206 coppie corrette (412 direzioni). Eliminati settori intermedi superflui e verificato corridoio meridionale senza Egeo entro +10% della lunghezza minima cartografica. 19 differenze che aggiungerebbero settori conservate per non introdurre passaggi artificiali. NM di gioco invariati. L'app mantiene le rotte 097 fino al protocollo 099 coerente in bootstrap e read. Migrazione transazionale con verifica integrale della matrice, salvaguardia piani confermati e salvataggi, riallineamento scorte e validazione dei piani attivi.
+
 ## v3.2 — composizione sulle frecce
 - Piccole sigle con quantità di navi e stormi sulle frecce di provenienza, colore della rotta e contorno bianco. Tratti navali aggregati: composizione dei soli porti contribuenti; rotta convoglio: navi organiche, scorte identificate sulle proprie frecce. Le etichette seguono drag e zoom e cercano spazio libero. Nessuna modifica alle missioni o a Nhost.
 
