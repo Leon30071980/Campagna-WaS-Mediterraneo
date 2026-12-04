@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.88</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.89</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -435,13 +435,19 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v287-map-plan-actions .btn:disabled{background:#62676c;border-color:#777d82;color:#eee;opacity:.65;cursor:not-allowed}
 .v287-map-plan-status{display:grid;gap:3px;margin:0 0 7px;line-height:1.25}
 @media(max-width:680px){.v287-map-plan-actions{flex:1 1 100%;justify-content:center}}
+/* v2.89 — dismissible aircraft range preview, independent of the operational plan. */
+.v289-air-range-preview{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:5px 0 8px;line-height:1.25}
+.v289-air-range-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 3px 2px 9px;border:1px solid #b65b50;border-radius:5px;font-weight:700}
+.v289-air-range-chip .v289-air-range-close{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;min-height:30px;padding:0;margin:0;font-size:21px;line-height:1;color:#fff;background:#a44339;border:1px solid #a44339;border-radius:4px;cursor:pointer}
+.v289-air-range-chip .v289-air-range-close:hover:not(:disabled){background:#85352d}
+.v289-air-range-chip .v289-air-range-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.88</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.89</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -582,7 +588,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.88 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.89 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -617,7 +623,7 @@ const port=id=>model.boot.ports.find(p=>p.id===id);
 const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
-const currentVersion=()=>returnOpsActive()?'v2.88':airOpsActive()?'v2.88 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>returnOpsActive()?'v2.89':airOpsActive()?'v2.89 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1221,7 +1227,17 @@ function mapView(parent){
  const rangeBase=mapAirportRange&&airfield(mapAirportRange.baseId),rangeUnit=rangeBase?.owner===model.row.side&&airOpsActive()?activeAir().find(u=>u.nome===mapAirportRange.typeId):null;
  if(mapAirportRange&&!rangeUnit)mapAirportRange=null;
  const airPreviewReach=z=>airReach(rangeUnit,rangeBase,z);
- if(rangeUnit){button(controls,'Azzera raggio aereo',()=>{mapAirportRange=null;render()},'sm');add(parent,'small',rangeBase.name+' · '+rangeUnit.nome+' · raggio '+aircraftRadius(rangeUnit)+' km. Coni rossi tratteggiati dalla base verso le zone in raggio, con il nome del modello. Nessun cono per le altre zone. Geometria indicativa.','note')}
+ if(rangeUnit){
+ const clearAirRange=()=>{mapAirportRange=null;render()};
+ button(controls,'Azzera raggio aereo',clearAirRange,'sm');
+ const preview=add(parent,'div',undefined,'v289-air-range-preview');
+ const chip=add(preview,'span',undefined,'v289-air-range-chip');
+ add(chip,'span',rangeUnit.nome);
+ const close=button(chip,'×',clearAirRange,'sm v289-air-range-close');
+ close.title='Rimuovi evidenziazione di '+rangeUnit.nome;
+ close.setAttribute('aria-label',close.title);
+ add(preview,'small',rangeBase.name+' · raggio '+aircraftRadius(rangeUnit)+' km. Coni rossi tratteggiati dalla base verso le zone in raggio, con il nome del modello. Nessun cono per le altre zone. Geometria indicativa.','note');
+ }
  const priorReturns=legacyReturns(draft);
  if(priorReturns.length){const warning=add(parent,'div',undefined,'note');add(warning,'strong',priorReturns.length+' rientri alternativi già presenti nel piano precedente.');
  if(!locked()&&!busy)button(warning,'Ripristina rientri alla base',()=>{if(confirm('Ripristinare il rientro alla base effettiva di tutte le missioni ordinarie? Le unità e le assegnazioni restano invariate; eventuali missioni fuori raggio dovranno essere corrette.'))change(()=>clearOrdinaryReturns(draft))},'sm');
@@ -2218,7 +2234,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.88 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.89 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2307,7 +2323,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.88':'v2.50'),true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.89':'v2.50'),true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};

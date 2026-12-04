@@ -1,3 +1,6 @@
+## v2.89 — chiusura rapida del raggio aereo
+- Accanto al nome del velivolo evidenziato, sopra la mappa, compare una X rossa che cancella soltanto l'anteprima del raggio aereo. Il comando esistente Azzera raggio aereo resta disponibile; entrambi usano la stessa azione locale. Nessuna modifica alle assegnazioni, alle rotte operative o a Nhost.
+
 ## v2.88 — selezione zona sincronizzata con il naviglio
 - Il clic sul mare o sul nome della zona seleziona subito il settore, azzera il filtro del singolo porto e aggiorna la scheda operativa inferiore (Porti e naviglio / Aeroporti e stormi), mantenendo popup, zoom e trascinamento. Nelle zone prive di porti propri, Naviglio mostra il nome della zona e un avviso esplicito. Nessuna modifica alle assegnazioni, ai piani o a Nhost.
 
