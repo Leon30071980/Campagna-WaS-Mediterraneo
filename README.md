@@ -1,3 +1,6 @@
+## v2.85 — colorazione territoriale della Francia settentrionale
+- La regione cartografica 3 è verde (Asse) anche nella stagione iniziale, anziché solo dalla seconda. Invariate tutte le altre colorazioni e l'appartenenza effettiva di porti e aeroporti; modifica esclusivamente illustrativa. Nessuna modifica Nhost.
+
 ## v2.84 — comando operativo compatto
 - Finestra operativa ridotta a 780 px, intestazione e missioni più basse, nome TF sulla riga del titolo, filtri e riepilogo compatti. Eliminati spazi delle righe vuote; dettaglio delle navi selezionate espandibile. Lista navale più densa, footer e Salva piano ridotti. Stili circoscritti al comando operativo, inclusa vista aerea; gestione porti e altre finestre invariate. Nessuna modifica Nhost.
 
