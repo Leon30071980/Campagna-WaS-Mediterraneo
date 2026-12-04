@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const map=html.slice(html.indexOf('function mapView('),html.indexOf('function mapFleetDetails('));
+for(const label of ['Comando zona','Ingrandisci zona','Mediterraneo intero'])assert.ok(!map.includes("button(controls,'"+label+"'"));
+assert.ok(map.includes("addEventListener('wheel'"));
+assert.ok(map.includes('openZonePopup(hit.id'));
+assert.ok(html.includes('const SHOW_ZONE_DASHBOARD=false;'));
+assert.ok(html.includes('mapView(m);mapPlanningNavigation(m);'));
+assert.ok(html.includes('if(SHOW_ZONE_DASHBOARD)zoneDashboard(g);'));
+assert.ok(html.includes("[['naviglio','Porti e naviglio'],['aerei','Aeroporti e stormi'],['taskforce','Task Force'],['riparazioni','Riparazioni e cantieri']]"));
+assert.ok(html.includes("if(portView==='naviglio')navalPlanning(g,local,can)"));
+assert.ok(html.includes("else if(portView==='aerei'){airPlanning(g,local,can);}"));
+assert.ok(html.includes("if(portView==='taskforce'&&friendly().length)"));
+assert.ok(html.includes('else repairPlanning(g)'));
+assert.ok(html.includes('function zoneDashboard(g)'));
+console.log('Map navigation and planning entry points verified');

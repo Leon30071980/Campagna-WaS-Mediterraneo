@@ -1,3 +1,6 @@
+## v2.86 — navigazione operativa sotto la mappa
+- Rimossi i tre pulsanti Comando zona, Ingrandisci zona e Mediterraneo intero dalla barra superiore; zoom e trascinamento restano invariati. Durante la pianificazione, quattro pulsanti sotto la carta: Porti e naviglio, Aeroporti e stormi, Task Force, Riparazioni e cantieri. Dettagli della zona temporaneamente nascosti (`SHOW_ZONE_DASHBOARD=false`), codice conservato. Clic sulle zone, basi e unità invariati. Nessuna modifica Nhost.
+
 ## v2.85 — colorazione territoriale della Francia settentrionale
 - La regione cartografica 3 è verde (Asse) anche nella stagione iniziale, anziché solo dalla seconda. Invariate tutte le altre colorazioni e l'appartenenza effettiva di porti e aeroporti; modifica esclusivamente illustrativa. Nessuna modifica Nhost.
 

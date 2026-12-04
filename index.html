@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v2.85</title>
+<title>Campagna Mediterraneo — Quadro Comando v2.86</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -304,7 +304,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v241-zone-preview h3{margin:0;padding:2px 0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .v241-zone-preview .v241-zone-close.btn{flex:0 0 auto;min-width:20px;min-height:20px;margin:0;padding:0 4px;line-height:18px;font-size:15px}
 .v241-zone-actions .btn{width:100%;min-height:25px;margin:0;padding:4px 5px;line-height:1.2;font-size:12px;white-space:normal}
-/* v2.85 — responsive port cards use their own width, not the viewport width. */
+/* v2.86 — responsive port cards use their own width, not the viewport width. */
 .v2-grid .v2-port-slot-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start;gap:8px}
 .v2-port-card{container-type:inline-size;container-name:portcard;min-width:0}
 .v2-port-card .v2-port-slots{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -337,7 +337,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
  .v2-port-card .v29-compact-ship .v2-slot-detail{grid-column:1 / 3;grid-row:2;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px 8px}
  .v2-port-card .v29-compact-ship .v29-release,.v2-port-card .v29-compact-ship .v29-protected{grid-column:3;grid-row:2}
 }
-/* v2.85: multiselect, aligned ship visuals and persistent batch actions */
+/* v2.86: multiselect, aligned ship visuals and persistent batch actions */
 .v275-port-batch .v275-batch-row.btn{grid-template-columns:20px 34px minmax(0,1fr) 128px;cursor:pointer}
 .v275-batch-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#c5a669}
 .v275-batch-row.v275-selected{outline:2px solid #c5a669;outline-offset:-2px;background:#c5a66924}
@@ -348,7 +348,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v275-batch-controls{display:flex;justify-content:flex-end;margin:6px 0}
 .v275-batch-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line,#71818b);margin-top:8px}
 @media(max-width:540px){.v275-port-batch .v275-batch-row.btn{grid-template-columns:20px 28px minmax(0,1fr);gap:5px}.v275-port-batch .v2-unit-visual{grid-template-columns:62px minmax(0,1fr)}.v275-port-batch .v2-unit-visual img{width:62px;height:27px}.v275-port-batch .v2-ship-picker-meta{grid-column:3;justify-content:flex-start}}
-/* v2.85 — compact air command. Explicit grid placement keeps controls in the first row. */
+/* v2.86 — compact air command. Explicit grid placement keeps controls in the first row. */
 .v226-zone-command.v282-air-mode{width:min(880px,calc(100vw - 24px))}
 .v282-air-mode .v226-content{min-width:0;max-width:100%}
 .v282-air-mode .v242-actions{margin:8px auto 10px;gap:8px}
@@ -381,7 +381,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
  .v282-air-mode .v226-plane-row>.v243-air-info{grid-column:2;grid-row:2;text-align:left}
  .v282-air-mode .v226-plane-row>.v243-air-controls{grid-column:3;grid-row:1 / span 2}
 }
-/* v2.85 — compact operational command, scoped to this dialog only. */
+/* v2.86 — compact operational command, scoped to this dialog only. */
 .v226-zone-command.v284-compact-command{width:min(780px,calc(100vw - 24px));padding:10px 12px;max-height:min(90dvh,850px);font-size:14px;box-sizing:border-box}
 .v284-compact-command .v2-ship-picker-head{gap:8px;margin:0}
 .v284-compact-command .v2-ship-picker-head h3{font-size:16px;line-height:1.2}
@@ -423,13 +423,17 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
  .v284-compact-command .v226-ship-meta{grid-column:3;text-align:left}
  .v284-compact-command .v226-ship-row .v2-unit-visual img{width:56px;height:24px}
 }
+/* v2.86 — compact operational navigation directly beneath the strategic map. */
+.v286-map-planning-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 0;padding:0}
+.v286-map-planning-nav .btn{width:100%;min-width:0;min-height:36px;margin:0;padding:6px 8px;white-space:normal;font-weight:700;line-height:1.2;box-sizing:border-box}
+@media(max-width:680px){.v286-map-planning-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.85</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v2.86</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -570,7 +574,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.85 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v2.86 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.airportProtocol!=='airport-slots-v1'||geography.missionProtocol!=='patrol-support-v1'||payload(own)?.airportProtocol!=='airport-slots-v1'||payload(own)?.missionProtocol!=='patrol-support-v1'||geography.airfields?.length!==29||!AIRFIELDS.every(a=>geography.airfields.some(f=>f.id===a.id&&f.zoneId===a.zoneId&&f.slots===a.slots))||geography.airfields.reduce((n,f)=>n+Number(f.slots),0)!==110||new Set(geography.airfields.map(f=>f.id)).size!==29||geography.airfields.some(f=>!ZONES.some(z=>z.id===f.zoneId)||![2,4,6].includes(f.slots))||!payload(own).airReplacements||typeof payload(own).airReplacements!=='object')throw Error('Migrazione Nhost 088 necessaria o dati aeroportuali incoerenti. Nessuna modifica inviata.');
  if(geography.wingForceProtocol!=='wing-force-v1'||payload(own)?.wingForceProtocol!=='wing-force-v1')throw Error('Aggiornamento Nhost 089 necessario per questa versione. Nessuna modifica inviata.');
@@ -605,7 +609,7 @@ const port=id=>model.boot.ports.find(p=>p.id===id);
 const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
-const currentVersion=()=>returnOpsActive()?'v2.85':airOpsActive()?'v2.85 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>returnOpsActive()?'v2.86':airOpsActive()?'v2.86 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -698,8 +702,9 @@ function summarizeWings(wings){const counts=new Map();for(const w of wings){cons
 function forceAirSummary(f,wings=draft.wings){return summarizeWings(wings.filter(w=>wingForceId(w)===f.id))}
 
 function transferInRange(origin,dest,u){if(!origin||origin.id===dest.id||origin.owner!==model.row.side)return true;return rangeActive()?evaluateTransfer(origin.id,dest.id,[u]).reachable:origin.zoneId===dest.zoneId||model.boot.zones.find(z=>z.id===origin.zoneId)?.neighbors?.includes(dest.zoneId)}
-// v2.85 — temporarily suppress the auxiliary panel below the strategic map.
+// v2.86 — temporarily suppress the auxiliary panel below the strategic map.
 const SHOW_MAP_FOOTER=false;
+const SHOW_ZONE_DASHBOARD=false;
 let mapRangeForce='',showForceRoutes=true,mapFleetDetail=null,showAllMapPorts=false;
 let mapViewport=null,showAllMapAirports=false,mapAirportRange=null,mapBaseObserver=null;
 function change(fn){if(locked())throw new Error('Piano bloccato');const before=structuredClone(draft);try{fn()}catch(e){draft=before;throw e}dirty=true;render()}
@@ -1161,7 +1166,7 @@ function openAirportDetails(id){
  }else add(dialog,'p','Le assegnazioni di questa base non sono disponibili alla tua fazione.','note');
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v2.85 — directional display of existing discrete zone reach, not a physical range calculation.
+// v2.86 — directional display of existing discrete zone reach, not a physical range calculation.
 function rangeConeGeometry(origin,target){
  if(!origin||!target||![...origin,...target].every(Number.isFinite))return null;
  const [x,y]=origin,dx=target[0]-x,dy=target[1]-y,r=Math.hypot(dx,dy);
@@ -1197,9 +1202,6 @@ function mapView(parent){
  if(!locked()&&!busy)button(warning,'Ripristina rientri alla base',()=>{if(confirm('Ripristinare il rientro alla base effettiva di tutte le missioni ordinarie? Le unità e le assegnazioni restano invariate; eventuali missioni fuori raggio dovranno essere corrette.'))change(()=>clearOrdinaryReturns(draft))},'sm');
  else add(warning,'small','Piano bloccato: conservati i rientri già confermati.');
  }
- button(controls,'Comando zona',()=>openZoneCommand(zone),'primary sm');
- button(controls,'Ingrandisci zona',()=>{const [x,y]=pg||MAP_ZONES[current?.id]||[MAP_W/2,MAP_H/2];setViewport([x-MAP_W/4,y-MAP_H/4,MAP_W/2,MAP_H/2])},'sm');
- button(controls,'Mediterraneo intero',()=>setViewport(view),'sm');
  const zoomText=add(controls,'small',Math.round(MAP_W/viewport[2]*100)+'%','note');
  if(selectedPort)button(controls,'Torna alla zona',()=>selectZone(zone),'sm');
  if(mapError)add(parent,'p',mapError,'note');
@@ -1222,7 +1224,7 @@ function mapView(parent){
  if(mapSeaBorders)m.append(svg('image',{href:mapSeaBorders,x:0,y:0,width:MAP_W,height:MAP_H,'pointer-events':'none','aria-hidden':'true'}));
  }
 
- // v2.85: range overlays and model labels are below names, routes and counters; never capture input.
+ // v2.86: range overlays and model labels are below names, routes and counters; never capture input.
  const rangeConeLabels=[],coneHoverBoxes=[],coneLabelLayer=svg('g',{class:'v261-range-cone-labels','pointer-events':'none','aria-hidden':'true'});
  if(rf||rangeUnit){
  const defs=svg('defs'),layer=svg('g',{class:'v256-range-layer','pointer-events':'none','aria-hidden':'true'});
@@ -1452,7 +1454,7 @@ function mapView(parent){
  routeReport.push({f,data});
  }catch(err){routeReport.push({f,error:err.message})}
  }
- // v2.85 — own land-based aircraft: airport to their actual operational counter/sector.
+ // v2.86 — own land-based aircraft: airport to their actual operational counter/sector.
  // Carrier-based aircraft are already represented by their task force and must not generate airport routes.
  const airOriginGroups=new Map();
  for(const w of draft.wings){
@@ -1626,9 +1628,15 @@ function zoneDashboard(g){
  table(p,['Porto','Fazione','Navi proprie','PCP propri / capacità','PR','Ancoraggio','Cantiere'],[...ports].sort((a,b)=>Number(b.owner===model.row.side)-Number(a.owner===model.row.side)||Number(a.owner==='neutral')-Number(b.owner==='neutral')||a.name.localeCompare(b.name)).map(p=>{return [factionPortButton(p),portFactionBadge(p),ownPortShipCount(p)??'—',(p.owner===model.row.side?usedPCP(p.id)+' / ':'')+p.pcp,p.pr,p.anchorGrade,p.repairGrade]}));
  if(!ports.length)add(p,'p','Nessun porto in questa zona.');
  if(friendly().length)button(p,'Simula autonomia e rotte v2.4',()=>openRangePreview(own?selected.id:friendly().find(v=>v.zoneId===zone)?.id),'sm');
- if(model.own.phase==='planning'&&friendly().length){
- const tabs=add(p,'div',undefined,'row v2-port-views');
- for(const [id,name]of [['naviglio','Naviglio e trasferimenti'],['taskforce','Task force ('+draft.forces.length+')'],['aerei','Aeroporti e stormi'],['riparazioni','Riparazioni e cantieri']])button(tabs,name,()=>{portView=id;editingForce='';forceFormDefaults=null;render();if(id==='taskforce')document.querySelector('.v29-force-panel')?.scrollIntoView({block:'start',behavior:'smooth'})},'sm'+(portView===id?' primary':''),id!=='taskforce'&&id!=='aerei'&&!contextPorts().length);
+}
+// v2.86 — planning navigation immediately below the map, independent of zone details.
+function mapPlanningNavigation(parent){
+ if(model.own.phase!=='planning'||!friendly().length)return;
+ const bar=add(parent,'div',undefined,'v286-map-planning-nav');
+ bar.setAttribute('role','group');bar.setAttribute('aria-label','Sezioni operative');
+ for(const [id,name]of [['naviglio','Porti e naviglio'],['aerei','Aeroporti e stormi'],['taskforce','Task Force'],['riparazioni','Riparazioni e cantieri']]){
+ const b=button(bar,name,()=>{portView=id;editingForce='';forceFormDefaults=null;render()},'sm'+(portView===id?' primary':''),false);
+ b.setAttribute('aria-pressed',String(portView===id));
  }
 }
 
@@ -2176,7 +2184,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v2.85 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v2.86 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2265,7 +2273,7 @@ function managementView(g){
 
 // Manuale strategico: descrive il motore 054 + aggiornamenti 059, 061, 062, 067–070.
 function rulesView(g){
- const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.85':'v2.50'),true);
+ const h=section(g,'Mare Nostrum — Regolamento strategico '+(airOpsActive()?'v2.86':'v2.50'),true);
  add(h,'p','La campagna è una simulazione strategica a stagioni; le battaglie vengono giocate sul tavolo secondo Axis & Allies War at Sea e le regole aggiuntive Mare Nostrum. L’app non simula il combattimento tattico.');
  add(h,'p','La v2.0 sostituisce l’estrazione casuale delle flotte della v1.84, i limiti 150–280 PT e la Formula C. Il punteggio strategico è distinto dai punti tattici della partita sul tavolo.','note');
  const chapter=(n,t,fn)=>{const p=section(g,n+' · '+t,true);p.classList.add('v2-rules-chapter');fn(p);return p};
@@ -2345,8 +2353,8 @@ function render(){
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
-  const m=section(g,'Mappa strategica',true);mapView(m);
-  zoneDashboard(g);
+  const m=section(g,'Mappa strategica',true);mapView(m);mapPlanningNavigation(m);
+  if(SHOW_ZONE_DASHBOARD)zoneDashboard(g);
   if(model.own.phase==='planning')planner(g);
   else if(model.battle?.resolved&&model.own.phase==='locked')repairResolution(g);
   else add(section(g,'Stato del Porto',true),'p','Piano bloccato. Consultare la sezione Battaglia.');
