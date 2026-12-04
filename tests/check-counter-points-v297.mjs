@@ -14,7 +14,7 @@ assert.ok(h.includes('navalPoints+airPoints'));
 assert.ok(h.includes('sector?.shipIds||f.shipIds'));
 assert.ok(h.includes('associated=sector?sector.wings:'));
 assert.ok(h.includes('drawCounterPoints(g,b,totalPoints)'));
-assert.ok(h.includes('drawCounterPoints(g,b,airPoints)'));
+assert.ok(h.includes('drawCounterPoints(g,b,airPoints,18)'));
 assert.ok(h.includes("height:13,fill:'#d9ba69'"));
 assert.ok(h.includes("t.style.fill='#302710'"));
 console.log('Catalog points, repeated wings, unknown values and sector projection checked');

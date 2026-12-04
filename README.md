@@ -1,3 +1,6 @@
+## v2.99 — supporto aereo più compatto
+- Eliminata la dicitura Indipendente dal riquadro aereo sulla mappa. Intestazione a una riga con icona e Supporto aereo, fascia oro PT immediatamente sotto; dimensioni e bersaglio delle frecce adeguati. TF e regole operative invariate.
+
 ## v2.98 — fascia oro per i punti tattici
 - Totale PT su fascia oro (#d9ba69), immediatamente sotto il nome della TF o del supporto aereo indipendente e prima della composizione. Dimensioni dei riquadri, calcolo dei PT, posizioni manuali e rotte invariati.
 
