@@ -1,3 +1,6 @@
+## v2.88 — selezione zona sincronizzata con il naviglio
+- Il clic sul mare o sul nome della zona seleziona subito il settore, azzera il filtro del singolo porto e aggiorna la scheda operativa inferiore (Porti e naviglio / Aeroporti e stormi), mantenendo popup, zoom e trascinamento. Nelle zone prive di porti propri, Naviglio mostra il nome della zona e un avviso esplicito. Nessuna modifica alle assegnazioni, ai piani o a Nhost.
+
 ## v2.87 — salvataggio e conferma sopra la mappa
 - Salva piano e Conferma piano spostati dalla sezione in fondo alla pagina alla barra superiore della mappa, prima di Raggio task force. Blu per salvataggio, verde per conferma, grigio per azione non disponibile. Riepilogo, stato ed errori del piano riportati sopra la carta; mantenute le mutation, la revisione e la conferma esplicita. Nessuna modifica Nhost.
 

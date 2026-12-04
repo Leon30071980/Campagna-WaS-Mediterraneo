@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "2.87.0",
+  "version": "2.88.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -31,6 +31,7 @@
     "test:single-save": "node tests/check-single-save-v283.mjs",
     "test:compact-command": "node tests/check-compact-command-v284.mjs",
     "test:map-navigation": "node tests/check-map-navigation-v286.mjs",
-    "test:map-plan-actions": "node tests/check-map-plan-actions-v287.mjs"
+    "test:map-plan-actions": "node tests/check-map-plan-actions-v287.mjs",
+    "test:zone-selection": "node tests/check-zone-selection-v288.mjs"
   }
 }
