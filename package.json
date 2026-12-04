@@ -34,6 +34,7 @@
     "test:map-plan-actions": "node tests/check-map-plan-actions-v287.mjs",
     "test:zone-selection": "node tests/check-zone-selection-v288.mjs",
     "test:air-range-dismiss": "node tests/check-air-range-dismiss-v289.mjs",
-    "test:airport-range-models": "node tests/check-airport-range-models-v290.mjs"
+    "test:airport-range-models": "node tests/check-airport-range-models-v290.mjs",
+    "test:seaplane-candidate": "node tests/check-seaplane-v291.mjs"
   }
 }

@@ -1,3 +1,6 @@
+## v2.91 — idroscali (candidato, non attivo su Nhost)
+- 21 idroscali e 62 slot indipendenti, supporto UI protetto dal protocollo `seaplane-bases-v1`, compatibilità IDRO esclusiva, icone specifiche, raggi dal server. Produzione resta v2.90 finché bootstrap e read non dichiarano il nuovo protocollo. Le posizioni e capacità sono proposte da verificare. Anteprima: `idroscali-preview.html`. Preflight sola lettura: `Verifica_Idroscali_v291.ps1`. Nessun dato di gioco modificato.
+
 ## v2.90 — raggi aerei di tutti gli stormi della base
 - Clic sull'aeroporto proprio: anteprima automatica dei soli modelli effettivamente assegnati, raggruppati per nome con quantità, tipo e raggio in km. Eliminato selettore del modello. Coni suddivisi per modello nelle zone raggiungibili, colore per ruolo; etichette in primo piano e legenda sopra la carta, azzeramento e X conservati. Coni indicativi, non cerchi geografici in scala; regole, piani e Nhost invariati.
 
