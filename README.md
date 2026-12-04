@@ -1,3 +1,6 @@
+## v2.83 — salvataggio unico task force e piano
+- Rimossi i pulsanti intermedi di aggiunta/aggiornamento TF e Salva TF e assegna stormi. Salva piano valida e include automaticamente la formazione nel piano, invia una sola mutation e chiude la finestra solo dopo il completamento. Passando al supporto aereo, una formazione valida viene preparata localmente e selezionata per l'associazione degli stormi; nessun invio al server fino a Salva piano. In caso di errore la finestra resta aperta, le selezioni e il piano locale vengono conservati; la conferma definitiva resta separata. Nessuna modifica Nhost.
+
 ## v2.82 — supporto aereo compatto
 - Finestra aerea più stretta, riepilogo su righe separate e lista a densità maggiore. Posizionamento esplicito di tipo, sagoma/nome, disponibilità e comandi −/quantità/+ nella stessa riga; nessuna riga vuota per modelli non assegnati. Informazioni sulle basi effettive e comandi di collegamento restano sotto soltanto quando necessari. Layout mobile adattato. Assegnazione automatica e regole invariate; nessuna modifica Nhost.
 

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {sameForceForm} from '../js/common/strategic-single-save-v283.js';
+const f={id:'a',name:'TF 1',mission:'pattugliamento',portId:'p',zoneId:'z',shipIds:['a','b']};
+assert.equal(sameForceForm(f,{...f,shipIds:['b','a']},['w2','w1'],['w1','w2']),true);
+assert.equal(sameForceForm(null,f,[],[]),false);
+assert.equal(sameForceForm(f,{...f,name:'TF 2'},[],[]),false);
+assert.equal(sameForceForm(f,{...f,shipIds:['a']},[],[]),false);
+assert.equal(sameForceForm(f,f,['w'],[]),false);
+assert.equal(sameForceForm(f,{...f,returnBaseId:'p2'},[],[]),false);
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),code=html.slice(html.indexOf('function openZoneCommand('),html.indexOf('function openMapFleet('));
+for(const s of ["stageNaval=stageForce","const staged=stageNaval?.()","await mutate('save_plan',{plan:structuredClone(draft),rev:rev()})","if(saving||busy||!model||locked())return","dialog.addEventListener('cancel'","planSave.textContent='Salva piano'"])assert.ok(code.includes(s),s);
+for(const s of ["Salva TF e assegna stormi","Aggiungi task force al piano","Aggiorna task force"])assert.ok(!code.includes(s),s);
+assert.ok(code.indexOf("await mutate('save_plan'")<code.indexOf('dialog.close();',code.indexOf("await mutate('save_plan'")));
+console.log('Single-save workflow checks passed');
