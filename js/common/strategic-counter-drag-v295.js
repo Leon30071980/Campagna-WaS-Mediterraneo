@@ -16,3 +16,9 @@ export function retargetCounterPath(path,box,reverse=false){
  const end=[box.x+box.w/2,box.y+box.h/2];
  return reverse?[end,...path.slice(1)]:[...path.slice(0,-1),end];
 }
+
+// v3.1: tactical boxes retain screen size during zoom. Use the same centre/scale as SVG.
+export function counterVisibleOverlap(a,b,k=1){
+ if(!Number.isFinite(k)||k<=0)k=1;
+ return Math.abs(a.x+a.w/2-b.x-b.w/2)<(a.w+b.w)*k/2-1e-6&&Math.abs(a.y+a.h/2-b.y-b.h/2)<(a.h+b.h)*k/2-1e-6;
+}

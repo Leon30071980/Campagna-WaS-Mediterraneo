@@ -1,3 +1,6 @@
+## v3.1 — accostamento dei riquadri allo zoom corrente
+- Corretto il controllo delle collisioni durante il drag: usa le dimensioni effettivamente visibili, non quelle nominali della carta. Le posizioni manuali già convalidate non vengono scartate dal layout automatico al ricaricamento. Le frecce non bloccano gli spostamenti. Riducendo lo zoom, riquadri molto vicini possono sovrapporsi visivamente; ripristino automatico disponibile. Nessun aggiornamento Nhost.
+
 ## v3.0 — icona aereo centrata e trascinamento senza ostacoli delle frecce
 - Icona sopra il titolo Supporto aereo, centrata. Rotte non interattive e libere di incrociarsi; eliminata la penalizzazione del traffico per le frecce di composizione. Anteprima di trascinamento non bloccata da altri riquadri, rilascio all'ultima posizione valida senza sovrapposizioni di riquadri. Vincolo di settore e percorso convoglio conservati. Nessun aggiornamento Nhost.
 
