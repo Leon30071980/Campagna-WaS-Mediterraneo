@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {orderPortPickerShips} from '../js/common/strategic-port-picker-v311.js';
+const ships=[{"nome":"Zara","tipo":"CA","pt":27,"cls":"Zara"},{"nome":"Gorizia","tipo":"CA","pt":23,"cls":"Zara"},{"nome":"Trento","tipo":"CA","pt":25,"cls":"Trento"},{"nome":"Littorio","tipo":"BB","pt":60,"cls":"Littorio"},{"nome":"Duilio","tipo":"BB","pt":40,"cls":"Doria"},{"nome":"Vittorio Veneto","tipo":"BB","pt":58,"cls":"Littorio"},{"nome":"X","tipo":"CA","pt":100,"cls":""},{"nome":"A","tipo":"DD","pt":12,"cls":"Soldati"},{"nome":"B","tipo":"DD","pt":14,"cls":"Navigatori"}];
+const sorted=orderPortPickerShips(ships,['BB','CA','DD'],u=>u.cls);
+assert.deepEqual(sorted.map(u=>u.nome),["Littorio","Vittorio Veneto","Duilio","Zara","Gorizia","Trento","X","B","A"]);
+assert.equal(ships[0].nome,'Zara');
+assert.deepEqual(orderPortPickerShips([],[],u=>u.cls),[]);
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes('Cerca nome, tipo o classe…'));
+assert.ok(html.includes("add(name,'small','Classe '+(cls||'non indicata'),'v311-picker-class')"));
+console.log('Port picker class and PT ordering passed');

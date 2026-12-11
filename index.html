@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.10</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -346,6 +346,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v275-port-batch .v2-unit-visual{display:grid;grid-template-columns:100px minmax(0,1fr)}
 .v275-port-batch .v2-unit-visual img{width:100px;height:32px;max-width:none;object-fit:contain;grid-column:1;grid-row:1}
 .v275-port-batch .v2-unit-visual>span{grid-column:2;grid-row:1}
+.v275-port-batch .v311-picker-name{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.15;text-align:left}.v275-port-batch .v311-picker-class{display:block;font-size:.78em;font-weight:400;opacity:.82;overflow-wrap:anywhere}.v275-port-batch .v2-unit-visual:not(:has(img))>span{grid-column:1/-1}
 .v275-batch-controls{display:flex;justify-content:flex-end;margin:6px 0}
 .v275-batch-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line,#71818b);margin-top:8px}
 @media(max-width:540px){.v275-port-batch .v275-batch-row.btn{grid-template-columns:20px 28px minmax(0,1fr);gap:5px}.v275-port-batch .v2-unit-visual{grid-template-columns:62px minmax(0,1fr)}.v275-port-batch .v2-unit-visual img{width:62px;height:27px}.v275-port-batch .v2-ship-picker-meta{grid-column:3;justify-content:flex-start}}
@@ -464,7 +465,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.10</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.11</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -491,6 +492,7 @@ import {portShipSummary,compactPortLines} from './js/common/strategic-port-compo
 import {portAccess} from './js/common/strategic-port-access-v273.js?v=2.73';
 import {portBatchStatus,fitsPortBatch} from './js/common/strategic-port-batch-v275.js?v=2.75';
 import {comparePortInventory} from './js/common/strategic-port-order-v278.js?v=2.78';
+import {orderPortPickerShips} from './js/common/strategic-port-picker-v311.js?v=3.11';
 import {showBaseLabel,baseHoverText} from './js/common/strategic-base-label-filter-v279.js?v=2.79';
 import {basePopupLines,basePopupBox} from './js/common/strategic-base-hover-v280.js?v=2.80';
 import {legacyReturns,clearOrdinaryReturns,referencePort} from './js/common/strategic-ordinary-bases-v281.js?v=2.81';
@@ -642,7 +644,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.10 (otto zone, migrazione 102B). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.11 (otto zone, migrazione 102B). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==12||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
@@ -690,7 +692,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.10'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.10 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.11'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.11 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -2453,7 +2455,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.10 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.11 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -3100,7 +3102,8 @@ function portSlotPool(p){
  return activeShips().filter(u=>{const r=rule(u);return r&&Number(r.pcp)>0&&Number(r.pcp)<=free&&Number(r.grade)<=Number(p.anchorGrade)&&!occupied.has(hull(u.nome))&&!previousBase(u.nome)&&damage(u.nome)===0});
 }
 
-function orderedShips(items){return [...items].sort(comparePortStock)}
+const pickerShipClass=u=>historicalClass(u)||String(u?.cls||'').trim();
+function orderedShips(items){return orderPortPickerShips(items,PORT_CLASS_ORDER,pickerShipClass)}
 function openPortShipPicker(p){
  p=port(p.id);if(!portAccess(p,model.row.side,{busy,locked:locked()}).canManage)throw Error('Porto non gestibile o piano bloccato.');
  const dialog=el('dialog',undefined,'v2-ship-picker v275-port-batch');
@@ -3110,7 +3113,7 @@ function openPortShipPicker(p){
  const heading=add(head,'h3','Aggiungi navi — '+p.name);heading.id='v2-ship-picker-title';
  button(head,'Chiudi',()=>dialog.close(),'sm');
  const search=add(dialog,'input',undefined,'btn v2-ship-picker-search');
- search.type='search';search.placeholder='Cerca nome o tipo di nave…';search.setAttribute('aria-label','Cerca unità');search.autocomplete='off';
+ search.type='search';search.placeholder='Cerca nome, tipo o classe…';search.setAttribute('aria-label','Cerca unità');search.autocomplete='off';
  const summary=add(dialog,'small',undefined,'v2-ship-picker-status');summary.setAttribute('role','status');
  const error=add(dialog,'small',undefined,'v2-ship-picker-error');error.setAttribute('role','alert');
  const selected=new Set();
@@ -3132,15 +3135,15 @@ function openPortShipPicker(p){
   clear.disabled=!s.count;
  }
  function renderList(){
-  const q=normalize(search.value.trim()),all=batchPool(),pool=all.filter(({u})=>normalize(u.tipo+' '+u.nome).includes(q));
+  const q=normalize(search.value.trim()),all=batchPool(),pool=all.filter(({u})=>normalize(u.tipo+' '+u.nome+' '+pickerShipClass(u)).includes(q));
   list.replaceChildren();rows=[];summary.textContent=pool.length+' / '+all.length+' unità disponibili · '+free()+' PCP liberi prima della selezione';
   let last='';
   for(const item of pool){
-   const u=item.u,code=String(u.tipo||'ALTRO').toUpperCase();
+   const u=item.u,code=shipType(u)||'ALTRO',cls=pickerShipClass(u);
    if(code!==last){add(list,'h4',code,'v2-ship-picker-group');last=code}
    const row=add(list,'label',undefined,'btn v2-ship-picker-row v275-batch-row');
-   const input=add(row,'input');input.type='checkbox';input.setAttribute('aria-label','Seleziona '+u.nome+' · '+item.pcp+' PCP');
-   add(row,'span',code,'sigla');row.append(unitVisual(u,model.row.side));
+   const input=add(row,'input');input.type='checkbox';input.setAttribute('aria-label','Seleziona '+u.nome+' · Classe '+(cls||'non indicata')+' · '+item.pcp+' PCP');
+   add(row,'span',code,'sigla');const visual=unitVisual(u,model.row.side),name=visual.querySelector('span');name.classList.add('v311-picker-name');add(name,'small','Classe '+(cls||'non indicata'),'v311-picker-class');row.append(visual);
    const meta=add(row,'span',undefined,'v2-ship-picker-meta');add(meta,'span','Hull '+(u.maxHull??'—'));add(meta,'span',item.pcp+' PCP');add(meta,'span',(u.pt??'—')+' PT');
    input.onchange=()=>{error.textContent='';if(input.checked){if(fitsPortBatch(batchPool(),selected,item.name,free()))selected.add(item.name);else error.textContent='Capacità insufficiente o scafo già selezionato.'}else selected.delete(item.name);update()};
    rows.push({input,row,name:item.name});
