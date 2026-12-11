@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -42,6 +42,7 @@
     "test:tf-port-select": "node tests/check-tf-port-select-v296.mjs",
     "test:counter-points": "node tests/check-counter-points-v297.mjs",
     "test:naval-route-099": "node tests/check-naval-route-v33.mjs",
-    "test:session-presence": "node tests/check-session-presence-v34.mjs"
+    "test:session-presence": "node tests/check-session-presence-v34.mjs",
+    "test:port-priority": "node tests/check-port-priority-v35.mjs"
   }
 }

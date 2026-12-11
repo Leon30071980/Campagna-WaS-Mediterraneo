@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.4</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -452,7 +452,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.4</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.5</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -511,6 +511,7 @@ import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from '.
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
 import {localShipProfile} from './js/common/local-ship-profiles.js?v=1.84';
 import {createPresenceMonitor,createPresenceSound} from './js/common/presence.js?v=3.4';
+import {chooseDeploymentPort,deploymentStrength,portImportance} from './js/common/strategic-port-priority-v35.js';
 import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
@@ -627,7 +628,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.4 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.5 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
@@ -670,7 +671,7 @@ const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
-const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.4':'v3.4 · 099 da attivare'):returnOpsActive()?'v3.4 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.5':'v3.5 · 099 da attivare'):returnOpsActive()?'v3.5 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -2408,7 +2409,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.4 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.5 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2510,7 +2511,7 @@ function rulesView(g){
  table(p,['Turno','Stagione'],SEASONS.map((s,i)=>[i+1,s]));
  });
  chapter('2','Mappa e porti',p=>{
- bullets(p,['Le 6 zone marittime (Occidentale, Tirreno, Centrale, Adriatico, Egeo, Orientale) definiscono le operazioni. Il budget è il 60% dell’autonomia, il raggio A/R il 30%. Per il pattugliamento si utilizza la distanza minore delle zone originarie accorpate; le distanze porto-porto restano invariate. Per ogni gruppo di provenienza della task force vale il limite della nave meno autonoma; ogni gruppo deve poter completare la missione dalla propria base.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce casualmente le unità ancora senza base, rispettando capienza e classe. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
+ bullets(p,['Le 6 zone marittime (Occidentale, Tirreno, Centrale, Adriatico, Egeo, Orientale) definiscono le operazioni. Il budget è il 60% dell’autonomia, il raggio A/R il 30%. Per il pattugliamento si utilizza la distanza minore delle zone originarie accorpate; le distanze porto-porto restano invariate. Per ogni gruppo di provenienza della task force vale il limite della nave meno autonoma; ogni gruppo deve poter completare la missione dalla propria base.','Verde = Asse, blu = Alleati, grigio = neutrale. Il controllo dei porti cambia con la stagione secondo la cronologia del server, non come conseguenza automatica della vittoria tattica. La colorazione dei territori è illustrativa.','Si possono usare esclusivamente porti della propria fazione. PCP = punti capacità portuale; ogni scafo occupa il valore della sua classe. PR = punti riparazione disponibili per stagione. Il grado di ancoraggio e quello del cantiere determinano quali classi sono ammesse.','Malta: in Primavera 1942 la capacità di ancoraggio è ridotta al 75% e quella di riparazione al 25%, arrotondate per difetto.','Una nave può occupare un solo porto e una sola configurazione dello stesso scafo. Le navi non assegnate non partecipano alle operazioni. La compilazione automatica distribuisce le unità ancora senza base in base all’importanza operativa storica dei porti, alla stagione, ai PT già presenti e alla compatibilità delle classi. Mantiene una piccola componente casuale e rispetta la capienza PCP. Non sorteggia le formazioni di battaglia. Svuota rimuove soltanto le assegnazioni nuove non impegnate.']);
  const zs=model.boot.zones||[];table(p,['Zona','Zone adiacenti'],zs.map(z=>[zoneName(z.id),(z.neighbors||[]).map(zoneName).join(' · ')]));
  const ports=model.boot.ports||[];table(p,['Porto','Zona','Controllo attuale','PCP','PR','Grado ancoraggio','Grado cantiere'],ports.map(v=>[v.name,zoneName(v.zoneId),portFactionBadge(v),v.pcp,v.pr,v.anchorGrade,v.repairGrade]));
  });
@@ -3086,15 +3087,18 @@ function shuffled(items,random=Math.random){
  const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
 }
 function fillPortSlots(ports,random=Math.random){
- const own=ports.filter(p=>p.owner===model.row.side);
- // Priorità alle classi più ingombranti e vincolate; casualità a parità di classe e nella scelta del porto.
+ const side=model.row.side,season=turn(),own=ports.filter(p=>p.owner===side);
+ const loads=new Map(own.map(p=>[p.id,0]));
+ for(const st of draft.stations){if(!loads.has(st.portId)||(model.own.sunk_hulls||[]).includes(hull(st.ship)))continue;const u=ship(st.ship);loads.set(st.portId,loads.get(st.portId)+deploymentStrength(u,rule(u)))}
+ // First allocate constrained heavy units, then the lighter types; retain existing port legality checks.
  const candidates=shuffled(activeShips(),random).filter(u=>rule(u)).sort((a,b)=>Number(rule(b).grade)-Number(rule(a).grade)||Number(rule(b).pcp)-Number(rule(a).pcp));
  let added=0;
  for(const u of candidates){
  const possible=own.filter(p=>portSlotPool(p).some(v=>v.nome===u.nome));
  if(!possible.length)continue;
- // Distribuzione fra basi compatibili, evitando di concentrare tutte le navi in un solo porto.
- const p=possible[Math.floor(random()*possible.length)];assignPortSlot(p,u.nome);added++;
+ const r=rule(u),p=chooseDeploymentPort(possible,u,{side,turn:season,loads,logistics:r,random});
+ if(!p)continue;
+ assignPortSlot(p,u.nome);loads.set(p.id,loads.get(p.id)+deploymentStrength(u,r));added++;
  }
  return added;
 }
@@ -3127,6 +3131,7 @@ function portSlotCard(parent,p,can){
  const stations=draft.stations.filter(st=>st.portId===p.id&&!(model.own.sunk_hulls||[]).includes(hull(st.ship))).sort((a,b)=>comparePortStock(ship(a.ship),ship(b.ship)));
  const free=Math.max(0,Number(p.pcp)-usedPCP(p.id));
  add(card,'h3',p.name);
+ const priority=portImportance(p,model.row.side,turn());add(card,'small','Priorità assegnazione automatica: '+(priority>=7?'Principale':priority>=3?'Importante':priority>=1.5?'Secondaria':'Avanzata / locale'),'note');
  add(card,'p',stations.length+' navi · '+usedPCP(p.id)+' / '+p.pcp+' PCP occupati · '+free+' PCP liberi','v2-port-capacity');
  const counts=add(card,'div',undefined,'v29-class-counts');for(const type of [...new Set(stations.map(st=>shipType(ship(st.ship))))]){const n=add(counts,'span',type+' '+stations.filter(st=>shipType(ship(st.ship))===type).length,'v29-class-count');styleShipClass(n,{tipo:type})}
  const capacity=add(card,'progress');capacity.className='v29-capacity';capacity.max=Math.max(1,Number(p.pcp));capacity.value=Math.min(Number(p.pcp),usedPCP(p.id));capacity.setAttribute('aria-label','Capacità portuale occupata');

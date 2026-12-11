@@ -1,3 +1,6 @@
+## v3.5 — compilazione flotte secondo importanza storica delle basi
+- Pesi per tutti i 41 porti, distinti per fazione e adattati alla stagione. Priorità alle basi di flotta e preferenze per classi; Malta più adatta a unità leggere e sommergibili, Algeri acquisisce importanza dopo Torch, La Spezia cresce nel 1943. Distribuzione basata sui PT già presenti, con lieve casualità e vincoli PCP/grado/controllo invariati. Non sposta unità già assegnate. Priorità visibile nella scheda porto. Nessuna modifica Nhost.
+
 ## v3.4 — sessioni Axis/Allies indipendenti e presenza strategica
 - Accessi memorizzati per fazione, ripristino esplicito Axis/Allies e ripristino automatico della sola fazione già aperta nella scheda. Logout e rinnovo non cancellano l'altra fazione. Pulsante Altra fazione apre la pagina di accesso in una nuova scheda senza disconnettere la corrente. Primo accesso dopo aggiornamento richiesto (vecchia chiave unica non riutilizzata).
 - Ripristino indicatore e suono presenza, con heartbeat autenticato limitato alla campagna attiva. Migrazione 100 SQL + tracking Hasura necessari per lo stato online; nessuna modifica a piani o punteggi. Se non installata, stato sconosciuto. Migrazione 099 indipendente.
