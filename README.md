@@ -1,3 +1,6 @@
+## v3.6 — assegnazione aerea ponderata
+- Priorità storiche distinte per fazione e stagione su 29 aeroporti e 21 idroscali, preferenze per ruolo, forza in PT e penalità lieve per ripetizione del modello nella stessa base. Il comando diventa Assegna aerei automaticamente; priorità visibile nelle schede delle basi. Riempie gli slot compatibili senza alterare stormi già assegnati, limiti modello, rimpiazzi, raggio, hangar o proprietà delle basi. Valori di bilanciamento, non ordini di battaglia documentali. Nessun aggiornamento Nhost.
+
 ## v3.5 — compilazione flotte secondo importanza storica delle basi
 - Pesi per tutti i 41 porti, distinti per fazione e adattati alla stagione. Priorità alle basi di flotta e preferenze per classi; Malta più adatta a unità leggere e sommergibili, Algeri acquisisce importanza dopo Torch, La Spezia cresce nel 1943. Distribuzione basata sui PT già presenti, con lieve casualità e vincoli PCP/grado/controllo invariati. Non sposta unità già assegnate. Priorità visibile nella scheda porto. Nessuna modifica Nhost.
 
