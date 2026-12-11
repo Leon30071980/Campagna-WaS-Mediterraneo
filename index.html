@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.3</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -207,7 +207,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v216-hover-tooltip rect{fill:#233d52;stroke:#fff;stroke-width:1.2}
 .v222-remember{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:12px 0 4px;cursor:pointer}
 .v222-remember input{width:auto!important;margin:0;accent-color:#287c82}
-#resume-session[hidden]{display:none!important}
+#resume-axis[hidden],#resume-allies[hidden]{display:none!important}
 .v2-original-map .v223-tf-card,.v2-original-map .v223-air-card{outline:none!important;cursor:pointer}
 .v2-original-map .v223-tf-name{font-family:Arial,sans-serif;font-weight:700;fill:white}
 .v2-original-map .v223-tf-mission{font:700 10.5px Arial,sans-serif}
@@ -452,7 +452,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.3</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.4</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -461,7 +461,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
       <input id="password" name="password" type="password" autocomplete="current-password" required>
       <label class="v222-remember"><input id="remember-session" type="checkbox" checked> Mantieni l'accesso su questo dispositivo</label>
       <p class="note">Non viene salvata la password. Disattiva l'opzione sui dispositivi condivisi; usa Esci per cancellare la sessione.</p>
-      <div class="login-buttons"><button type="submit" class="btn primary" id="login-submit">Accedi</button><button type="button" class="btn" id="show-password">Mostra password</button><button type="button" class="btn" id="resume-session" hidden>Riprendi sessione</button></div>
+      <div class="login-buttons"><button type="submit" class="btn primary" id="login-submit">Accedi</button><button type="button" class="btn" id="show-password">Mostra password</button><button type="button" class="btn" id="resume-axis" hidden>Riprendi Axis</button><button type="button" class="btn" id="resume-allies" hidden>Riprendi Allies</button></div>
       <p class="login-error" id="login-error" role="alert" hidden></p>
     </form>
   </div>
@@ -510,6 +510,7 @@ import {groupForceMembers,assessMultiportMission} from './js/common/strategic-mu
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
 import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
 import {localShipProfile} from './js/common/local-ship-profiles.js?v=1.84';
+import {createPresenceMonitor,createPresenceSound} from './js/common/presence.js?v=3.4';
 import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
@@ -520,8 +521,13 @@ const TABS=[['porto','Porto'],['battaglia','Battaglia'],['navi','Naviglio'],['ae
 const sides={axis:'Asse',allies:'Alleati',neutral:'Neutrale'};
 const phases={planning:'Pianificazione',locked:'Risoluzione',results:'Risultati',finished:'Conclusa'};
 let auth=null,model=null,draft=null,dirty=false,busy=false,zone='',base='',shipFilter='',epoch=0;
-const SESSION_KEY='mare-nostrum:nhost:'+NHOST.subdomain+':session:v1';
-let rememberedSessionId=null,refreshFlight=null;
+const SESSION_KEY='mare-nostrum:nhost:'+NHOST.subdomain+':session:v2';
+const TAB_SESSION_KEY=SESSION_KEY+':tab';
+let rememberedSessionId=null,rememberedSide=null,refreshFlight=null;
+const factionKey=side=>SESSION_KEY+':'+side;
+const validSide=side=>side==='axis'||side==='allies';
+function tabSide(){try{const s=sessionStorage.getItem(TAB_SESSION_KEY);return validSide(s)?s:null}catch{return null}}
+function setTabSide(side){try{if(validSide(side))sessionStorage.setItem(TAB_SESSION_KEY,side);else sessionStorage.removeItem(TAB_SESSION_KEY)}catch{}}
 let selectedPort='',mapZoom=false,portView='naviglio',editingForce='',forceFormDefaults=null;
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);if(cls)n.className=cls;return n};
 function add(parent,tag,txt,cls){const n=el(tag,txt,cls);parent.append(n);return n}
@@ -537,39 +543,43 @@ async function post(url,body,token){
  let d;try{d=await res.json()}catch{const e=new Error('Risposta Nhost non valida');e.status=res.status;throw e}
  if(!res.ok||d.errors?.length){const e=new Error(d.errors?.[0]?.message||d.message||'Richiesta Nhost non riuscita');e.status=res.status;throw e}return d
 }
-function validSavedSession(value){return value&&value.version===1&&typeof value.id==='string'&&value.id.length>0&&typeof value.refreshToken==='string'&&value.refreshToken.length>0}
-function readRemembered(){
- try{const value=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return validSavedSession(value)?value:null}catch{return null}
+function validSavedSession(value,side){return value&&value.version===2&&value.side===side&&typeof value.id==='string'&&value.id.length>0&&typeof value.refreshToken==='string'&&value.refreshToken.length>0}
+function readRemembered(side=rememberedSide||tabSide()){
+ if(!validSide(side))return null;
+ try{const value=JSON.parse(localStorage.getItem(factionKey(side))||'null');return validSavedSession(value,side)?value:null}catch{return null}
 }
-function saveRemembered(id,refreshToken){
- try{localStorage.setItem(SESSION_KEY,JSON.stringify({version:1,id,refreshToken}));const saved=readRemembered();return saved?.id===id&&saved.refreshToken===refreshToken}catch{return false}
+function saveRemembered(id,refreshToken,side=rememberedSide){
+ if(!validSide(side))return false;
+ try{localStorage.setItem(factionKey(side),JSON.stringify({version:2,side,id,refreshToken}));const saved=readRemembered(side);return saved?.id===id&&saved.refreshToken===refreshToken}catch{return false}
 }
-function removeRemembered(id=null){
- try{if(id===null||readRemembered()?.id===id)localStorage.removeItem(SESSION_KEY);return !readRemembered()||id!==null&&readRemembered()?.id!==id}catch{return false}
+function removeRemembered(id,side=rememberedSide){
+ if(!validSide(side)||!id)return true;
+ try{if(readRemembered(side)?.id===id)localStorage.removeItem(factionKey(side));return readRemembered(side)?.id!==id}catch{return false}
 }
-function sessionLock(fn){return typeof navigator.locks?.request==='function'?navigator.locks.request(SESSION_KEY,fn):fn()}
+function sessionLock(fn,side=rememberedSide){return typeof navigator.locks?.request==='function'&&validSide(side)?navigator.locks.request(factionKey(side),fn):fn()}
+function updateResumeButtons(){for(const side of ['axis','allies'])$('resume-'+side).hidden=!readRemembered(side)}
 function keep(s){if(typeof s?.accessToken!=='string'||!s.accessToken||typeof s?.refreshToken!=='string'||!s.refreshToken)throw Error('Sessione non valida');auth={...s,expires:Date.now()+Number(s.accessTokenExpiresIn||900)*1000}}
-function loginNotice(msg='',bad=false){const n=$('login-error');n.textContent=msg;n.hidden=!msg;n.classList.toggle('error',bad);$('resume-session').hidden=!readRemembered()}
+function loginNotice(msg='',bad=false){const n=$('login-error');n.textContent=msg;n.hidden=!msg;n.classList.toggle('error',bad);updateResumeButtons()}
 function invalidRefresh(e){return [400,401,403].includes(e?.status)}
 async function refreshSession(){
  if(refreshFlight)return refreshFlight;
- const e=epoch,id=rememberedSessionId;
+ const e=epoch,id=rememberedSessionId,side=rememberedSide;
  const flight=sessionLock(async()=>{
  if(e!==epoch)throw Error('Sessione terminata');
- const saved=id?readRemembered():null;
+ const saved=id?readRemembered(side):null;
  if(id&&saved?.id!==id){resetLocalSession();throw Error('Sessione terminata o cambiata in un’altra scheda.')}
  const refreshToken=saved?.refreshToken||auth?.refreshToken;
  if(!refreshToken)throw Error('Accedere nuovamente');
  let s;try{s=await post(NHOST.authUrl+'/token',{refreshToken})}catch(err){
- if(e===epoch&&invalidRefresh(err)){if(id)removeRemembered(id);const lost=dirty;resetLocalSession();throw Error('Sessione scaduta o revocata. Accedere nuovamente.'+(lost?' Modifiche non salvate scartate.':''))}
+ if(e===epoch&&invalidRefresh(err)){if(id)removeRemembered(id,side);const lost=dirty;resetLocalSession();throw Error('Sessione scaduta o revocata. Accedere nuovamente.'+(lost?' Modifiche non salvate scartate.':''))}
  throw err
  }
  if(e!==epoch)throw Error('Sessione terminata');
- if(id&&readRemembered()?.id!==id){resetLocalSession();throw Error('Sessione terminata o cambiata in un’altra scheda.')}
+ if(id&&readRemembered(side)?.id!==id){resetLocalSession();throw Error('Sessione terminata o cambiata in un’altra scheda.')}
  keep(s);
- if(id&&!saveRemembered(id,auth.refreshToken)){removeRemembered(id);rememberedSessionId=null;notify('Il browser non consente di mantenere la sessione dopo la chiusura.',true)}
+ if(id&&!saveRemembered(id,auth.refreshToken,side)){removeRemembered(id,side);rememberedSessionId=null;rememberedSide=null;setTabSide(null);notify('Il browser non consente di mantenere la sessione dopo la chiusura.',true)}
  return auth.accessToken
- });
+ },side);
  refreshFlight=flight;
  try{return await flight}finally{if(refreshFlight===flight)refreshFlight=null}
 }
@@ -585,6 +595,27 @@ async function graph(query,variables={}){
  if(e!==epoch)throw Error('Sessione terminata');return d.data
 }
 const fields='session_id side turn_index revision payload';
+// v3.4 — authenticated presence in the active strategic campaign. No plan writes.
+const presenceSound=createPresenceSound();
+let presenceKey=null,presenceMonitor=null;
+function updatePresenceSound(){const b=$('btn-presence-sound');if(b){const on=presenceSound.enabled();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'Suoni presenza attivi':'Suoni presenza disattivati'}}
+function displayPresence(status){const p=$('opponent-presence');if(!p)return;const labels={online:'Online',offline:'Offline',unknown:'Sconosciuto'};p.dataset.presence=status.state;p.querySelector('.presence-label').textContent=labels[status.state]||labels.unknown;p.title=p.dataset.opponent+': '+(labels[status.state]||labels.unknown)}
+function stopPresence(notify=false){const m=presenceMonitor;presenceMonitor=null;presenceKey=null;return m?m.stop({notify}):Promise.resolve()}
+function syncPresence(){
+ if(!model)return;const id=model.row.session_id,side=model.row.side,key=id+':'+side;
+ if(presenceKey===key)return;
+ stopPresence();presenceKey=key;
+ const loginEpoch=epoch;
+ presenceMonitor=createPresenceMonitor({ping:async(tabId,offline)=>{
+ if(epoch!==loginEpoch||model?.row.session_id!==id||model?.row.side!==side)throw Error('Sessione cambiata');
+ const d=await graph('mutation($id:uuid!,$tab:uuid!,$offline:Boolean!){campaign_v2_presence(args:{p_session_id:$id,p_tab_id:$tab,p_offline:$offline}){'+fields+'}}',{id,tab:tabId,offline});
+ const row=d.campaign_v2_presence?.[0];if(row?.session_id!==id||row.side!==side)throw Error('Presenza non disponibile');
+ return payload(row);
+ },display:displayPresence,onTransition:s=>presenceSound.play(s)});
+ presenceMonitor.start(side);
+}
+document.addEventListener('pointerdown',()=>presenceSound.unlock(),{passive:true});
+
 const query=(name)=>name+'(args:{p_session_id:$id}){'+fields+'}';
 async function load(){
  const loadingEpoch=epoch;await loadMapRaster();if(loadingEpoch!==epoch)throw Error('Sessione terminata');
@@ -596,7 +627,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.3 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.4 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
@@ -614,15 +645,16 @@ async function load(){
  if(routeProtocol!==ownRouteProtocol||routeProtocol&&routeProtocol!==NAVAL_ROUTE_PROTOCOL_099)throw Error('Protocollo rotte navali Nhost non coerente. Nessuna modifica inviata.');
  const routeChanged=configureNavalRouteProtocol(routeProtocol),messinaChanged=configureMessinaRoutes(geography.messinaProtocol);
  if(routeChanged||messinaChanged){mapPlansCache=null;mapCardCache=null}
+ if(rememberedSide&&own.side!==rememberedSide)throw Error('Fazione della sessione memorizzata non corrispondente.');
  model={boot:payload(boot),row:own,own:payload(own),contact:payload(data.campaign_v2_contact_report?.[0]),battle:payload(data.campaign_v2_battle_status?.[0]),score:payload(data.campaign_v2_scoreboard?.[0])};
  draft=structuredClone(model.own.plan);dirty=false;
  if(!model.boot.zones.some(z=>z.id===zone))zone=friendly()[0]?.zoneId||model.boot.zones[0]?.id||'';
  if(!model.boot.ports.some(p=>p.id===selectedPort&&p.zoneId===zone))selectedPort='';
  if(!friendly().some(p=>p.id===base))base=friendly().find(p=>p.zoneId===zone)?.id||'';
  if(!draft.forces.some(f=>f.id===editingForce))editingForce='';
- render();
+ render();syncPresence();
 }
-async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){notify(e.message+' — aggiornare lo stato prima di ripetere una mutation.',true)}finally{busy=false;if(model)render();else{for(const n of $('login-form').querySelectorAll('button,input'))n.disabled=false;$('resume-session').hidden=!readRemembered()}}}
+async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){notify(e.message+' — aggiornare lo stato prima di ripetere una mutation.',true)}finally{busy=false;if(model)render();else{for(const n of $('login-form').querySelectorAll('button,input'))n.disabled=false;updateResumeButtons()}}}
 const mutations={manage:['$change:jsonb!,$rev:bigint!','p_change:$change,p_expected_revision:$rev'],catalog_change:['$change:jsonb!,$rev:bigint!','p_change:$change,p_expected_revision:$rev'],save_plan:['$plan:jsonb!,$rev:bigint!','p_plan:$plan,p_expected_revision:$rev'],submit_plan:['$rev:bigint!','p_expected_revision:$rev'],start_resolution:['$turn:Int!','p_turn:$turn'],submit_battle:['$turn:Int!,$result:jsonb!,$rev:bigint!','p_turn:$turn,p_result:$result,p_expected_revision:$rev'],submit_repairs:['$turn:Int!,$requests:jsonb!,$rev:bigint!','p_turn:$turn,p_requests:$requests,p_expected_revision:$rev'],ack_results:['$rev:bigint!','p_expected_revision:$rev']};
 async function mutate(name,args={}){if(['save_plan','submit_plan'].includes(name)){const issues=ordinaryPlanIssues();if(issues.length)throw Error(issues[0])}const [vars,params]=mutations[name],n='campaign_v2_'+name;const data=await graph('mutation($id:uuid!,'+vars+'){'+n+'(args:{p_session_id:$id,'+params+'}){'+fields+'}}',{id:model.row.session_id,...args});if(data[n]?.length!==1)throw new Error('Risposta mutation incompleta');await load();notify('Operazione completata dal server.')}
 const rev=()=>model.row.revision;
@@ -638,7 +670,7 @@ const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
-const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.3':'v3.3 · 099 da attivare'):returnOpsActive()?'v3.3 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.4':'v3.4 · 099 da attivare'):returnOpsActive()?'v3.4 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1871,8 +1903,9 @@ function mount(){
  document.body.dataset.side=model.row.side;mountedSide=model.row.side;
  $('app-favicon').href='./assets/'+mountedSide+'/icons/favicon.png?v=1.76';
  const version=app.querySelector('.nhost-app-version');version.textContent=currentVersion();
- // Presence in v1.84 is bound to the legacy campaign: do not ping that service from staging.
- $('opponent-presence').hidden=true;$('btn-presence-sound').hidden=true;
+ // Presence is scoped to the current strategic session, never the legacy campaign.
+ $('opponent-presence').hidden=false;$('btn-presence-sound').hidden=false;updatePresenceSound();
+ $('btn-presence-sound').onclick=()=>{presenceSound.setEnabled(!presenceSound.enabled());presenceSound.unlock();updatePresenceSound()};
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
  $('btn-tema').onclick=()=>{theme=theme==='dark'?'light':theme==='light'?'':'dark';if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme};
  const wrap=add(app,'div',undefined,'wrap');const info=add(wrap,'div','Mare Nostrum · Autonomia navale','nhost-info');info.id='staging-notice';
@@ -2374,7 +2407,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.3 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.4 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2869,18 +2902,19 @@ function historyView(g){
  if(model.own.phase==='locked')add(p,'p','Il rapporto della stagione in corso verrà archiviato dopo la conferma delle riparazioni di entrambe le fazioni.','note');
 }
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
-function resetLocalSession(){document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
+function resetLocalSession(){stopPresence();setTabSide(null);document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;rememberedSide=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
 function logout(){closeZonePopup();return run(async()=>{
  if(dirty&&!confirm('Uscire senza salvare il piano?'))return;
- const old=auth,id=rememberedSessionId;
+ await stopPresence(true);
+ const old=auth,id=rememberedSessionId,side=rememberedSide;
  let revoked=true,removed=true;
  await sessionLock(async()=>{
- const saved=id?readRemembered():null;
- const refreshToken=saved?.id===id?saved?.refreshToken:old?.refreshToken;
- if(id)removed=removeRemembered(id);
+ const saved=id?readRemembered(side):null;
+ const refreshToken=id&&saved?.id===id?saved.refreshToken:old?.refreshToken;
+ if(id)removed=removeRemembered(id,side);
  resetLocalSession();
  if(refreshToken)try{await post(NHOST.authUrl+'/signout',{refreshToken,all:false},old?.accessToken)}catch{revoked=false}
- });
+ },side);
  notify(!removed?'Sessione terminata in questa pagina, ma il browser non ha confermato la cancellazione dei dati locali.':revoked?'Sessione terminata. Accesso memorizzato cancellato.':'Sessione locale cancellata; revoca sul server non confermata.',!removed||!revoked)
 })}
 function previousBase(name){return (model.own.previous_stations||[]).find(s=>hull(s.ship)===hull(name))?.portId}
@@ -3276,37 +3310,37 @@ function resolution(g){
  }
  if(b.resolved){add(p,'p','Esito consolidato.');showFinalBattle(p,b,c);add(p,'p','Le riparazioni si gestiscono nella sezione Porto.');button(p,'Apri Porto',()=>{activeTab='porto';render()},'primary')}
 }
-async function resumeRemembered(){return run(async()=>{
- const saved=readRemembered();if(!saved)return;
+async function resumeRemembered(side){return run(async()=>{
+ const saved=readRemembered(side);if(!saved)return;
  notify('Ripristino della sessione…');loginNotice('Ripristino della sessione…');
- rememberedSessionId=saved.id;
- try{await refreshSession();await load();loginNotice();notify('Accesso ripristinato.')}
- catch(err){if(!model){resetLocalSession();const retry=!!readRemembered();loginNotice(retry?'Sessione memorizzata. Ripristino non riuscito: '+err.message+'. Puoi riprovare.':err.message,true)}notify(err.message,true)}
+ rememberedSide=side;rememberedSessionId=saved.id;
+ try{await refreshSession();await load();setTabSide(side);loginNotice();notify('Accesso ripristinato.')}
+ catch(err){if(!model){resetLocalSession();const retry=!!readRemembered(side);loginNotice(retry?'Sessione memorizzata. Ripristino non riuscito: '+err.message+'. Puoi riprovare.':err.message,true)}notify(err.message,true)}
 })}
 $('login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const remember=$('remember-session').checked;loginNotice();notify('Accesso in corso…');
  try{
- await sessionLock(async()=>{
  const d=await post(NHOST.authUrl+'/signin/email-password',{email:$('email').value,password:$('password').value});
- keep(d.session);rememberedSessionId=null;
- if(remember){const id=crypto.randomUUID();if(saveRemembered(id,auth.refreshToken))rememberedSessionId=id;else removeRemembered()}
- else removeRemembered();
- });
- $('password').value='';await load();loginNotice();
+ keep(d.session);rememberedSessionId=null;rememberedSide=null;
+ $('password').value='';await load();
+ const side=model.row.side;
+ if(remember)await sessionLock(async()=>{const id=crypto.randomUUID();if(saveRemembered(id,auth.refreshToken,side)){rememberedSessionId=id;rememberedSide=side;setTabSide(side)}},side);
+ if(!rememberedSessionId)setTabSide(null);
+ loginNotice();
  notify(remember&&!rememberedSessionId?'Accesso riuscito. Il browser non permette di memorizzare la sessione.':'Accesso riuscito.',remember&&!rememberedSessionId);
  }catch(err){
  if(!model){resetLocalSession();loginNotice(err.message,true)}
  notify(err.message,true);
  }finally{$('password').value=''}
 })};
-$('resume-session').onclick=()=>resumeRemembered();
+for(const side of ['axis','allies'])$('resume-'+side).onclick=()=>resumeRemembered(side);
 window.addEventListener('storage',e=>{
- if(e.key!==SESSION_KEY&&e.key!==null)return;
- if(rememberedSessionId&&readRemembered()?.id!==rememberedSessionId){const lost=dirty;resetLocalSession();notify('Sessione terminata o cambiata in un’altra scheda.'+(lost?' Modifiche non salvate scartate.':''),true)}
- else if(!model)$('resume-session').hidden=!readRemembered();
+ if(e.key!==factionKey('axis')&&e.key!==factionKey('allies')&&e.key!==null)return;
+ if(rememberedSessionId&&readRemembered(rememberedSide)?.id!==rememberedSessionId){const lost=dirty;resetLocalSession();notify('Sessione della stessa fazione terminata o cambiata in un’altra scheda.'+(lost?' Modifiche non salvate scartate.':''),true)}
+ else if(!model)updateResumeButtons();
 });
 loginNotice();
-if(readRemembered())resumeRemembered();
+const initialSide=tabSide();if(initialSide&&readRemembered(initialSide))resumeRemembered(initialSide);
 $('show-password').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('show-password').textContent=p.type==='password'?'Mostra password':'Nascondi password'};
 </script>
 </body>

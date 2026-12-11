@@ -1,3 +1,7 @@
+## v3.4 — sessioni Axis/Allies indipendenti e presenza strategica
+- Accessi memorizzati per fazione, ripristino esplicito Axis/Allies e ripristino automatico della sola fazione già aperta nella scheda. Logout e rinnovo non cancellano l'altra fazione. Primo accesso dopo aggiornamento richiesto (vecchia chiave unica non riutilizzata).
+- Ripristino indicatore e suono presenza, con heartbeat autenticato limitato alla campagna attiva. Migrazione 100 SQL + tracking Hasura necessari per lo stato online; nessuna modifica a piani o punteggi. Se non installata, stato sconosciuto. Migrazione 099 indipendente.
+
 ## v3.3 — correzione rotte navali (attivazione Nhost 099 richiesta)
 - Audit cartografico completo: 820 coppie / 1.640 rotte, 206 coppie corrette (412 direzioni). Eliminati settori intermedi superflui e verificato corridoio meridionale senza Egeo entro +10% della lunghezza minima cartografica. 19 differenze che aggiungerebbero settori conservate per non introdurre passaggi artificiali. NM di gioco invariati. L'app mantiene le rotte 097 fino al protocollo 099 coerente in bootstrap e read. Migrazione transazionale con verifica integrale della matrice, salvaguardia piani confermati e salvataggi, riallineamento scorte e validazione dei piani attivi.
 
