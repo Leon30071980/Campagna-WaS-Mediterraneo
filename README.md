@@ -1,5 +1,5 @@
 ## v3.4 — sessioni Axis/Allies indipendenti e presenza strategica
-- Accessi memorizzati per fazione, ripristino esplicito Axis/Allies e ripristino automatico della sola fazione già aperta nella scheda. Logout e rinnovo non cancellano l'altra fazione. Primo accesso dopo aggiornamento richiesto (vecchia chiave unica non riutilizzata).
+- Accessi memorizzati per fazione, ripristino esplicito Axis/Allies e ripristino automatico della sola fazione già aperta nella scheda. Logout e rinnovo non cancellano l'altra fazione. Pulsante Altra fazione apre la pagina di accesso in una nuova scheda senza disconnettere la corrente. Primo accesso dopo aggiornamento richiesto (vecchia chiave unica non riutilizzata).
 - Ripristino indicatore e suono presenza, con heartbeat autenticato limitato alla campagna attiva. Migrazione 100 SQL + tracking Hasura necessari per lo stato online; nessuna modifica a piani o punteggi. Se non installata, stato sconosciuto. Migrazione 099 indipendente.
 
 ## v3.3 — correzione rotte navali (attivazione Nhost 099 richiesta)

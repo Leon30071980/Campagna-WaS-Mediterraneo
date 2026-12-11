@@ -1906,6 +1906,7 @@ function mount(){
  // Presence is scoped to the current strategic session, never the legacy campaign.
  $('opponent-presence').hidden=false;$('btn-presence-sound').hidden=false;updatePresenceSound();
  $('btn-presence-sound').onclick=()=>{presenceSound.setEnabled(!presenceSound.enabled());presenceSound.unlock();updatePresenceSound()};
+ const otherLogin=el('a','Altra fazione','btn sm');const loginUrl=new URL(location.href);loginUrl.searchParams.set('login','1');otherLogin.href=loginUrl.href;otherLogin.target='_blank';otherLogin.rel='noopener noreferrer';otherLogin.title='Apri un nuovo accesso senza scollegare questa fazione';$('btn-logout').before(otherLogin);
  $('btn-refresh').onclick=()=>reload();$('btn-logout').onclick=()=>logout();
  $('btn-tema').onclick=()=>{theme=theme==='dark'?'light':theme==='light'?'':'dark';if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme};
  const wrap=add(app,'div',undefined,'wrap');const info=add(wrap,'div','Mare Nostrum · Autonomia navale','nhost-info');info.id='staging-notice';
@@ -2902,7 +2903,7 @@ function historyView(g){
  if(model.own.phase==='locked')add(p,'p','Il rapporto della stagione in corso verrà archiviato dopo la conferma delle riparazioni di entrambe le fazioni.','note');
 }
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
-function resetLocalSession(){stopPresence();setTabSide(null);document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();++epoch;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;rememberedSide=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
+function resetLocalSession(){stopPresence();setTabSide(null);document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();++epoch;refreshFlight=null;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;rememberedSide=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
 function logout(){closeZonePopup();return run(async()=>{
  if(dirty&&!confirm('Uscire senza salvare il piano?'))return;
  await stopPresence(true);
@@ -3326,6 +3327,7 @@ $('login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const side=model.row.side;
  if(remember)await sessionLock(async()=>{const id=crypto.randomUUID();if(saveRemembered(id,auth.refreshToken,side)){rememberedSessionId=id;rememberedSide=side;setTabSide(side)}},side);
  if(!rememberedSessionId)setTabSide(null);
+ try{localStorage.removeItem('mare-nostrum:nhost:'+NHOST.subdomain+':session:v1')}catch{}
  loginNotice();
  notify(remember&&!rememberedSessionId?'Accesso riuscito. Il browser non permette di memorizzare la sessione.':'Accesso riuscito.',remember&&!rememberedSessionId);
  }catch(err){
@@ -3340,6 +3342,7 @@ window.addEventListener('storage',e=>{
  else if(!model)updateResumeButtons();
 });
 loginNotice();
+const forceLogin=new URL(location.href).searchParams.has('login');if(forceLogin){setTabSide(null);const clean=new URL(location.href);clean.searchParams.delete('login');history.replaceState(null,'',clean.href)}
 const initialSide=tabSide();if(initialSide&&readRemembered(initialSide))resumeRemembered(initialSide);
 $('show-password').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('show-password').textContent=p.type==='password'?'Mostra password':'Nascondi password'};
 </script>
