@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -46,6 +46,7 @@
     "test:port-priority": "node tests/check-port-priority-v35.mjs",
     "test:airfield-priority": "node tests/check-airfield-priority-v36.mjs",
     "test:air-stock-compact": "node tests/check-air-stock-v37.mjs",
-    "test:air-reserve": "node tests/check-air-reserve-v38.mjs"
+    "test:air-reserve": "node tests/check-air-reserve-v38.mjs",
+    "test:eight-zones": "node tests/check-eight-zones-v39.mjs"
   }
 }
