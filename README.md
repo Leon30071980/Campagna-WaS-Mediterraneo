@@ -1,3 +1,6 @@
+## v3.8 — stanziamento aereo separato dalle missioni (richiede migrazione Nhost 101)
+- Assegnazioni manuali e automatiche alle basi creano riserve, non supporti operativi. Impiego dalla riserva (scelta della base) nel comando aereo o nell'editor TF; ritiro mantiene base, identità e slot, libera eventuale rientro alternativo. Rotte, ricognizione e battaglie escludono le riserve. Il comando Metti in riserva consente ritirare le missioni indipendenti preesistenti; quelle già pianificate non cambiano automaticamente. Svuota aeroporti libera solo riserve. Portaerei, limiti modello, stagioni e rimpiazzi invariati. Client abilitato soltanto quando bootstrap/read espongono air-reserve-101-v1. Prima della migrazione resta il comportamento precedente.
+
 ## v3.7 — aeroporti e idroscali con elenco compatto stile Naviglio
 - Schede aeree con contatori per ruolo, barra occupazione slot (inclusi arrivi riservati), righe colorate per tipo con sigla, immagine, nome modello, stato, settore e PT. Eliminato il doppio elenco slot/stormi; mantenuti i comandi di assegnazione, rimozione e compilazione ponderata. Stessa grafica per stormi imbarcati e da riallocare; aggiunta colonna Tipo alla disponibilità per modello. Nessuna modifica Nhost o alle regole.
 
