@@ -17,5 +17,5 @@ assert.ok(panel.includes('used+inbound'));
 assert.ok(panel.includes("table(stock,['Tipo','Modello'"));
 assert.ok(!panel.includes('v225-slots'));
 assert.ok(panel.includes('airBulkControls(body,[f],can)'));
-assert.ok(panel.includes('makeLandWing(f,available.find'));
+assert.ok(panel.includes('makeBasedWing(f,available.find'));
 console.log('Compact air stock roles, counts and layout checks passed');

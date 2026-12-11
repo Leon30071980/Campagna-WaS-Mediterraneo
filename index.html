@@ -455,6 +455,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v37-air-add label{min-width:0;flex:1}
 .v37-air-add select{max-width:100%;min-width:0}
 .v37-air-list .v37-air-unit{min-width:0}
+.v38-reserve-base label{min-width:0;max-width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.v38-reserve-base select{max-width:100%;min-width:0}.v282-air-mode .v243-air-info strong{white-space:normal}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
@@ -722,7 +723,7 @@ function reserveWing(w){
  w.zoneId=f.zoneId;w.reserve=true;delete w.forceId;delete w.returnBaseId;
 }
 function reserveCanDeploy(w,z){
- return wingInReserve(w)&&airReach(model.own.catalog_aircraft.find(u=>u.nome===w.typeId),airfield(w.baseId),z);
+ return wingInReserve(w)&&wingAirReach(w)&&airReach(model.own.catalog_aircraft.find(u=>u.nome===w.typeId),airfield(w.baseId),z);
 }
 function deployReserve(w,z){
  if(!reserveCanDeploy(w,z))throw Error('Stormo in riserva non disponibile o fuori raggio');
@@ -2355,7 +2356,7 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false){
  const planeList=add(content,'div',undefined,'v226-air-list');
  for(const u of [...activeAir()].sort((a,b)=>a.nome.localeCompare(b.nome))){
  const n=count(u.nome),remaining=airRemaining(u.nome),loss=Number(model.own.airReplacements?.[u.nome]||0),independent=localWings().filter(w=>w.typeId===u.nome&&!w.forceId&&wingAirReach(w)),eligible=availableAirfields(u,z,draft.wings),reserves=draft.wings.filter(w=>w.typeId===u.nome&&reserveCanDeploy(w,z)).sort((a,b)=>(airDistance(a.baseId,z)??Infinity)-(airDistance(b.baseId,z)??Infinity)||a.id.localeCompare(b.id));
- const row=add(planeList,'div',undefined,'row v226-plane-row'),type=add(row,'span',u.tipo||'—','catalog-type');type.dataset.type=String(u.tipo||'').trim().toUpperCase();row.append(unitVisual(u,model.row.side));const info=add(row,'div',undefined,'v243-air-info');add(info,'strong',reserveOpsActive()?reserves.length+' in riserva raggiungibili':remaining+' disponibili');if(reserveOpsActive())add(info,'small',remaining+' ancora da assegnare alle basi');if(loss)add(info,'small',loss+' in rimpiazzo');if(airOpsActive())add(info,'small',(aircraftRadius(u)??'—')+' km raggio'+(reserveOpsActive()?'':' · '+eligible.length+' basi libere'));
+ const row=add(planeList,'div',undefined,'row v226-plane-row'),type=add(row,'span',u.tipo||'—','catalog-type');type.dataset.type=String(u.tipo||'').trim().toUpperCase();row.append(unitVisual(u,model.row.side));const info=add(row,'div',undefined,'v243-air-info');add(info,'strong',reserveOpsActive()?reserves.length+' in riserva':remaining+' disponibili');if(reserveOpsActive())add(info,'small',remaining+' ancora da assegnare alle basi');if(loss)add(info,'small',loss+' in rimpiazzo');if(airOpsActive())add(info,'small',(aircraftRadius(u)??'—')+' km raggio'+(reserveOpsActive()?'':' · '+eligible.length+' basi libere'));
  const modelWings=selectedWings().filter(w=>w.typeId===u.nome);
  if(airOpsActive()&&modelWings.length){
  const choice=add(row,'div',undefined,'v243-air-link v282-air-bases');
@@ -2366,7 +2367,7 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false){
  if(!ok&&options.length){const p=select(r,'Rialloca base fisica',[['','Scegli base'],...options.map(f=>[f.id,f.name+' · '+airDistance(f.id,z)+' km'])],'');button(r,'Sposta',()=>attempt(()=>{apply(()=>{if(!options.some(f=>f.id===p.value))throw Error('Selezionare aeroporto');const ww=draft.wings.find(v=>v.id===w.id);const f=airfield(p.value);if(!ww||!airReach(u,f,z)||!airfieldFree(f,otherWings))throw Error('Aeroporto non disponibile');ww.baseId=f.id;delete ww.returnBaseId});draw()}),'sm')}
  }
  }
- const reservePick=reserveOpsActive()&&reserves.length?select(row,'Base di partenza',reserves.map(w=>[w.id,(airfield(w.baseId)?.name||w.baseId)+' · '+(airDistance(w.baseId,z)??'—')+' km']),reserves[0].id):null;
+ const reservePick=reserveOpsActive()&&reserves.length?select(add(row,'div',undefined,'v243-air-link v38-reserve-base'),'Base di partenza',reserves.map(w=>[w.id,(airfield(w.baseId)?.name||w.baseId)+' · '+(airDistance(w.baseId,z)??'—')+' km']),reserves[0].id):null;
  const controls=add(row,'div',undefined,'v243-air-controls');
  button(controls,'−',()=>attempt(()=>{apply(()=>{const w=selectedWings().find(w=>w.typeId===u.nome&&!wingAirReach(w))||selectedWings().find(w=>w.typeId===u.nome);if(!w)throw Error('Nessuno stormo assegnato');if(reserveOpsActive())reserveWing(w);else draft.wings=draft.wings.filter(x=>x.id!==w.id)});draw()}),'sm',!n).dataset.airAction='minus:'+u.nome;
  add(controls,'strong',String(n),'num');
