@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.6</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -446,13 +446,22 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
 .v290-air-range-model{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-radius:4px;padding:3px 6px;font-size:12px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
 .v290-air-range-dot{display:inline-block;width:10px;height:10px;flex:none;border-radius:2px}
 .v2-original-map .v28-routes,.v2-original-map .v28-routes *,.v2-original-map .v258-air-routes,.v2-original-map .v258-air-routes *{pointer-events:none!important}.v2-original-map [data-draggable-counter]{cursor:grab!important}.v2-original-map.v295-counter-dragging,.v2-original-map.v295-counter-dragging [data-draggable-counter]{cursor:grabbing!important}
+/* v3.7 — same stock card structure as Naviglio, with air roles and compact status rows. */
+.v37-air-grid .v37-air-card,.v37-air-list{min-width:0}
+.v37-air-card h3{margin:0}
+.v37-air-card .v37-air-unit .v2-slot-detail small,.v37-air-list .v37-air-unit .v2-slot-detail small{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.v37-air-unit .v2-unit-visual:not(:has(img))>span{grid-column:1/-1}
+.v37-air-unit .v37-air-pt{font-weight:700}
+.v37-air-add label{min-width:0;flex:1}
+.v37-air-add select{max-width:100%;min-width:0}
+.v37-air-list .v37-air-unit{min-width:0}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.6</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.7</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -629,7 +638,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.6 (sei zone, migrazione 097). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==6||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.7 (sei zone, migrazione 097). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
@@ -672,7 +681,7 @@ const friendly=()=>model.boot.ports.filter(p=>p.owner===model.row.side);
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
 const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alternate-return-v260'&&model?.own?.returnProtocol==='alternate-return-v260';
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
-const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.6':'v3.6 · 099 da attivare'):returnOpsActive()?'v3.6 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?(model?.boot?.navalRouteProtocol===NAVAL_ROUTE_PROTOCOL_099?'v3.7':'v3.7 · 099 da attivare'):returnOpsActive()?'v3.7 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -2415,7 +2424,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.6 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.7 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -3211,6 +3220,21 @@ function airBulkControls(parent,fields,can,suffix=''){
  button(bar,'Assegna aerei automaticamente'+suffix,()=>{if(busy||locked())throw Error('Piano non modificabile');let n=0;change(()=>{const result=fillLandWings(fields);draft.wings=result.wings;n=result.added.length});notify(n+' stormi assegnati automaticamente. Salvare il piano per confermare.')},'sm primary',!can||busy||!fillPossible);
  button(bar,'Svuota aerei'+suffix,()=>{if(busy||locked())throw Error('Piano non modificabile');const n=draft.wings.length-clearIndependentBaseWings(fields).length;if(!n||!confirm('Liberare '+n+' stormi indipendenti? Gli stormi imbarcati o associati a una task force restano invariati.'))return;change(()=>{draft.wings=clearIndependentBaseWings(fields)});notify(n+' stormi liberati. Salvare il piano per confermare.')},'sm danger',!can||busy||!removable);
 }
+// v3.7 — compact air lists use the same visual language as port stock.
+const AIR_STOCK_ORDER=Object.freeze(['F','FB','B','DB','HB','PB','TB','R']);
+function airStockType(u){return String(u?.tipo||'').trim().toUpperCase()||'?'}
+function airStockSort(a,b,catalog){
+ const ua=catalog.get(a.typeId),ub=catalog.get(b.typeId),ta=airStockType(ua),tb=airStockType(ub);
+ const rank=t=>AIR_STOCK_ORDER.includes(t)?AIR_STOCK_ORDER.indexOf(t):99;
+ return rank(ta)-rank(tb)||ta.localeCompare(tb,'it')||String(a.typeId).localeCompare(String(b.typeId),'it');
+}
+function airStockCounts(wings,catalog){
+ const result=new Map();for(const w of [...wings].sort((a,b)=>airStockSort(a,b,catalog))){const t=airStockType(catalog.get(w.typeId));result.set(t,(result.get(t)||0)+1)}
+ return [...result];
+}
+function styleAirStock(node,type){
+ node.dataset.airType=type;node.style.setProperty('--v29-unit',AIR_RANGE_COLORS[type]||AIR_RANGE_COLORS['?']);node.style.setProperty('--v29-ink','#fff');
+}
 function airPlanning(g,local,can){
  const p=section(g,(seaplaneActive()?'Aeroporti, idroscali e disponibilità aerea — ':'Aeroporti e disponibilità aerea — ')+zoneName(zone),true);p.classList.add('v225-air-panel');
  add(p,'p','Ogni aeroporto ha slot indipendenti dai porti. Massimo 4 stormi per modello (terra e portaerei), meno quelli in rimpiazzo. Uno stormo abbattuto salta la stagione successiva.','note');
@@ -3220,41 +3244,71 @@ function airPlanning(g,local,can){
  if(airOpsActive()){const actions=add(p,'div',undefined,'row');button(actions,'Apri comando supporto aereo',()=>openZoneCommand(zone,'air'),'primary',!can||busy);}
  add(p,'small','Assegnazione automatica ponderata per importanza storica della base, stagione, ruolo del velivolo e forza già presente. Solo stormi disponibili, slot liberi e basi amiche compatibili, nel settore fisico della base se raggiungibile. Svuota libera gli stormi indipendenti, preservando quelli associati a task force e quelli imbarcati. Le modifiche restano locali fino a Salva piano.','note');
  const options=u=>[u.nome,u.nome+' · '+airRemaining(u.nome)+' disponibili / '+airLimit(u.nome)];
- function display(parent,wing){const r=add(parent,'div',undefined,'row v2-force-row'),u=model.own.catalog_aircraft.find(u=>u.nome===wing.typeId);const d=add(r,'div',undefined,'grow');d.append(unitVisual(u||{nome:wing.typeId},model.row.side));add(d,'small',wing.carrierShip?'Imbarcato su '+wing.carrierShip:(airfield(wing.baseId)?.name||wing.baseId)+(wing.forceId?' · '+(draft.forces.find(f=>f.id===wing.forceId)?.name||'TF'):' · Indipendente'));button(r,'Elimina',()=>change(()=>{draft.wings=draft.wings.filter(x=>x.id!==wing.id)}),'sm danger',!can)}
- const grid=add(p,'div',undefined,'v225-air-grid');
+ const catalog=new Map((model.own.catalog_aircraft||[]).map(u=>[u.nome,u]));
+ function counts(parent,members){
+  const summary=add(parent,'div',undefined,'v29-class-counts');
+  for(const [type,n] of airStockCounts(members,catalog)){const chip=add(summary,'span',type+' '+n,'v29-class-count');styleAirStock(chip,type)}
+ }
+ function display(parent,wing,showBase=false){
+  const u=catalog.get(wing.typeId),type=airStockType(u),r=add(parent,'div',undefined,'slot v2-port-slot v29-compact-ship v37-air-unit');styleAirStock(r,type);
+  add(r,'span',type,'sigla');
+  const visual=unitVisual(u||{nome:wing.typeId},model.row.side);r.append(visual);
+  const detail=add(r,'div',undefined,'v2-slot-detail'),tf=wing.forceId?draft.forces.find(f=>f.id===wing.forceId):null;
+  const valid=!!wing.carrierShip||wingAirReach(wing);
+  const state=!valid?'Fuori raggio / non valida':wing.carrierShip?'Imbarcato':wing.forceId?'TF · '+(tf?.name||'TF'):'Operativo';
+  const chip=add(detail,'span',state,'v29-ship-state');chip.dataset.state=!valid?'repair':wing.carrierShip||wing.forceId?'mission':'ready';
+  if(showBase)add(detail,'small',wing.carrierShip?wing.carrierShip:airfield(wing.baseId)?.name||wing.baseId,'v37-air-location');
+  if(!wing.carrierShip&&airOpsActive()){
+   const distance=airDistance(wing.baseId,wing.zoneId);
+   add(detail,'small',zoneName(wing.zoneId)+' · '+(distance??'—')+' km','v37-air-location');
+   if(wing.returnBaseId&&wing.returnBaseId!==wing.baseId)add(detail,'small','Arrivo: '+(airfield(wing.returnBaseId)?.name||wing.returnBaseId),'v37-air-location');
+  }
+  add(detail,'small',mapPointsText(mapUnitPoints([u])),'v37-air-pt');
+  const remove=button(r,'Rimuovi',()=>change(()=>{draft.wings=draft.wings.filter(x=>x.id!==wing.id)}),'sm v29-release',!can);
+  remove.setAttribute('aria-label','Rimuovi stormo '+wing.typeId);
+  r.title=wing.typeId+' · '+state+' · '+(wing.carrierShip||airfield(wing.baseId)?.name||wing.baseId);
+ }
+ const grid=add(p,'div',undefined,'v2-port-slot-grid v37-air-grid');
  for(const f of localFields){
- const card=add(grid,'div',undefined,'card battle-faction'),body=add(card,'div',undefined,'nhost-card-body');
- const h=add(body,'div',undefined,'row');add(h,'strong',f.name,'grow');if(isSeaplaneField(f))add(h,'small','Solo IDRO','note');add(h,'small',airfieldUsed(f.id)+' / '+f.slots+' slot');
+ const body=add(grid,'div',undefined,'card nhost-squadcard v2-port-card v37-air-card');
+ const head=add(body,'div',undefined,'row');add(head,'h3',f.name,'grow');if(isSeaplaneField(f))add(head,'small','Solo IDRO','note');
+ const members=draft.wings.filter(w=>!w.carrierShip&&w.baseId===f.id).sort((a,b)=>airStockSort(a,b,catalog));
+ const inbound=airInbound(f.id),free=airfieldFree(f),used=airfieldUsed(f.id);
+ add(body,'p',members.length+' stormi · '+used+' / '+f.slots+' slot occupati · '+free+' liberi'+(inbound?' · '+inbound+' riservati agli arrivi':''),'v2-port-capacity');
+ counts(body,members);
+ const capacity=add(body,'progress');capacity.className='v29-capacity';capacity.max=Math.max(1,Number(f.slots));capacity.value=Math.min(Number(f.slots),used+inbound);capacity.setAttribute('aria-label','Slot occupati e riservati agli arrivi');
  const priority=airfieldImportance(f,model.row.side,turn());add(body,'small','Priorità assegnazione automatica: '+(priority>=8?'Principale':priority>=5?'Importante':priority>=3?'Secondaria':'Avanzata / locale'),'note');
  airBulkControls(body,[f],can);
- const members=draft.wings.filter(w=>!w.carrierShip&&w.baseId===f.id),slots=add(body,'div',undefined,'v225-slots');
- for(let i=0;i<f.slots;i++){const w=members[i];const cell=add(slots,'div',w?w.typeId:'Libero','v225-slot'+(w?' occupied':''));if(w)cell.title=w.typeId}
- for(const w of members){display(body,w);if(airOpsActive())add(body,'small','Settore operativo: '+zoneName(w.zoneId)+' · '+(airDistance(w.baseId,w.zoneId)??'—')+' km'+(wingAirReach(w)?'':' · FUORI RAGGIO'),wingAirReach(w)?'note':'error');}
- const row=add(body,'div',undefined,'row'),available=activeAir().filter(u=>airRemaining(u.nome)>0&&airReach(u,f,f.zoneId)),pick=select(row,'Modello',[['','Selezionare aereo'],...available.map(options)],'');
- pick.disabled=!can||!airfieldFree(f)||!available.length;
+ const slots=add(body,'div',undefined,'v2-port-slots');
+ for(const w of members)display(slots,w);
+ if(!members.length)add(slots,'small','Nessuno stormo assegnato.','note');
+ const row=add(slots,'div',undefined,'slot v2-port-slot v2-port-slot-empty v37-air-add');
+ add(row,'span','+','sigla');
+ const available=activeAir().filter(u=>airRemaining(u.nome)>0&&airReach(u,f,f.zoneId)),pick=select(row,'Modello',[['','Selezionare aereo'],...available.map(options)],'');
+ pick.disabled=!can||!free||!available.length;
  button(row,'Assegna',()=>change(()=>{draft.wings.push(makeLandWing(f,available.find(u=>u.nome===pick.value)))}),'primary',pick.disabled);
-
+ if(!free)add(row,'small','Nessuno slot disponibile.','note');else if(!available.length)add(row,'small','Nessun modello disponibile compatibile.','note');
  }
  if(!localFields.length)add(p,'p','Nessuna base aerea della propria fazione in questa zona.','note');
  const invalid=draft.wings.filter(w=>!w.carrierShip&&!wingAirReach(w));
- if(invalid.length){const warn=section(g,'Stormi da riallocare',true);add(warn,'p','Rimuovere le assegnazioni non valide e riassegnarle a un aeroporto amico.','note');for(const w of invalid)display(warn,w)}
+ if(invalid.length){const warn=section(g,'Stormi da riallocare',true);add(warn,'p','Rimuovere le assegnazioni non valide e riassegnarle a un aeroporto amico.','note');const list=add(warn,'div',undefined,'v2-port-card v2-port-slots v37-air-list');for(const w of [...invalid].sort((a,b)=>airStockSort(a,b,catalog)))display(list,w,true)}
  const c=section(g,'Portaerei e stormi imbarcati — '+zoneName(zone),true);
  if(model.own.carrierProtocol!=='carrier-v1'){add(c,'p','Protocollo portaerei non disponibile.','note');}else{
  const carriers=carrierOptions(localPorts()),naval=navalAircraft().filter(u=>airRemaining(u.nome)>0);
  if(!carriers.length)add(c,'p','Nessuna portaerei operativa in task force con base nella zona.','note');
  for(const carrier of carriers){
- const card=add(c,'div',undefined,'card battle-faction'),body=add(card,'div',undefined,'nhost-card-body');
+ const card=add(c,'div',undefined,'card nhost-squadcard v2-port-card v37-air-card'),body=card;
  const hd=add(body,'div',undefined,'row');hd.append(unitVisual(carrier.unit,model.row.side));add(hd,'strong',carrier.force.name+' · Hangar '+carrierWingCount(carrier.name)+' / '+carrierCapacity(carrier.unit));
  const row=add(body,'div',undefined,'row'),pick=select(row,'Aereo imbarcabile',[['','Selezionare aereo'],...naval.map(options)],'');
  button(row,'Imbarca stormo',()=>change(()=>{if(!naval.some(u=>u.nome===pick.value))throw Error('Aereo non imbarcabile');if(carrierWingCount(carrier.name)>=carrierCapacity(carrier.unit))throw Error('Hangar pieno');if(!airRemaining(pick.value))throw Error('Limite stormi disponibili');draft.wings.push({id:crypto.randomUUID(),typeId:pick.value,baseId:carrier.home.portId,zoneId:carrier.force.zoneId,carrierShip:carrier.name})}),'primary',!can||!naval.length||carrierWingCount(carrier.name)>=carrierCapacity(carrier.unit));
- for(const wing of draft.wings.filter(v=>v.carrierShip===carrier.name))display(body,wing);
+ const members=draft.wings.filter(v=>v.carrierShip===carrier.name).sort((a,b)=>airStockSort(a,b,catalog));counts(body,members);const slots=add(body,'div',undefined,'v2-port-slots');for(const wing of members)display(slots,wing);
  }
- for(const wing of draft.wings.filter(v=>v.carrierShip&&localPorts().some(p=>p.id===v.baseId)&&!carriers.some(c=>c.name===v.carrierShip))){add(c,'p','Assegnazione non più valida: rimuovere lo stormo o ripristinare la task force.','note');display(c,wing)}
- add(c,'small','Il limite per modello e il rimpiazzo sono condivisi fra aeroporti e portaerei. Il riempimento casuale riguarda gli aeroporti.');
+ for(const wing of draft.wings.filter(v=>v.carrierShip&&localPorts().some(p=>p.id===v.baseId)&&!carriers.some(c=>c.name===v.carrierShip))){add(c,'p','Assegnazione non più valida: rimuovere lo stormo o ripristinare la task force.','note');const list=add(c,'div',undefined,'v2-port-card v2-port-slots v37-air-list');display(list,wing,true)}
+ add(c,'small','Il limite per modello e il rimpiazzo sono condivisi fra aeroporti e portaerei. L’assegnazione automatica riguarda le basi aeree.');
  }
  const stock=add(g,'details');stock.open=true;add(stock,'summary','Disponibilità complessiva per modello');
  const all=(model.own.catalog_aircraft||[]).filter(u=>Number(u.anno)<=year()&&Number(u.ritirato||9999)>year()).sort((a,b)=>a.nome.localeCompare(b.nome));
- table(stock,['Modello','Assegnati','In rimpiazzo','Disponibili'],all.map(u=>[u.nome,airUsed(u.nome)+' / '+airLimit(u.nome),Number(model.own.airReplacements?.[u.nome]||0),airRemaining(u.nome)]));
+ table(stock,['Tipo','Modello','Assegnati','In rimpiazzo','Disponibili'],all.map(u=>[airStockType(u),u.nome,airUsed(u.nome)+' / '+airLimit(u.nome),Number(model.own.airReplacements?.[u.nome]||0),airRemaining(u.nome)]));
 
 }
 // UI esiti: Hull residui forniti dal rapporto filtrato, mai dal catalogo nemico.

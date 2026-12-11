@@ -1,3 +1,6 @@
+## v3.7 — aeroporti e idroscali con elenco compatto stile Naviglio
+- Schede aeree con contatori per ruolo, barra occupazione slot (inclusi arrivi riservati), righe colorate per tipo con sigla, immagine, nome modello, stato, settore e PT. Eliminato il doppio elenco slot/stormi; mantenuti i comandi di assegnazione, rimozione e compilazione ponderata. Stessa grafica per stormi imbarcati e da riallocare; aggiunta colonna Tipo alla disponibilità per modello. Nessuna modifica Nhost o alle regole.
+
 ## v3.6 — assegnazione aerea ponderata
 - Priorità storiche distinte per fazione e stagione su 29 aeroporti e 21 idroscali, preferenze per ruolo, forza in PT e penalità lieve per ripetizione del modello nella stessa base. Il comando diventa Assegna aerei automaticamente; priorità visibile nelle schede delle basi. Riempie gli slot compatibili senza alterare stormi già assegnati, limiti modello, rimpiazzi, raggio, hangar o proprietà delle basi. Valori di bilanciamento, non ordini di battaglia documentali. Nessun aggiornamento Nhost.
 
