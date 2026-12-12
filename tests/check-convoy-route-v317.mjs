@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {customRoute,portRoute,missionZones,convoyRouteOptions106,evaluateConvoy} from '../js/common/strategic-range-v317.js';
+const base={fromId:'napoli',toId:'tripoli',zones:['tirreno','sicilia'],nm:550};
+assert.equal(customRoute(base,['tirreno','ionio','sicilia']).nm,1075);
+assert.equal(customRoute(base).nm,550);
+assert.throws(()=>customRoute(base,['tirreno','egeo','sicilia']));
+assert.throws(()=>customRoute(base,['tirreno','sicilia','tirreno','sicilia']));
+assert.throws(()=>customRoute(base,['ionio','sicilia']));
+const a=portRoute('napoli','tripoli'),routes=convoyRouteOptions106('napoli','tripoli');
+assert.ok(routes.length>0);const alt=routes[0],f={id:'c',mission:'convoglio',portId:'napoli',destinationId:'tripoli',routeZones:alt.zones};
+assert.deepEqual(missionZones(f,[f]),alt.zones);assert.deepEqual(missionZones({mission:'scorta',escortFor:'c',escortStart:1,escortEnd:1},[f]),alt.zones.slice(1,2));
+assert.equal(evaluateConvoy('napoli','tripoli',[],{routeZones:alt.zones}).required,2*alt.nm);
+assert.ok(alt.nm>=a.nm);
+console.log('Custom route, distance, invalid sectors and escort selection passed');
