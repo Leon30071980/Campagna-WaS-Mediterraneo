@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.20</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.21</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -471,7 +471,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.20</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.21</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -495,6 +495,7 @@ import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js?v=3
 import {tacticalScale,scaledTacticalBox,tacticalTransform,scaledDash} from './js/common/strategic-tactical-scale-v255.js?v=2.55';
 import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strategic-base-labels-v320.js?v=3.20';
 import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.20';
+import {AMPHIBIOUS_FOUNDATION_PROTOCOL,LOGISTICS_TERRITORY_COUNT,amphibiousOpportunity} from './js/common/strategic-amphibious-v321.js?v=3.21';
 import {portShipSummary,compactPortLines} from './js/common/strategic-port-composition-v272.js?v=2.72';
 import {portAccess} from './js/common/strategic-port-access-v273.js?v=2.73';
 import {portBatchStatus,fitsPortBatch} from './js/common/strategic-port-batch-v275.js?v=2.75';
@@ -654,9 +655,10 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.20 (otto zone, migrazione 102B). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.21 (otto zone, migrazione 102B). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
- if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==12||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
+ if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==LOGISTICS_TERRITORY_COUNT||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
+ if(geography.amphibiousProtocol!==AMPHIBIOUS_FOUNDATION_PROTOCOL||payload(own)?.amphibiousProtocol!==AMPHIBIOUS_FOUNDATION_PROTOCOL)throw Error('Migrazione logistica 108 necessaria. Nessuna modifica inviata.');
  if(geography.routePlanProtocol!==ROUTE_PLAN_PROTOCOL||payload(own)?.routePlanProtocol!==ROUTE_PLAN_PROTOCOL)throw Error('Protocolli rotte Nhost non coerenti (atteso '+ROUTE_PLAN_PROTOCOL+'; bootstrap '+String(geography.routePlanProtocol??'assente')+'; piano '+String(payload(own)?.routePlanProtocol??'assente')+'). Nessuna modifica inviata.');
  if(geography.merchantProtocol!==MERCHANT_PROTOCOL||payload(own)?.merchantProtocol!==MERCHANT_PROTOCOL||!Array.isArray(geography.merchantRoutes))throw Error('Migrazione logistica Nhost 105 necessaria. Nessuna modifica inviata.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
@@ -704,7 +706,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.20'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.20 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.21'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.21 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1259,6 +1261,7 @@ function placePortLabels(items,view,zoneCenters=[]){
  }return result;
 }
 // Dedicated port dialog. Reuse the validated port card and update it after each local edit.
+function vulnerableRegion(id){return (model.boot.logistics||[]).find(r=>amphibiousOpportunity(r,model.row.side)&&(r.ports||[]).includes(id));}
 function ownMapSupply(){return mapSupplyData(model.boot.ports,model.boot.logistics||[],model.boot.merchantRoutes||[],draft.forces,model.row.side,logisticsPlan(draft.forces,model.boot.logistics||[],model.boot.supplyHubs||[],model.row.side));}
 function refreshPortDetails(){
  const dialog=document.querySelector('#port-management-dialog');if(!dialog?.open)return;
@@ -1267,7 +1270,7 @@ function refreshPortDetails(){
  const body=dialog.querySelector('[data-port-body]'),scroll=dialog.scrollTop;
  body.replaceChildren();
  add(body,'p',zoneName(p.zoneId)+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner));
- if(!own){add(body,'p','Informazioni sul naviglio, sull’occupazione e sulle assegnazioni non disponibili.','note');return}
+ if(!own){const r=vulnerableRegion(p.id);if(r)add(body,'p',r.name+' · Vulnerabilità anfibia rilevata. La missione di sbarco non è ancora attiva.','note');add(body,'p','Informazioni sul naviglio, sull’occupazione e sulle assegnazioni non disponibili.','note');return}
  const supply=ownMapSupply().get(p.id);if(supply){const panel=add(body,'div',undefined,'v320-port-supply');const heading=add(panel,'strong','Logistica territoriale');if(supply.territory){heading.style.borderLeft='5px solid '+supply.territory.color;heading.style.paddingLeft='7px'}for(const line of supplyLines(supply))add(panel,'small',line);if(supply.territory)add(panel,'small','Gli arrivi pianificati sono potenziali, non ancora consegnati.','note');}
  if(!canManage)add(body,'p','Piano bloccato o operazione in corso: consultazione soltanto.','note');
  portSlotCard(body,p,canManage);
@@ -1379,7 +1382,7 @@ function mapView(parent){
  for(const [name,value,set] of [['Stato rifornimenti',showMapSupply,v=>showMapSupply=v],['Porti sorgente',showMapSources,v=>showMapSources=v],['Fabbisogno territoriale',showMapNeeds,v=>showMapNeeds=v],['Convogli pianificati',showMapConvoys,v=>showMapConvoys=v]]){
   const l=add(logisticsControls,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=value;c.onchange=()=>{set(c.checked);render()};add(l,'span',name);
  }
- if(showMapSupply||showMapSources||showMapNeeds||showMapConvoys){const legend=add(parent,'div',undefined,'row v320-logistics-legend');if(showMapSupply){for(const s of SUPPLY_STATES){const l=add(legend,'span',undefined,'v320-legend-item'),ring=add(l,'i',undefined,'v320-legend-ring');ring.style.borderColor=s.color;add(l,'span',s.name);}add(legend,'small','Anello assente: nemico, neutrale o non soggetto a logistica marittima.');}if(showMapSources)add(legend,'small','S = porto sorgente · trasporti residui / limite.');if(showMapNeeds)add(legend,'small','PRF = scorta / fabbisogno stagionale del territorio (condiviso fra i suoi porti).');if(showMapConvoys)add(legend,'small','Viaggio viola tratteggiato = convoglio pianificato, non ancora consegnato.');}
+ if(showMapSupply||showMapSources||showMapNeeds||showMapConvoys){const legend=add(parent,'div',undefined,'row v320-logistics-legend');if(showMapSupply){for(const s of SUPPLY_STATES){const l=add(legend,'span',undefined,'v320-legend-item'),ring=add(l,'i',undefined,'v320-legend-ring');ring.style.borderColor=s.color;add(l,'span',s.name);}add(legend,'small','Anello assente: nemico, neutrale o non soggetto a logistica marittima.');add(legend,'small','Simbolo rosso sbarco: vulnerabilità anfibia nemica (missione non attiva).');}if(showMapSources)add(legend,'small','S = porto sorgente · trasporti residui / limite.');if(showMapNeeds)add(legend,'small','PRF = scorta / fabbisogno stagionale del territorio (condiviso fra i suoi porti).');if(showMapConvoys)add(legend,'small','Viaggio viola tratteggiato = convoglio pianificato, non ancora consegnato.');}
  const rangeBase=mapAirportRange&&airfield(mapAirportRange.baseId),rangeModels=rangeBase?.owner===model.row.side&&airOpsActive()?airportRangeModels(rangeBase.id):[];
  if(mapAirportRange&&!rangeModels.length)mapAirportRange=null;
  const airPreviewReach=z=>rangeModels.filter(a=>a.radius!==null&&airReach(a.unit,rangeBase,z));
@@ -1527,8 +1530,8 @@ function mapView(parent){
  const subtitleLines=summary?compactPortLines(summary.parts):[];
  if(showMapSources&&s)subtitleLines.push('S: '+s.left+'/'+s.limit+' trasporti');
  if(showMapNeeds&&t)subtitleLines.push(t.stock+'/'+t.need+' PRF · '+t.name);
- const subtitle=subtitleLines.join(' - '),supplyHighlight=!!(showMapSupply&&t),sourceHighlight=!!(showMapSources&&s);
- return {supply,supplyHighlight,sourceHighlight,pinRadius:sourceHighlight?15:supplyHighlight?12:8,id:p.id,kind:'port',name:p.name,x,y,owner:p.owner,count,selected,priority:selected?100:sourceHighlight||showMapNeeds&&t?80:operationalPorts.has(p.id)?70:count>0?55:15,subtitle,subtitleLines,description:p.name+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner)+(count===null?'':' · '+count+' navi proprie'+(count?' · '+summary.parts.join(' - '):'')),damaged:count!==null&&draft.stations.some(st=>st.portId===p.id&&damage(st.ship)>0&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)))};
+ const vulnerable=vulnerableRegion(p.id),subtitle=subtitleLines.join(' - '),supplyHighlight=!!(showMapSupply&&t),sourceHighlight=!!(showMapSources&&s),amphibiousHighlight=!!(showMapSupply&&vulnerable);
+ return {supply,supplyHighlight,sourceHighlight,amphibiousHighlight,vulnerable,pinRadius:sourceHighlight||amphibiousHighlight?15:supplyHighlight?12:8,id:p.id,kind:'port',name:p.name,x,y,owner:p.owner,count,selected,priority:selected?100:sourceHighlight||showMapNeeds&&t?80:operationalPorts.has(p.id)?70:count>0?55:15,subtitle,subtitleLines,description:p.name+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner)+(count===null?'':' · '+count+' navi proprie'+(count?' · '+summary.parts.join(' - '):'')),damaged:count!==null&&draft.stations.some(st=>st.portId===p.id&&damage(st.ship)>0&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)))};
  });
  const operationalAirports=new Set(draft.wings.filter(w=>!w.carrierShip&&!wingInReserve(w)&&wingAirReach(w)).flatMap(w=>[w.baseId,w.returnBaseId].filter(Boolean)));
  for(const f of model.boot.airfields){const p=AIRPORT_MAP[f.id];if(!p)continue;const q=airportPublicSummary(f,model.row.side,draft.wings),selected=mapAirportRange?.baseId===f.id;
@@ -1546,7 +1549,7 @@ function mapView(parent){
  const p=baseItems.find(v=>v.id===marker.getAttribute('data-base-marker')),matrix=m.getScreenCTM();if(!p||!matrix)return;
  const scale=Math.hypot(matrix.a,matrix.b);if(!(scale>0))return;
  const point=m.createSVGPoint();point.x=event.clientX;point.y=event.clientY;const q=point.matrixTransform(matrix.inverse()),[vx,vy,vw,vh]=viewport;
- const lines=[...basePopupLines(p,model.row.side),...supplyLines(p.supply)],fonts=lines.map((_,i)=>i?'600 10px Arial':'700 12px Arial');
+ const lines=[...basePopupLines(p,model.row.side),...supplyLines(p.supply),...(p.vulnerable?[p.vulnerable.name+' · Vulnerabilità anfibia','Missione sbarco non ancora attiva']:[])],fonts=lines.map((_,i)=>i?'600 10px Arial':'700 12px Arial');
  const bw=Math.ceil(Math.max(...lines.map((s,i)=>textWidth(s,fonts[i])))+14),bh=lines.length>1?32+11*(lines.length-2):19;
  const b=basePopupBox((q.x-vx)*scale,(q.y-vy)*scale,vw*scale,vh*scale,bw,bh);if(!b)return;
  baseHoverLayer.setAttribute('transform','translate('+vx+' '+vy+') scale('+(1/scale)+')');
@@ -1580,7 +1583,7 @@ function mapView(parent){
  baseLayer.setAttribute('transform','translate('+vx+' '+vy+') scale('+(1/scale)+')');
  const lines=svg('g',{'pointer-events':'none'}),pins=svg('g'),captions=svg('g');baseLayer.replaceChildren(lines,captions,pins);
  for(const p of placed){
- const c=MAP_COLORS[p.owner]||MAP_COLORS.neutral,desc=[p.description,...supplyLines(p.supply)].join(' · '),hover=[baseHoverText(p,model.row.side),...supplyLines(p.supply)].join(' · '),airport=p.kind==='airport',open=()=>airport?openAirportDetails(p.id):openPortDetails(p.id);
+ const c=MAP_COLORS[p.owner]||MAP_COLORS.neutral,extra=p.vulnerable?['Vulnerabilità anfibia · missione non attiva']:[],desc=[p.description,...supplyLines(p.supply),...extra].join(' · '),hover=[baseHoverText(p,model.row.side),...supplyLines(p.supply),...extra].join(' · '),airport=p.kind==='airport',open=()=>airport?openAirportDetails(p.id):openPortDetails(p.id);
  const attrs={role:'button',tabindex:'0','aria-label':desc,'data-base-marker':p.id,'data-base-hover':hover,'aria-pressed':String(!!p.selected),class:'v254-base-marker '+(airport?'airport':'port')};
  if(airport)attrs['data-airport-id']=p.id;
  const pin=svg('g',attrs);
@@ -1598,6 +1601,7 @@ function mapView(parent){
  const anchor=svg('g',{transform:'translate('+p.pinX+' '+p.pinY+')',fill:'none',stroke:'#fff','stroke-width':1.25,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'});
  anchor.append(svg('circle',{cx:0,cy:-4,r:1.5}),svg('path',{d:'M0 -2.5 V5 M-3 -1 H3 M-5 1 Q-5 5 0 5 Q5 5 5 1 M-5 1 L-3 2 M5 1 L3 2'}));pin.append(anchor);
  if(p.damaged)pin.append(svg('circle',{cx:p.pinX+6,cy:p.pinY-6,r:2.7,fill:'#e5b848',stroke:'#273139','pointer-events':'none'}));
+ if(p.amphibiousHighlight){const x=p.pinX+10,y=p.pinY-10;pin.append(svg('rect',{x:x-6,y:y-6,width:12,height:12,rx:2,fill:'#b32626',stroke:'#fff','stroke-width':1,'pointer-events':'none'}),svg('path',{d:'M'+(x-4)+' '+(y+1)+' h8 l-2 3 h-4 z M'+x+' '+(y+1)+' v-6 m-2 2 l2 -2 2 2',fill:'none',stroke:'#fff','stroke-width':1.1,'pointer-events':'none'}));}
  if(p.sourceHighlight){const x=p.pinX-10,y=p.pinY-10;pin.append(svg('rect',{x:x-5,y:y-5,width:10,height:10,rx:2,fill:'#713d9b',stroke:'#fff','stroke-width':1,'pointer-events':'none'}));const s=label(pin,x,y+3,'S','v320-source-letter');s.setAttribute('fill','#fff');}
  }
  accessible(pin,()=>{hideBasePopup();open()});pins.append(pin);
@@ -2487,7 +2491,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.20 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.21 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2672,6 +2676,7 @@ function logisticsView(g){
   add(card,'small',r.ports.map(id=>port(id)?.name||id).join(' · '),'note');
  }
  if(!own.length)add(p,'p','Nessun territorio logistico sotto il proprio controllo.');
+ const opportunities=regions.filter(r=>amphibiousOpportunity(r,side));const amph=section(g,'Vulnerabilità anfibie · anteprima',true);add(amph,'p','Opportunità rilevate al consolidamento della stagione precedente. Pianificazione e risoluzione delle operazioni anfibie non ancora abilitate.','note');if(opportunities.length)table(amph,['Territorio nemico','Porti'],opportunities.map(r=>[r.name,r.ports.map(id=>port(id)?.name||id).join(' · ')]));else add(amph,'p','Nessun territorio nemico vulnerabile.','note');
  const theatre=section(g,'Teatri terrestri e controllo',true);
  add(theatre,'p','In Libia e in Egitto le scorte si distribuiscono tra settori adiacenti sotto la stessa bandiera. Un settore critico può essere conquistato solo quando è attiva la relativa offensiva. Le scorte nemiche non sono mostrate.','note');
  table(theatre,['Territorio','Controllo','Porti'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · ')]));
