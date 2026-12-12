@@ -1,11 +1,58 @@
-# v3.21 candidate — amphibious foundation / 108
+# Mare Nostrum — v3.21 candidata, regolamento operazioni anfibie approvato
 
-Not an operational amphibious release. Extends the logistics catalog to 15 territories (Dodecanese, Cyprus, Albania, each 1 PRF per season, initial 2, max 3). Existing saved state retains existing keys and seeds only missing territories when loaded; no historical battle result is rewritten. Public RPCs expose an enemy vulnerability boolean only, never enemy stock, shortage count, capacity, transport or plan. No active amphibious mission is offered; the marker and list are explicitly previews. Existing automatic territorial rules remain until replacement mission is safely integrated. Existing source quotas unchanged.
+Approvato dal giocatore nelle quattro fasi. Non pubblicato. Il precedente installatore 108 di fondazione NON è utilizzabile per il rilascio definitivo: contiene le vecchie soglie e non integra le battaglie.
 
-## Proposed rules implemented as pure functions
-- One to three surviving transport groups; 5+ base; +1 critical; +1 or +2 for 2 or 3 surviving groups; +1/-1 each for naval/air superiority; -1 if resupplied. Natural 1 fails, natural 6 succeeds if a group survives. No survivors always fail.
-- Superiority threshold 1.5:1 using surviving PT. Naval PT scaled by remaining Hull; subs and transports excluded from direct landing support. Air excludes reconnaissance and reserve. Equality/ratio below threshold neutral.
-- Intercepted amphibious zones take precedence over ordinary candidate zones; two distinct contested amphibious zones are chosen uniformly, the other attack deferred (not an automatic success). One operation per faction per season remains the proposed limit.
+## Territori
 
-## Not integrated yet
-Mission plan schema and server validation, source-quota sharing with troop transports, port-to-port range validation and actual route/escort rendering, battle group insertion and participation, jointly recorded transport casualties, persisted D6 resolution at consolidation, territorial capture and safe evacuation, removing automatic island capture, end-of-campaign territorial points, authenticated browser testing. No dummy action or simulated capture is available in production.
+| ID | Territorio | PRF/stagione | TR min. | Difesa | PT | Solo sbarco |
+|---|---|---:|---:|---:|---:|---|
+| malta | Malta | 2 | 2 | 5 | 100 | Sì |
+| sicily | Sicilia | 2 | 3 | 5 | 100 | Sì |
+| sardinia | Sardegna | 1 | 2 | 4 | 50 | Sì |
+| crete | Creta | 1 | 2 | 4 | 75 | Sì |
+| dodecanese | Dodecaneso | 1 | 1 | 3 | 50 | Sì |
+| cyprus | Cipro | 1 | 1 | 3 | 50 | Sì |
+| albania | Albania | 1 | 1 | 3 | 50 | No |
+| greece | Grecia | 2 | 3 | 4 | 100 | No |
+| tripoli | Tripolitania | 1 | 2 | 3 | 50 | No |
+| bengasi | Cirenaica | 1 | 2 | 3 | 50 | No |
+| tobruk | Tobruk | 1 | 2 | 4 | 50 | No |
+| tunisia | Tunisia | 2 | 2 | 4 | 75 | No |
+| algeria | Algeria | 2 | 3 | 4 | 75 | No |
+| mersa | Egitto occidentale | 1 | 2 | 3 | 50 | No |
+| egypt | Egitto orientale | 2 | 3 | 5 | 100 | No |
+
+## 24 decisioni
+
+1. Almeno una stagione di carenza consolidata; scorte a zero senza carenza non bastano.
+2. Minimo trasporti variabile per territorio; massimo tre; consumo del pool mercantile del porto sorgente.
+3. Almeno tre navi da guerra di superficie; autonomia A/R anche in caso di fallimento; sommergibili esclusi dalla TF anfibia.
+4. Battaglia anfibia aggiuntiva rispetto a quella ordinaria (massimo tre battaglie, una ordinaria e una per fazione); fusione di eventi nello stesso settore quando le forze coincidono.
+5. Guarnigioni differenziate.
+6. Tabella approvata sopra.
+7. Basta un trasporto superstite che ha raggiunto il settore di sbarco, anche se il minimo iniziale era più alto.
+8. Superiorità aeronavale distinta: rapporto PT almeno 1,5:1; Hull residui per navi; ricognitori, riserve, sommergibili e trasporti esclusi dal supporto diretto. Se entrambe le forze sono zero, nessun bonus.
+9. Ogni unità partecipa al massimo a una battaglia per stagione; priorità anfibia.
+10. Evacuazione condizionata alla raggiungibilità e capacità delle basi amiche; unità impossibilitate perdute.
+11. PT immediati a ogni conquista.
+12. TR-A: Armor 2, Vital Armor 5, Hull 3, AA 3, velocità 1, artiglieria 0.
+13. Obiettivo tattico: raggiungere settore sbarco, senza obbligo di permanenza un turno.
+14. Avvistamento automatico in presenza di ricognizione nemica nella zona attraversata; assenza di ricognizione: nessun avvistamento da questo meccanismo.
+15. Nessun limite di turni tattici.
+16. Punteggio intero anche per ogni riconquista.
+17. Una sola operazione per fazione e stagione.
+18. Offensive terrestri sul continente; isole conquistabili solo con sbarchi, niente passaggio automatico per carenza.
+19. Sequenza: pianificazione, avvistamenti, battaglie (assegnazione prioritaria anfibia), rifornimenti, sbarco D6, offensive terrestri, evacuazioni, riparazioni/consolidamento.
+20. Fabbisogno del difensore coperto nella stagione: -1 al tiro, operazione non annullata.
+21. Ogni TR superstite torna disponibile nella stagione successiva, anche danneggiato; TR distrutto riduce di uno il pool sorgente della stagione successiva.
+22. Dopo successo scelta del giocatore fra rientro e permanenza compatibile nel porto conquistato; dopo fallimento rientro alle basi effettive.
+23. Territorio conquistato: scorta pari a una stagione, capacità 100%, carenze azzerate.
+24. Pubblici solo opportunità di attacco e parametri fissi territoriali; segrete scorte, carenze e piani nemici fino all'avvistamento. Probabilità effettiva mostrata alla risoluzione.
+
+## D6
+
+Soglia = difesa + 1. Modificatore = +1 critico, +1 per secondo TR sbarcato, +1 per terzo, +/-1 superiorità/inferiorità aerea, +/-1 navale, -1 se fabbisogno difensore coperto. 1 naturale fallisce; 6 naturale riesce se almeno un TR ha completato l'obiettivo ed è superstite. Senza intercettazione i trasporti superstiti raggiungono l'obiettivo. Nessun TR idoneo = fallimento automatico.
+
+## Implementazione e limiti
+
+Modulo puro aggiornato con catalogo, validazione preliminare, avvistamento, D6, esito TR, stato post-conquista e coda battaglie. 2592 combinazioni D6, test di proprietà e casi di pianificazione. I dati di ingresso devono in futuro essere ricavati e validati sul server, non accettati dal client. Il prototipo rifiuta conflitti tra due battaglie anfibie in zone diverse per la stessa unità: criterio di assegnazione da definire nell'integrazione (non una nuova regola approvata). Nessuna scrittura operativa, nessun cambio al database o al ramo main. Restano schema missione, RPC e persistenza delle battaglie, dichiarazione concordata degli esiti tattici, logistica condivisa, evacuazione effettiva, scelta destinazione, cartografia e punti, gestione conflitti e collaudo integrato. La migrazione 108 va riscritta per le regole definitive prima dell'uso.
