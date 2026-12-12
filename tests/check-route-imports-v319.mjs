@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ROUTE_PLAN_PROTOCOL,portRoute} from '../js/common/strategic-range-v318.js';
+import {assessMultiportMission} from '../js/common/strategic-multiport-v318.js';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes("from './js/common/strategic-range-v318.js?v=3.19'"));
+assert.ok(html.includes("from './js/common/strategic-multiport-v318.js?v=3.19'"));
+assert.ok(!/from ['"]\.\/js\/common\/strategic-(?:range|multiport)-v317\.js/.test(html));
+assert.equal(ROUTE_PLAN_PROTOCOL,'convoy-routes-107-v1');
+assert.deepEqual(portRoute('napoli','taranto').zones,['tirreno','ionio']);
+assert.equal(typeof assessMultiportMission,'function');
+console.log('Route import and Nhost 107 protocol checks passed');
