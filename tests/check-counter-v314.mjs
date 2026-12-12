@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {freeCounterBox,bindCounterPointer} from '../js/common/strategic-counter-pointer-v314.js';
+const b={x:100,y:100,w:80,h:40};assert.deepEqual(freeCounterBox(b,[220,180]),{x:180,y:160,w:80,h:40});assert.equal(freeCounterBox(b,[-5,180]).x,3);assert.equal(freeCounterBox(b,null),null);
+class Target extends EventTarget{emit(type,props){const e=new Event(type,{cancelable:true});Object.assign(e,props);this.dispatchEvent(e);return e;}}
+const n=new Target(),w=new Target(),events=[];bindCounterPointer(n,{pick:()=>({}),press:()=>events.push('press'),start:()=>events.push('start'),move:(_d,e)=>events.push(e.clientX),end:(_d,_e,ok)=>events.push(ok)},w);n.emit('pointerdown',{button:0,pointerId:1,clientX:10,clientY:10});w.emit('pointermove',{pointerId:1,clientX:70,clientY:20});w.emit('pointerup',{pointerId:1,clientX:90,clientY:30});assert.deepEqual(events,['press','start',70,90,true]);events.length=0;n.emit('pointerdown',{button:0,pointerId:2,clientX:10,clientY:10});w.emit('pointerup',{pointerId:2,clientX:10,clientY:10});assert.deepEqual(events,['press',false]);console.log('Pointer move, release and click checks passed');
