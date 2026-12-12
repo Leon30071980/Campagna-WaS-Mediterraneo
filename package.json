@@ -59,6 +59,7 @@
     "test:messina-v318": "node tests/check-messina-v318.mjs",
     "test:route-imports-v319": "node tests/check-route-imports-v319.mjs",
     "test:map-supply": "node tests/check-map-supply-v320.mjs",
-    "test:amphibious-foundation": "node tests/check-amphibious-v321.mjs"
+    "test:amphibious-foundation": "node tests/check-amphibious-v321.mjs",
+    "test:amphibious-planning": "node tests/check-amphibious-planning-v321.mjs"
   }
 }

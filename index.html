@@ -495,7 +495,8 @@ import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js?v=3
 import {tacticalScale,scaledTacticalBox,tacticalTransform,scaledDash} from './js/common/strategic-tactical-scale-v255.js?v=2.55';
 import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strategic-base-labels-v320.js?v=3.20';
 import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.20';
-import {AMPHIBIOUS_FOUNDATION_PROTOCOL,LOGISTICS_TERRITORY_COUNT,amphibiousOpportunity} from './js/common/strategic-amphibious-v321.js?v=3.21';
+import {AMPHIBIOUS_FOUNDATION_PROTOCOL,LOGISTICS_TERRITORY_COUNT,amphibiousOpportunity,AMPHIBIOUS_TERRITORIES} from './js/common/strategic-amphibious-v321.js?v=3.21';
+import {amphibiousSourcePools,amphibiousDraftCheck} from './js/common/strategic-amphibious-planning-v321.js?v=3.21';
 import {portShipSummary,compactPortLines} from './js/common/strategic-port-composition-v272.js?v=2.72';
 import {portAccess} from './js/common/strategic-port-access-v273.js?v=2.73';
 import {portBatchStatus,fitsPortBatch} from './js/common/strategic-port-batch-v275.js?v=2.75';
@@ -771,6 +772,7 @@ function ordinaryPlanIssues(){
  try{const groups=groupForceMembers(f.shipIds,draft.stations,ship);if(!assessMultiportMission(f,groups,draft.forces).reachable)issues.push(f.name+': autonomia A/R insufficiente dalla base effettiva')}catch(e){issues.push(f.name+': '+e.message)}
  }
  for(const f of draft.forces.filter(f=>['convoglio','scorta'].includes(f.mission))){try{missionZones(f,draft.forces);if(f.shipIds.length&&!assessMultiportMission(f,groupForceMembers(f.shipIds,draft.stations,ship),draft.forces).reachable)throw Error('Autonomia insufficiente per la rotta');}catch(e){issues.push(f.name+': '+e.message)}}
+ if(draft.amphibious)issues.push('Bozza anfibia locale: motore di risoluzione non ancora attivo. Rimuoverla prima di inviare il piano.');
  return [...issues,...airPlanIssues(),...merchantUsage(draft.forces,model.boot.merchantRoutes||[]).issues];
 }
 function makeLandWing(f,u,wings=draft.wings,idFactory=()=>crypto.randomUUID(),operatingZone=f?.zoneId,arrival=''){
@@ -1262,6 +1264,34 @@ function placePortLabels(items,view,zoneCenters=[]){
 }
 // Dedicated port dialog. Reuse the validated port card and update it after each local edit.
 function vulnerableRegion(id){return (model.boot.logistics||[]).find(r=>amphibiousOpportunity(r,model.row.side)&&(r.ports||[]).includes(id));}
+function amphibiousPlanningContext(){
+ const side=model.row.side,ports=model.boot.ports,regions=model.boot.logistics||[],pools=amphibiousSourcePools(model.boot.merchantRoutes||[],draft.forces,ports,side),assigned=new Set(draft.forces.flatMap(f=>f.shipIds));
+ const ships=draft.stations.map(st=>({id:st.ship,portId:st.portId,type:shipType(ship(st.ship)),available:!assigned.has(st.ship)&&missionAvailable(st)}));
+ return {side,ports,regions,pools,ships,route:portRoute,budget:s=>endurance(ship(s.id)).budget};
+}
+function openAmphibiousPlanner(destinationId){
+ if(locked()||busy)return;
+ const r=vulnerableRegion(destinationId),rule=AMPHIBIOUS_TERRITORIES[r?.id];if(!r||!rule){notify('Territorio non attaccabile',true);return}
+ document.querySelector('#port-management-dialog')?.close();document.querySelector('#amphibious-planner')?.close();
+ const dialog=el('dialog',undefined,'v2-ship-picker v226-zone-command v247-force-detail');dialog.id='amphibious-planner';dialog.setAttribute('aria-label','Bozza attacco anfibio');
+ const head=add(dialog,'div',undefined,'v2-ship-picker-head');add(head,'h3','Attacco anfibio — '+r.name);button(head,'Chiudi',()=>dialog.close(),'sm');
+ const body=add(dialog,'div'),ctx=amphibiousPlanningContext(),old=draft.amphibious,selected=new Set(old?.destinationId===destinationId?old.shipIds:[]);
+ add(body,'p','Anteprima di sviluppo: la bozza resta locale e non può essere inviata fino all’attivazione del motore battaglie.','note');
+ add(body,'p','Difesa '+rule.defense+' · minimo '+rule.minTransports+' trasporti · almeno 3 navi da guerra · '+rule.points+' PT');
+ const fields=add(body,'div',undefined,'row');
+ const name=input(fields,'Nome TF','text',old?.destinationId===destinationId?old.name:'TF anfibia — '+r.name);
+ const sources=ctx.pools.filter(p=>p.remaining>=rule.minTransports),source=select(fields,'Porto sorgente',sources.map(p=>[p.id,port(p.id).name+' ('+p.remaining+' liberi)']),old?.portId||sources[0]?.id||'');
+ const transports=select(fields,'Trasporti truppe',[],''),after=select(fields,'Dopo conquista',[['return','Rientro alle basi effettive'],['stay','Permanenza nel porto conquistato se compatibile']],old?.afterCapture||'return');
+ const preview=add(body,'div'),list=add(body,'div'),info=add(body,'div'),actions=add(body,'div',undefined,'row');let routeZones;
+ const operation=()=>({id:old?.id||crypto.randomUUID(),name:name.value.trim(),mission:'anfibio',portId:source.value,destinationId,shipIds:[...selected],transports:Number(transports.value),afterCapture:after.value,...(routeZones===undefined?{}:{routeZones:[...routeZones]})});
+ let routeOK=false;
+ const save=button(actions,'Conserva bozza locale',()=>{try{const op=operation(),checked=amphibiousDraftCheck(op,amphibiousPlanningContext());if(!routeOK||checked.errors.length)throw Error(checked.errors[0]||'Rotta non valida');dialog.close();change(()=>{draft.amphibious=op});}catch(e){notify(e.message,true)}},'primary',true);
+ function validate(){const checked=amphibiousDraftCheck(operation(),ctx);info.replaceChildren();if(checked.route)add(info,'p','Rotta: '+checked.route.zones.map(zoneName).join(' → ')+' · '+checked.route.nm+' NM sola andata','note');for(const issue of checked.errors)add(info,'small',issue,'error');save.disabled=!routeOK||checked.errors.length>0;}
+ function shipsList(){list.replaceChildren();const candidates=ctx.ships.filter(s=>s.available&&['BB','BB2','BC','CV','CVL','CA','CL','DD','DE','TB'].includes(s.type));if(!candidates.length)add(list,'p','Nessuna nave disponibile.','note');for(const s of candidates){const l=add(list,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=selected.has(s.id);let reach='';try{const r=portRoute(source.value,destinationId,routeZones),approach=s.portId===source.value?0:portRoute(s.portId,source.value).nm,needed=2*(approach+r.nm),b=ctx.budget(s);reach=' · '+needed+'/'+b+' NM';c.disabled=needed>b&&!c.checked;}catch{c.disabled=!c.checked;}add(l,'span',s.id+' · '+s.type+' · '+port(s.portId).name+reach);c.onchange=()=>{if(c.checked)selected.add(s.id);else selected.delete(s.id);shipsList();validate()};}}
+ function originChanged(){const previous=Number(transports.value)||old?.transports||rule.minTransports;transports.replaceChildren();const p=ctx.pools.find(p=>p.id===source.value);for(let n=rule.minTransports;n<=Math.min(3,p?.remaining||0);n++){const o=add(transports,'option',String(n));o.value=String(n)}if([...transports.options].some(o=>Number(o.value)===previous))transports.value=String(previous);preview.replaceChildren();routeOK=false;routeZones=undefined;if(source.value)convoyRoutePicker(preview,source.value,destinationId,old?.portId===source.value&&old?.destinationId===destinationId?old.routeZones:undefined,(v,ok)=>{routeZones=v;routeOK=ok;shipsList();validate()});else{add(preview,'p','Nessun porto sorgente con trasporti sufficienti.','error');shipsList();validate();}}
+ source.onchange=originChanged;transports.onchange=validate;after.onchange=validate;name.oninput=validate;
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();originChanged();
+}
 function ownMapSupply(){return mapSupplyData(model.boot.ports,model.boot.logistics||[],model.boot.merchantRoutes||[],draft.forces,model.row.side,logisticsPlan(draft.forces,model.boot.logistics||[],model.boot.supplyHubs||[],model.row.side));}
 function refreshPortDetails(){
  const dialog=document.querySelector('#port-management-dialog');if(!dialog?.open)return;
@@ -1270,7 +1300,7 @@ function refreshPortDetails(){
  const body=dialog.querySelector('[data-port-body]'),scroll=dialog.scrollTop;
  body.replaceChildren();
  add(body,'p',zoneName(p.zoneId)+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner));
- if(!own){const r=vulnerableRegion(p.id);if(r)add(body,'p',r.name+' · Vulnerabilità anfibia rilevata. La missione di sbarco non è ancora attiva.','note');add(body,'p','Informazioni sul naviglio, sull’occupazione e sulle assegnazioni non disponibili.','note');return}
+ if(!own){const r=vulnerableRegion(p.id);if(r){add(body,'p',r.name+' · Vulnerabilità anfibia rilevata.','note');button(body,'Pianifica attacco anfibio (bozza)',()=>openAmphibiousPlanner(p.id),'primary',locked()||busy);}add(body,'p','Informazioni sul naviglio, sull’occupazione e sulle assegnazioni non disponibili.','note');return}
  const supply=ownMapSupply().get(p.id);if(supply){const panel=add(body,'div',undefined,'v320-port-supply');const heading=add(panel,'strong','Logistica territoriale');if(supply.territory){heading.style.borderLeft='5px solid '+supply.territory.color;heading.style.paddingLeft='7px'}for(const line of supplyLines(supply))add(panel,'small',line);if(supply.territory)add(panel,'small','Gli arrivi pianificati sono potenziali, non ancora consegnati.','note');}
  if(!canManage)add(body,'p','Piano bloccato o operazione in corso: consultazione soltanto.','note');
  portSlotCard(body,p,canManage);
@@ -2676,7 +2706,10 @@ function logisticsView(g){
   add(card,'small',r.ports.map(id=>port(id)?.name||id).join(' · '),'note');
  }
  if(!own.length)add(p,'p','Nessun territorio logistico sotto il proprio controllo.');
- const opportunities=regions.filter(r=>amphibiousOpportunity(r,side));const amph=section(g,'Vulnerabilità anfibie · anteprima',true);add(amph,'p','Opportunità rilevate al consolidamento della stagione precedente. Pianificazione e risoluzione delle operazioni anfibie non ancora abilitate.','note');if(opportunities.length)table(amph,['Territorio nemico','Porti'],opportunities.map(r=>[r.name,r.ports.map(id=>port(id)?.name||id).join(' · ')]));else add(amph,'p','Nessun territorio nemico vulnerabile.','note');
+ const opportunities=regions.filter(r=>amphibiousOpportunity(r,side));const amph=section(g,'Operazioni anfibie · anteprima',true);add(amph,'p','Opportunità rilevate al consolidamento della stagione precedente. Bozza locale non inviabile: risoluzione non ancora collegata al server.','note');
+ if(draft.amphibious){const a=draft.amphibious,checked=amphibiousDraftCheck(a,amphibiousPlanningContext());add(amph,'strong',a.name+' · '+(port(a.portId)?.name||a.portId)+' → '+(port(a.destinationId)?.name||a.destinationId));add(amph,'small',a.transports+' TR-A · '+a.shipIds.join(' · '));for(const e of checked.errors)add(amph,'small',e,'error');const actions=add(amph,'div',undefined,'row');button(actions,'Modifica bozza',()=>openAmphibiousPlanner(a.destinationId),'sm',locked()||busy);button(actions,'Rimuovi bozza',()=>change(()=>delete draft.amphibious),'sm danger',locked()||busy);}
+ for(const r of opportunities){const rule=AMPHIBIOUS_TERRITORIES[r.id];if(!rule)continue;const line=add(amph,'div',undefined,'row');add(line,'strong',r.name+' · Difesa '+rule.defense+' · min. '+rule.minTransports+' TR-A');for(const id of r.ports)button(line,port(id)?.name||id,()=>openAmphibiousPlanner(id),'sm',locked()||busy);}
+ if(!opportunities.length)add(amph,'p','Nessun territorio nemico vulnerabile.','note');
  const theatre=section(g,'Teatri terrestri e controllo',true);
  add(theatre,'p','In Libia e in Egitto le scorte si distribuiscono tra settori adiacenti sotto la stessa bandiera. Un settore critico può essere conquistato solo quando è attiva la relativa offensiva. Le scorte nemiche non sono mostrate.','note');
  table(theatre,['Territorio','Controllo','Porti'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · ')]));
@@ -3128,7 +3161,7 @@ function historyView(g){
  if(model.own.phase==='locked')add(p,'p','Il rapporto della stagione in corso verrà archiviato dopo la conferma delle riparazioni di entrambe le fazioni.','note');
 }
 function reload(){if(dirty&&!confirm('Scartare le modifiche locali non salvate?'))return;run(async()=>{await load();notify('Stato aggiornato.')})}
-function resetLocalSession(){stopPresence();setTabSide(null);document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();++epoch;refreshFlight=null;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;showMapSupply=true;showMapSources=false;showMapNeeds=false;showMapConvoys=true;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;rememberedSide=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
+function resetLocalSession(){stopPresence();setTabSide(null);document.querySelector('#port-batch-dialog')?.close();document.querySelector('#port-management-dialog')?.close();document.querySelector('#zone-command-dialog')?.close();document.querySelector('#amphibious-planner')?.close();++epoch;refreshFlight=null;auth=null;model=null;draft=null;dirty=false;zone='';base='';shipFilter='';selectedPort='';mapZoom=false;mapRangeForce='';showForceRoutes=true;mapFleetDetail=null;showAllMapPorts=false;showMapSupply=true;showMapSources=false;showMapNeeds=false;showMapConvoys=true;mapViewport=null;showAllMapAirports=false;mapAirportRange=null;portView='naviglio';editingForce='';forceFormDefaults=null;mountedSide=null;activeTab='porto';catalogExpanded.clear();interfaceCheckReport='';catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};app.replaceChildren();$('app-page').hidden=true;$('login-page').hidden=false;delete document.body.dataset.side;rememberedSessionId=null;rememberedSide=null;mapPlansCache=null;mapCardCache=null;loginNotice(); }
 function logout(){closeZonePopup();return run(async()=>{
  if(dirty&&!confirm('Uscire senza salvare il piano?'))return;
  await stopPresence(true);
