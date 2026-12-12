@@ -23,5 +23,5 @@ assert.equal(counterVisibleOverlap(tf,air,1),true);
 assert.equal(counterVisibleOverlap(tf,air,.5),false);
 assert.equal(counterVisibleOverlap(tf,{x:140,y:110,w:80,h:40},.5),false);
 assert.equal(counterVisibleOverlap(tf,{x:139,y:110,w:80,h:40},.5),true);
-assert.ok(html.includes('counterVisibleOverlap(next,o,k)'));
+assert.ok(html.includes('canDropCounter(b,next,others,k)'));
 assert.ok(html.includes('manualCounterBox(item.box,p,item.id,counterSeaZone,[],track)'));

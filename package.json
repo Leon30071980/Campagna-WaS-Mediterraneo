@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -50,6 +50,7 @@
     "test:eight-zones": "node tests/check-eight-zones-v39.mjs",
     "test:logistics": "node tests/check-logistics-v310.mjs",
     "test:port-picker-classes": "node tests/check-port-picker-v311.mjs",
-    "test:merchant": "node tests/check-merchant-v312.mjs"
+    "test:merchant": "node tests/check-merchant-v312.mjs",
+    "test:counter-v313": "node tests/check-counter-v313.mjs"
   }
 }
