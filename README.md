@@ -1,3 +1,7 @@
+## v3.38 — selezione destinazioni convogli indipendente dal settore
+- Il wizard propone tutte le rotte mercantili autorizzate con trasporti residui, senza imporre il passaggio nel settore cliccato. Se la rotta non lo attraversa, l'editor si apre nel settore di destinazione. Le scorte di tratta di convogli esistenti restano filtrate per settore.
+- Il settore di arrivo è esplicito nelle opzioni e nell'anteprima; Tobruk resta nel Mediterraneo Orientale. Le disponibilità mercantili, l'autonomia, i porti autorizzati e la geografia SQL 110 restano invariati. Test wizard e sintassi superati; verifica nel browser da effettuare.
+
 ## v3.37 — Mar Libico, SQL 110 installata
 - Collaudo e installazione SQL 110 superati: nove zone, 1.640 rotte, 554 sequenze aggiornate, 369 distanze navali e 450 aeree; 24 casi D6, stagione integrata con rollback dello scenario, campagna preservata. Nessuna missione o riserva esistente da modificare; backup creato.
 - Frontend allineato al protocollo geography-110-v1. Verifica sintattica e test della matrice candidato superati; verifica bilaterale di sola lettura e controllo visivo della mappa ancora necessari. Le nuove distanze sono approssimazioni di gioco.
