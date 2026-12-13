@@ -1,3 +1,7 @@
+## v3.32 — pulsanti di selezione delle scorte di tratta
+- Menu a tendina per il tratto di ciascuna nave sostituito da pulsanti compatti con settore, NM richieste/disponibili, evidenziazione della scelta e deselezione con secondo clic o Non assegnata. Copertura dei settori aggiornata immediatamente. Autonomia, regole e salvataggio invariati. Nessuna modifica SQL.
+- Verifica sintattica e test delle selezioni superati; collaudo visivo nel browser da effettuare.
+
 ## v3.31 — eliminazione supporto aereo dalla mappa
 - Clic sul contatore aereo indipendente: dettaglio delle missioni, modelli e basi; pulsante Elimina con conferma, rientro in riserva dei soli stormi indipendenti del settore. Le TF, gli imbarcati, le riserve e le altre zone restano inalterate. Eliminazione locale da registrare con Salva piano; azione disabilitata a piano bloccato e in collaudo di sola lettura.
 - Test di rimozione selettiva e sintassi superati. Nessuna modifica SQL. Verifica visiva nel browser da effettuare.
