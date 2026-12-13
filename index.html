@@ -497,6 +497,7 @@ import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strate
 import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.20';
 import {AMPHIBIOUS_FOUNDATION_PROTOCOL,LOGISTICS_TERRITORY_COUNT,amphibiousOpportunity,AMPHIBIOUS_TERRITORIES} from './js/common/strategic-amphibious-v321.js?v=3.21';
 import {amphibiousSourcePools,amphibiousDraftCheck} from './js/common/strategic-amphibious-planning-v321.js?v=3.21';
+import {BATTLE_BUNDLE_PROTOCOL,troopTransportIds,ownBattleRoster,validateBattleBundle} from './js/common/strategic-amphibious-battles-v321.js?v=3.21';
 import {portShipSummary,compactPortLines} from './js/common/strategic-port-composition-v272.js?v=2.72';
 import {portAccess} from './js/common/strategic-port-access-v273.js?v=2.73';
 import {portBatchStatus,fitsPortBatch} from './js/common/strategic-port-batch-v275.js?v=2.75';
@@ -2534,6 +2535,7 @@ async function interfaceCheck(){
  check('Conteggi navali solo per porti propri',model.boot.ports.every(p=>p.owner===model.row.side||ownPortShipCount(p)===null));
  check('Salvataggi senza snapshot nel payload',Array.isArray(model.own.management?.saves)&&model.own.management.saves.every(s=>!Object.hasOwn(s,'snapshot')));
  if(model.contact?.battle&&!model.battle?.resolved){const other=model.row.side==='axis'?'allies':'axis';check('Battaglia in corso: partecipanti avversari non presenti',['Forces','Wings','ShipHull'].every(k=>!Object.hasOwn(model.contact.battle,other+k)))}
+ if(Array.isArray(model.contact?.battles)&&!model.battle?.resolved){const other=model.row.side==='axis'?'allies':'axis';check('Battaglie multiple: partecipanti avversari non presenti',model.contact.battles.every(b=>['Forces','Wings','ShipHull'].every(k=>!Object.hasOwn(b,other+k))))}
  else lines.push('NOTA: segretezza battaglia non ripetuta in questa fase (già verificata in SQL 072).');
  try{
  const schema=(await graph('query{__schema{queryType{fields{name}} mutationType{fields{name}}}}')).__schema;
@@ -3591,8 +3593,62 @@ function showFinalBattle(p,b,c){
  }
  add(p,'p','Esito strategico: '+(sides[r.winner]||'Pareggio'));
 }
+function showAmphibiousFinal(p,b,c){
+ if(!b?.resolved||!b.agreedResult)return;
+ const r=b.agreedResult,rounds=c?.battles||[];
+ for(const battle of rounds){
+  const group=add(p,'div',undefined,'battle-faction');add(group,'h3',(battle.landings?.length?'Battaglia anfibia':'Battaglia aeronavale')+' · '+zoneName(battle.zoneId));
+  for(const s of ['axis','allies']){
+   add(group,'h4',sides[s]);const rows=[],proposal=r[s+'Battles']?.[battle.id];
+   for(const name of (battle[s+'Forces']||[]).flatMap(f=>f.shipIds)){const hit=Number(proposal?.hits?.[name]||0),h=battle[s+'ShipHull']?.[name];rows.push([name,'Nave',hit===0?'Illesa':h&&hit>=h.remainingHull?'Persa':'Danni ('+hit+' Hull)']);}
+   for(const w of battle[s+'Wings']||[])rows.push([w.typeId,'Stormo',(proposal?.airLosses||[]).includes(w.id)?'Perso':'Illeso']);
+   for(const f of (battle[s+'Forces']||[]).filter(f=>f.mission==='convoglio'))if(Object.hasOwn(proposal?.convoys||{},f.id))rows.push(['Gruppo mercantile · '+f.id,'TR',proposal.convoys[f.id]?'Riuscito':'Fallito']);
+   for(const op of (battle.landings||[]).filter(l=>l.side===s))for(const id of troopTransportIds(op)){const t=proposal?.transports?.[id];rows.push(['Trasporto '+id.split(':').at(-1),'TR-A',!t?'Esito non disponibile':t.hull===0?'Distrutto':t.hull+'/3 Hull · '+(t.reached?'Sbarcato':'Obiettivo non raggiunto')]);}
+   if(rows.length)table(group,['Unità','Tipo','Esito'],rows);else add(group,'small','Nessuna unità impegnata.','note');
+  }
+ }
+ if(!rounds.length)add(p,'p','Nessuna battaglia tattica.');
+ for(const a of r.amphibiousResults||[]){const rule=AMPHIBIOUS_TERRITORIES[a.region];add(p,'p',(sides[a.side]||a.side)+' · '+(rule?.name||a.region)+' · '+(a.success?'Conquista riuscita':'Sbarco fallito')+' · D6 '+a.roll+' · modificatore '+(a.modifier>=0?'+':'')+a.modifier+' · '+a.points+' PT');}
+ if(r.territorialScores?.length)table(p,['Territorio','Fazione','PT'],r.territorialScores.map(t=>[AMPHIBIOUS_TERRITORIES[t.region]?.name||t.region,sides[t.side]||t.side,t.points]));
+}
+function renderAmphibiousBattles(p,b,c){
+ const side=model.row.side,rounds=c?.battles;
+ if(b.protocol!==BATTLE_BUNDLE_PROTOCOL||!Array.isArray(rounds)||rounds.length>3){add(p,'p','Protocollo battaglie multiple non coerente. Invio disabilitato.','error');return}
+ if(b.resolved){add(p,'p','Esiti tattici consolidati.');showAmphibiousFinal(p,b,c);add(p,'p','Le riparazioni si gestiscono nella sezione Porto.');button(p,'Apri Porto',()=>{activeTab='porto';render()},'primary');return}
+ if(b.ownConcluded){add(p,'p','Esiti stagionali già inviati. Attendere la conclusione della fazione avversaria.');return}
+ if(!rounds.length){add(p,'p','Nessuno scontro tattico da concludere.','note');return}
+ add(p,'p','Registrare tutti gli scontri della stagione. Ogni nave e ogni stormo può comparire una sola volta. La formazione nemica resta segreta fino alla conclusione di entrambe le fazioni.','note');
+ add(p,'small',b.opponentConcluded?'La fazione avversaria ha concluso.':'La fazione avversaria non ha ancora concluso.');
+ const reads=[];
+ try{
+ for(const battle of rounds){
+  const roster=ownBattleRoster(battle,side,b.ownConvoys||[]),box=add(p,'div',undefined,'battle-faction '+side);
+  add(box,'h3',(battle.landings?.length?'Battaglia anfibia':'Battaglia aeronavale')+' · '+zoneName(battle.zoneId));if(battle.landings?.length)add(box,'small','Obiettivo TR-A: raggiungere il settore di sbarco. Nessun limite tattico di turni.','note');
+  const ships=[],wings=[],convoys=[],transports=[];
+  for(const f of battle[side+'Forces']||[]){add(box,'h4',(draft.forces.find(x=>x.id===f.id)?.name||draft.amphibious?.id===f.id&&draft.amphibious.name||f.id)+' · turno '+(f.entryTurn??1));for(const n of f.shipIds){const h=battle[side+'ShipHull']?.[n];if(!h)throw Error('Hull non disponibili: '+n);ships.push([n,battleOutcome(box,n,h.maxHull,h.remainingHull,0)]);}}
+  const counts=new Map();
+  for(const w of battle[side+'Wings']||[]){const count=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,count);wings.push([w.id,battleOutcome(box,wingLabel(w,count)+' · turno '+(w.entryTurn??1),1,1,0,true)]);}
+  for(const id of roster.cargo)convoys.push([id,select(box,'Convoglio '+(draft.forces.find(f=>f.id===id)?.name||id),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'')]);
+  for(const id of roster.transports){
+   const line=add(box,'div',undefined,'row');add(line,'strong','TR-A '+id.split(':').at(-1)+' · Armor 2 / Vital 5 / Hull 3 / AA 3');
+   const hull=select(line,'Hull residui',[['','Selezionare'],['3','3 — Illeso'],['2','2 — Danneggiato'],['1','1 — Danneggiato'],['0','0 — Distrutto']],'');
+   const reached=select(line,'Settore di sbarco',[['','Selezionare'],['true','Raggiunto'],['false','Non raggiunto']],'');transports.push([id,hull,reached]);
+  }
+  if(!ships.length&&!wings.length&&!convoys.length&&!transports.length)add(box,'small','Nessuna unità propria impegnata.','note');
+  reads.push([battle.id,()=>{const r={hits:Object.create(null),convoys:Object.create(null),airLosses:[],transports:Object.create(null)};
+   for(const [id,get] of ships){const n=get();if(n)r.hits[id]=n;}
+   for(const [id,get] of wings)if(get())r.airLosses.push(id);
+   for(const [id,field] of convoys){if(!field.value)throw Error('Completare gli esiti dei convogli');r.convoys[id]=field.value==='true';}
+   for(const [id,hull,reached] of transports){if(!hull.value||!reached.value)throw Error('Completare tutti gli esiti TR-A');r.transports[id]={hull:Number(hull.value),reached:reached.value==='true'};}
+   return r;}]);
+ }
+ }catch(e){add(p,'p','Rapporto tattico non valido: '+e.message,'error');return}
+ button(p,'Concludi tutte le battaglie della stagione',()=>{try{const result={battles:Object.fromEntries(reads.map(([id,get])=>[id,get()]))};validateBattleBundle(rounds,side,b.ownConvoys||[],result);if(confirm('Confermare tutti gli esiti della propria fazione?'))run(()=>mutate('submit_battle',{turn:turn(),result,rev:rev()}));}catch(e){notify(e.message,true)}},'primary',busy);
+}
+
 function resolution(g){
  const p=section(g,'Battaglia e risultati',true),phase=model.own.phase;
+ if(model.battle?.protocol===BATTLE_BUNDLE_PROTOCOL){const b=model.battle,c=model.contact;if(phase==='finished'||phase==='results'){add(p,'p',phase==='finished'?'Campagna conclusa.':'Risultati consolidati: consultare il punteggio.');showAmphibiousFinal(p,b,c);if(phase==='results')button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready||busy);return;}renderAmphibiousBattles(p,b,c);return;}
  if(phase==='finished'){add(p,'p','Campagna conclusa.');showFinalBattle(p,model.battle,model.contact);return}
  if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');showFinalBattle(p,model.battle,model.contact);if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),convoyStatusLabel(v.status)]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
  const b=model.battle,c=model.contact;if(!b){button(p,'Genera avvistamenti',()=>run(()=>mutate('start_resolution',{turn:turn()})),'primary');return}

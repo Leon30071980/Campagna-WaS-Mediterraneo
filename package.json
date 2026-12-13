@@ -61,6 +61,7 @@
     "test:map-supply": "node tests/check-map-supply-v320.mjs",
     "test:amphibious-foundation": "node tests/check-amphibious-v321.mjs",
     "test:amphibious-planning": "node tests/check-amphibious-planning-v321.mjs",
-    "test:amphibious-battles": "node tests/check-amphibious-battles-v321.mjs"
+    "test:amphibious-battles": "node tests/check-amphibious-battles-v321.mjs",
+    "test:amphibious-battle-ui": "node tests/check-amphibious-battle-ui-v321.mjs"
   }
 }
