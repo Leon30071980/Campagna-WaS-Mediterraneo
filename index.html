@@ -922,7 +922,7 @@ function writeMapFilters335(value){const key=mapFiltersKey335(),prefs=normalizeM
 function mapBaseVisible335(p,prefs){return p.kind==='port'?prefs.ports:isSeaplaneField(p)?prefs.seaplanes:prefs.airports}
 function mapBaseLabel335(p,side,prefs,zoom,needs=false){
  const full=prefs.allNames||zoom>=1.8,own=p.owner===side;
- const visible=prefs.allNames||p.selected||!!p.sourceHighlight||!!(needs&&p.supply?.territory)||own&&Number.isFinite(p.count)&&p.count>0;
+ const visible=prefs.allNames||p.selected||!!p.sourceHighlight||!!(needs&&p.supply?.territory)||own&&(full||p.kind==='airport'||Number.isFinite(p.count)&&p.count>0);
  if(p.kind==='port'||full)return {showLabel:visible,name:p.name,subtitle:p.subtitle,subtitleLines:p.subtitleLines,compact:!full};
  // Reserve full base names for hover and zoom. Slot values never disclose enemy occupation.
  const slots=own&&Number.isFinite(p.count)?String(p.subtitle||'').replace(/\s*slot(?:\s.*)?$/i,''):'';
