@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.20</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.25</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -471,7 +471,7 @@ body[data-side] .v2-grid .catalog-filter-bar .v2-catalog-search{flex:none;width:
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.20</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.25</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -654,11 +654,12 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.20 (otto zone, migrazione 102B). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.25 (otto zone, migrazione 102B). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
- if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==12||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
+ if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
  if(geography.routePlanProtocol!==ROUTE_PLAN_PROTOCOL||payload(own)?.routePlanProtocol!==ROUTE_PLAN_PROTOCOL)throw Error('Protocolli rotte Nhost non coerenti (atteso '+ROUTE_PLAN_PROTOCOL+'; bootstrap '+String(geography.routePlanProtocol??'assente')+'; piano '+String(payload(own)?.routePlanProtocol??'assente')+'). Nessuna modifica inviata.');
  if(geography.merchantProtocol!==MERCHANT_PROTOCOL||payload(own)?.merchantProtocol!==MERCHANT_PROTOCOL||!Array.isArray(geography.merchantRoutes))throw Error('Migrazione logistica Nhost 105 necessaria. Nessuna modifica inviata.');
+ if(geography.amphibiousProtocol!=='amphibious-foundation-108-v1'||payload(own)?.amphibiousProtocol!==geography.amphibiousProtocol||geography.battleBundleProtocol!=='amphibious-battles-108-v1'||payload(own)?.battleBundleProtocol!==geography.battleBundleProtocol||!Array.isArray(geography.amphibiousSources))throw Error('Migrazione SQL 108 necessaria. Nessuna modifica inviata.');
  const seaProtocol=geography.seaplaneProtocol,seaOwn=payload(own)?.seaplaneProtocol;
  if(seaProtocol!==seaOwn||(seaProtocol&&seaProtocol!==SEAPLANE_PROTOCOL))throw Error('Protocolli idroscali Nhost non coerenti.');
  const expectedFields=expectedAirfields(AIRFIELDS,seaProtocol===SEAPLANE_PROTOCOL);
@@ -668,7 +669,7 @@ async function load(){
  if(airProto!==airOwn||airProto&&airProto!=='air-operations-v251')throw Error('Protocolli aerei non coerenti');
  if(airProto==='air-operations-v251'&&(!geography.airRadii||!geography.airDistances||geography.airfields.some(f=>geography.zones.some(z=>!Number.isInteger(geography.airDistances[f.id]?.[z.id])||geography.airDistances[f.id][z.id]<0))))throw Error('Distanze aeree Nhost incomplete. Nessuna modifica inviata.');
  if(payload(own)?.repairProtocol!=='mandatory-port-v1')throw new Error('Aggiornamento del database necessario (SQL 062).');
- const bs=payload(data.campaign_v2_battle_status?.[0]);if(bs&&!bs.resolved&&bs.protocol!=='private-own-v1')throw new Error('Aggiornamento SQL 059 necessario: rapporto battaglia non ancora protetto');if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
+ const bs=payload(data.campaign_v2_battle_status?.[0]);if(bs&&!bs.resolved&&!['private-own-v1','amphibious-battles-108-v1'].includes(bs.protocol))throw new Error('Aggiornamento SQL 059 necessario: rapporto battaglia non ancora protetto');if(own.turn_index!==boot.turn_index||own.revision!==boot.revision||payload(own).phase!==payload(boot).phase)throw new Error('Stato cambiato durante la lettura: aggiornare');
  for(const name of names){const rows=data[name]||[];if(rows.some(r=>r.side!==boot.side||r.session_id!==id||r.turn_index!==own.turn_index||r.revision!==own.revision))throw new Error('Stato non coerente: aggiornare');}
  if(loadingEpoch!==epoch)throw Error('Sessione terminata');
  const routeProtocol=geography.navalRouteProtocol,ownRouteProtocol=payload(own)?.navalRouteProtocol;
@@ -704,7 +705,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.20'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.20 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.25'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.25 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -769,7 +770,7 @@ function ordinaryPlanIssues(){
  try{const groups=groupForceMembers(f.shipIds,draft.stations,ship);if(!assessMultiportMission(f,groups,draft.forces).reachable)issues.push(f.name+': autonomia A/R insufficiente dalla base effettiva')}catch(e){issues.push(f.name+': '+e.message)}
  }
  for(const f of draft.forces.filter(f=>['convoglio','scorta'].includes(f.mission))){try{missionZones(f,draft.forces);if(f.shipIds.length&&!assessMultiportMission(f,groupForceMembers(f.shipIds,draft.stations,ship),draft.forces).reachable)throw Error('Autonomia insufficiente per la rotta');}catch(e){issues.push(f.name+': '+e.message)}}
- return [...issues,...airPlanIssues(),...merchantUsage(draft.forces,model.boot.merchantRoutes||[]).issues];
+ return [...issues,...airPlanIssues(),...merchantUsage(draft.forces,model.boot.merchantRoutes||[]).issues,...amphibiousIssues108()];
 }
 function makeLandWing(f,u,wings=draft.wings,idFactory=()=>crypto.randomUUID(),operatingZone=f?.zoneId,arrival=''){
  if(!f||f.owner!==model.row.side||!u||!activeAir().some(a=>a.nome===u.nome))throw Error('Aeroporto o aereo non disponibile');
@@ -2008,7 +2009,7 @@ function tabs(){
 function selectZone(z,fleetDetail=null){if(!model.boot.zones.some(v=>v.id===z))return;zone=z;selectedPort='';base=friendly().find(p=>p.zoneId===z)?.id||'';editingForce='';mapFleetDetail=fleetDetail;render()}
 // v2.40 — shared zone planning, using the same mission/range validators as the port editor.
 function zoneMissionCandidate(st,spec,editingId=''){
- if(!missionAvailable(st)||draft.forces.some(f=>f.id!==editingId&&f.shipIds.includes(st.ship)))return null;
+ if(!missionAvailable(st)||amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.id!==editingId&&f.shipIds.includes(st.ship)))return null;
  const u=ship(st.ship);if(!missionAllowed(spec.mission,u))return null;
  try{const group=assessMultiportMission(spec,[{portId:st.portId,units:[u]}],draft.forces).groups[0];return group.reachable?{st,u,range:group}:null}catch{return null}
 }
@@ -2016,7 +2017,7 @@ function zoneMissionCandidate(st,spec,editingId=''){
 function convoyRouteOptions(z,ports,stations,editingId='',origin=''){
  const groups=new Map();
  for(const st of stations){
- if(!missionAvailable(st)||draft.forces.some(f=>f.id!==editingId&&f.shipIds.includes(st.ship)))continue;
+ if(!missionAvailable(st)||amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.id!==editingId&&f.shipIds.includes(st.ship)))continue;
  const u=ship(st.ship);if(!missionAllowed('convoglio',u))continue;
  if(!groups.has(st.portId))groups.set(st.portId,[]);groups.get(st.portId).push(st);
  }
@@ -2487,7 +2488,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.20 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.25 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2654,7 +2655,7 @@ function logisticsView(g){
  merchantView(g);
  const regions=model.boot.logistics||[],side=model.row.side,plan=logisticsPlan(draft.forces,regions,model.boot.supplyHubs||[],side),label=o=>({axis:'Asse',allies:'Alleati',neutral:'Neutrale'})[o]||'—';
  const p=section(g,'Logistica strategica · PRF',true);
- add(p,'p','Le scorte sono consolidate dopo le riparazioni di entrambe le fazioni. Ogni convoglio riuscito da un porto di approvvigionamento a un territorio logistico amico consegna 1 PRF. I limiti dei trasporti sono stagionali. Il punteggio strategico resta invariato.','note');
+ add(p,'p','Le scorte sono consolidate dopo le riparazioni di entrambe le fazioni. Ogni convoglio riuscito da un porto di approvvigionamento a un territorio logistico amico consegna 1 PRF. I limiti dei trasporti sono stagionali. Le conquiste territoriali attribuiscono punti secondo il regolamento SQL 108.','note');
  const own=regions.filter(r=>r.owner===side),overview=add(p,'div',undefined,'row');
  add(overview,'strong','Scorte proprie: '+own.reduce((n,r)=>n+Number(r.stock||0),0)+' PRF');
  add(overview,'strong','Fabbisogno: '+own.reduce((n,r)=>n+Number(r.need||0),0)+' PRF / stagione');
@@ -2672,9 +2673,9 @@ function logisticsView(g){
   add(card,'small',r.ports.map(id=>port(id)?.name||id).join(' · '),'note');
  }
  if(!own.length)add(p,'p','Nessun territorio logistico sotto il proprio controllo.');
- const theatre=section(g,'Teatri terrestri e controllo',true);
+ const theatre=section(g,'Teatri terrestri e controllo · 15 territori',true);
  add(theatre,'p','In Libia e in Egitto le scorte si distribuiscono tra settori adiacenti sotto la stessa bandiera. Un settore critico può essere conquistato solo quando è attiva la relativa offensiva. Le scorte nemiche non sono mostrate.','note');
- table(theatre,['Territorio','Controllo','Porti'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · ')]));
+ table(theatre,['Territorio','Controllo','Porti','Opportunità anfibia'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · '),r.amphibiousOpportunity?'Attaccabile · min. '+amphibiousMin108[r.id]+' TR-A':'—']));
  const next=model.boot.logisticsNext||[];
  if(next.length){
   const result=section(g,'Esito logistico della stagione · controllo del prossimo turno',true);
@@ -2798,7 +2799,7 @@ function render(){
  if(activeTab==='porto'){
   const m=section(g,'Mappa strategica',true);mapView(m);mapPlanningNavigation(m);
   if(SHOW_ZONE_DASHBOARD)zoneDashboard(g);
-  if(model.own.phase==='planning')planner(g);
+  if(model.own.phase==='planning'){amphibiousPlanning108(g);planner(g);}
   else if(model.battle?.resolved&&model.own.phase==='locked')repairResolution(g);
   else add(section(g,'Stato del Porto',true),'p','Piano bloccato. Consultare la sezione Battaglia.');
  }else if(activeTab==='logistica'){logisticsView(g);
@@ -3006,7 +3007,7 @@ function applyPendingProfiles(g){
  const p=section(g,'Ammodernamenti entrati in servizio',true);
  for(const {st,next}of pending)add(p,'div',st.ship+' → '+next.nome+' · '+(port(st.portId)?.name||st.portId));
  add(p,'p','Aggiorna il profilo nella stessa base. Hull e danni restano associati allo scafo. Il server convalida la capacità del porto.');
- button(p,'Aggiorna le configurazioni nel piano',()=>change(()=>{for(const {st,next}of pending){if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw Error('Rimuovere prima le task force interessate.');const rr=rule(next),home=port(st.portId);if(!rr||!home||home.owner!==model.row.side||rr.grade>home.anchorGrade)throw Error('Base non compatibile per '+next.nome+'. Selezionare un altro porto.')}for(const {st,next}of pending)st.ship=next.nome}),'primary',locked());
+ button(p,'Aggiorna le configurazioni nel piano',()=>change(()=>{for(const {st,next}of pending){if((amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship))))throw Error('Rimuovere prima le task force interessate.');const rr=rule(next),home=port(st.portId);if(!rr||!home||home.owner!==model.row.side||rr.grade>home.anchorGrade)throw Error('Base non compatibile per '+next.nome+'. Selezionare un altro porto.')}for(const {st,next}of pending)st.ship=next.nome}),'primary',locked());
 }
 
 function catalogView(g,tab){
@@ -3086,13 +3087,14 @@ function historicalOutcome(outcome){
 function historicalReport(parent,report){
  const mine=model.row.side,other=mine==='axis'?'allies':'axis';
  const p=add(parent,'div',undefined,'nhost-card-body');
- const zone=report.zoneId?zoneName(report.zoneId):'Nessuna battaglia';
+ const zone=report.battleZones?.length?report.battleZones.map(zoneName).join(' · '):report.zoneId?zoneName(report.zoneId):'Nessuna battaglia';
  const title=add(p,'h3',zone);title.className='v2-history-zone';
  const winner=report.winner==='none'?'Nessuna battaglia':report.winner==='draw'?'Pareggio':sides[report.winner]||'—';
  add(p,'p','Esito strategico: '+winner,'note');
- const scoreRows=[mine,other].map(s=>{const sc=report.sides?.[s]?.score||{};return [sides[s],sc.naval??'—',sc.air??'—',sc.convoy??'—',sc.total??'—']});
- table(p,['Fazione','Perdite navali inflitte','Perdite aeree inflitte','Obiettivi convogli','Totale PT'],scoreRows);
- if(report.zoneId)for(const s of [mine,other]){
+ const scoreRows=[mine,other].map(s=>{const sc=report.sides?.[s]?.score||{};return [sides[s],sc.naval??'—',sc.air??'—',sc.convoy??'—',sc.territory??0,sc.total??'—']});
+ table(p,['Fazione','Perdite navali inflitte','Perdite aeree inflitte','Obiettivi convogli','Punti territoriali','Totale PT'],scoreRows);
+ amphibiousResults108(p,report);
+ if(report.zoneId||report.battleZones?.length)for(const s of [mine,other]){
  const block=add(p,'div',undefined,'card battle-faction '+s);add(block,'h3',sides[s]+' — '+(s===mine?'Propria formazione':'Formazione avversaria'));
  const body=add(block,'div',undefined,'nhost-card-body'),data=report.sides?.[s]||{},ships=data.ships||[],wings=data.wings||[];
  if(ships.length)table(body,['Unità navale','Missione','Esito','Hull persi','Hull dopo battaglia'],ships.map(u=>[u.name,u.mission,historicalOutcome(u.outcome),u.hullLost??'—',u.remainingHull??'—']));
@@ -3164,7 +3166,7 @@ function repairPlanning(g){
  add(p,'p','Le navi danneggiate non possono essere impiegate in task force. Selezionare un cantiere compatibile; un trasferimento occupa tutta la stagione. Le riparazioni (max 2 Hull) si confermano dopo la risoluzione.');
  const rows=damaged.map(st=>{
  const u=ship(st.ship),r=rule(u),eligible=eligibleRepairPorts(st),cell=el('div'),target=select(cell,'Cantiere', [['','Seleziona porto'],...eligible.map(p=>[p.id,p.name+' · '+p.pr+' PR'])],eligible.some(p=>p.id===st.portId)?st.portId:'');
- button(cell,'Assegna al cantiere',()=>change(()=>{const dest=eligibleRepairPorts(st).find(p=>p.id===target.value);if(!dest)throw new Error('Selezionare un cantiere compatibile');if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw new Error('Rimuovere prima la task force che impiega la nave');st.portId=dest.id;base=dest.id;zone=dest.zoneId;selectedPort=dest.id}),'sm',locked()||!eligible.length);
+ button(cell,'Assegna al cantiere',()=>change(()=>{const dest=eligibleRepairPorts(st).find(p=>p.id===target.value);if(!dest)throw new Error('Selezionare un cantiere compatibile');if((amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship))))throw new Error('Rimuovere prima la task force che impiega la nave');st.portId=dest.id;base=dest.id;zone=dest.zoneId;selectedPort=dest.id}),'sm',locked()||!eligible.length);
  if(!eligible.length)add(cell,'small','Nessun cantiere compatibile raggiungibile. Usare un porto intermedio per il trasferimento.');
  return [unitVisual(u||{nome:st.ship},model.row.side),port(st.portId)?.name||st.portId,Math.max(0,Number(u?.maxHull||0)-damage(st.ship))+' / '+u?.maxHull,repairState(st),r?.pr??'—',cell];
  });
@@ -3178,7 +3180,7 @@ function repairResolution(g){
  for(const st of draft.stations){
  if(!damage(st.ship)||(model.own.sunk_hulls||[]).includes(hull(st.ship)))continue;
  const u=ship(st.ship),r=rule(u),home=port(st.portId),cell=el('div');
- const reason=draft.forces.some(f=>f.shipIds.includes(st.ship))?'Impegnata nella stagione':inTransfer(st)?'In trasferimento':!r||!home||home.owner!==model.row.side||r.grade>home.repairGrade||home.pr<r.pr?'Cantiere non idoneo':'';
+ const reason=(amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship)))?'Impegnata nella stagione':inTransfer(st)?'In trasferimento':!r||!home||home.owner!==model.row.side||r.grade>home.repairGrade||home.pr<r.pr?'Cantiere non idoneo':'';
  if(reason)add(cell,'span',reason);
  else{
  const limit=Math.min(2,damage(st.ship),Math.floor(home.pr/r.pr));
@@ -3204,13 +3206,13 @@ function planningExceptions(g){
  const p=section(g,'Assegnazioni da regolarizzare',true);
  for(const st of retired){
  const r=add(p,'div',undefined,'row');add(r,'span',st.ship+' · '+(port(st.portId)?.name||st.portId)+' · non più in servizio');
- button(r,'Rimuovi assegnazione',()=>change(()=>{if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw Error('Rimuovere prima la task force interessata.');draft.stations=draft.stations.filter(s=>s.ship!==st.ship)}),'sm',locked())
+ button(r,'Rimuovi assegnazione',()=>change(()=>{if((amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship))))throw Error('Rimuovere prima la task force interessata.');draft.stations=draft.stations.filter(s=>s.ship!==st.ship)}),'sm',locked())
  }
  for(const st of evacuate){
  const u=active.get(hull(st.ship)),rr=rule(u),row=add(p,'div',undefined,'row');add(row,'span',st.ship+' · '+(port(st.portId)?.name||st.portId)+' · porto non più amico');
  const available=rr?friendly().filter(p=>p.anchorGrade>=rr.grade&&p.pcp-usedPCP(p.id)>=rr.pcp):[];
  const pick=select(row,'Porto di evacuazione',[['','Selezionare'],...available.map(p=>[p.id,p.name])],'');
- button(row,'Evacua',()=>change(()=>{const dest=available.find(p=>p.id===pick.value);if(!dest)throw Error('Selezionare un porto capiente.');if(draft.forces.some(f=>f.shipIds.includes(st.ship)))throw Error('Rimuovere prima la task force interessata.');st.ship=u.nome;st.portId=dest.id;zone=dest.zoneId;selectedPort=dest.id;base=dest.id}),'primary',locked()||!available.length);
+ button(row,'Evacua',()=>change(()=>{const dest=available.find(p=>p.id===pick.value);if(!dest)throw Error('Selezionare un porto capiente.');if((amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship))))throw Error('Rimuovere prima la task force interessata.');st.ship=u.nome;st.portId=dest.id;zone=dest.zoneId;selectedPort=dest.id;base=dest.id}),'primary',locked()||!available.length);
  if(!available.length)add(row,'small','Nessun porto compatibile e capiente. Liberare capacità in un porto amico.');
  }
  add(p,'p','Regolarizzare prima di salvare il piano. L’evacuazione occupa l’intera stagione.','note');
@@ -3323,7 +3325,7 @@ function fillPortSlots(ports,random=Math.random){
  return added;
 }
 function canClearPortSlot(st){
- return !previousBase(st.ship)&&damage(st.ship)===0&&!draft.forces.some(f=>f.shipIds.some(n=>hull(n)===hull(st.ship)))&&!draft.wings.some(w=>w.carrierShip&&hull(w.carrierShip)===hull(st.ship));
+ return !previousBase(st.ship)&&damage(st.ship)===0&&!amphibiousAssigned108(st.ship)&&!draft.forces.some(f=>f.shipIds.some(n=>hull(n)===hull(st.ship)))&&!draft.wings.some(w=>w.carrierShip&&hull(w.carrierShip)===hull(st.ship));
 }
 function clearPortSlots(ports){
  const ids=new Set(ports.filter(p=>p.owner===model.row.side).map(p=>p.id));
@@ -3340,7 +3342,7 @@ function portBulkControls(parent,ports,can,suffix=''){
 }
 function transferPool(p){
  return activeShips().filter(u=>{
- const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));if(!st||st.portId===p.id||draft.forces.some(f=>f.shipIds.includes(st.ship)))return false;
+ const st=draft.stations.find(s=>hull(s.ship)===hull(u.nome));if(!st||st.portId===p.id||(amphibiousAssigned108(st.ship)||draft.forces.some(f=>f.shipIds.includes(st.ship))))return false;
  const r=rule(u),prior=port(previousBase(u.nome));if(!r||Number(r.grade)>Number(p.anchorGrade)||usedPCP(p.id)+Number(r.pcp)>Number(p.pcp))return false;
  return transferInRange(prior,p,u);
  });
@@ -3362,7 +3364,7 @@ function portSlotCard(parent,p,can){
  add(row,'span',u?.tipo||'—','sigla');
  const visual=unitVisual(u||{nome:st.ship},model.row.side),cls=portShipClass(u),identity=visual.querySelector('span');visual.title=st.ship+' · Classe '+cls;
  identity.classList.add('v278-ship-identity');identity.replaceChildren(el('span',st.ship,'v278-ship-name'),el('small','Classe '+cls,'v278-ship-class'));row.append(visual);
- const detail=add(row,'div',undefined,'v2-slot-detail');const task=draft.forces.find(f=>f.shipIds.includes(st.ship)),state=repairState(st),chip=add(detail,'span',task?'TF · '+task.name:state,'v29-ship-state');chip.dataset.state=task?'mission':state==='Operativa'?'ready':state==='In trasferimento'?'transfer':'repair';chip.title=state+(task?' · '+task.name:'');
+ const detail=add(row,'div',undefined,'v2-slot-detail');const task=draft.forces.find(f=>f.shipIds.includes(st.ship))||(amphibiousAssigned108(st.ship)?draft.amphibious:null),state=repairState(st),chip=add(detail,'span',task?'TF · '+task.name:state,'v29-ship-state');chip.dataset.state=task?'mission':state==='Operativa'?'ready':state==='In trasferimento'?'transfer':'repair';chip.title=state+(task?' · '+task.name:'');
  add(detail,'small',Number(r?.pcp||0)+' PCP · '+Math.max(0,Number(u?.maxHull||0)-damage(st.ship))+'/'+(u?.maxHull||'—')+' H');
  const removable=canClearPortSlot(st);
  if(removable&&can)button(row,'Rimuovi',()=>change(()=>{if(!portAccess(port(p.id),model.row.side,{busy,locked:locked()}).canManage||!canClearPortSlot(st))throw Error('Assegnazione protetta.');draft.stations=draft.stations.filter(s=>s!==st)}),'sm v29-release');else{const protectedMark=add(row,'span','—','v29-protected');protectedMark.title='Assegnazione protetta o piano bloccato; usare il trasferimento se consentito.';}
@@ -3553,12 +3555,77 @@ function showFinalBattle(p,b,c){
  }
  add(p,'p','Esito strategico: '+(sides[r.winner]||'Pareggio'));
 }
+// SQL 108: an amphibious operation is stored separately from ordinary forces.
+const amphibiousMin108={malta:2,sicily:3,sardinia:2,crete:2,dodecanese:1,cyprus:1,albania:1,greece:3,tripoli:2,bengasi:2,tobruk:2,tunisia:2,algeria:3,mersa:2,egypt:3};
+const amphibiousAssigned108=n=>Boolean(draft.amphibious?.shipIds?.includes(n));
+function amphibiousRemaining108(id){return Number(model.boot.amphibiousSources.find(x=>x.id===id)?.limit||0)-draft.forces.filter(f=>f.mission==='convoglio'&&f.portId===id).length}
+function amphibiousCandidate108(st,op){
+ if(!missionAvailable(st)||draft.forces.some(f=>f.shipIds.includes(st.ship))||!['BB','BB2','BC','CV','CVL','CA','CL','DD','DE','TB'].includes(shipType(ship(st.ship))))return false;
+ try{return assessMultiportMission({id:op.id,mission:'convoglio',portId:op.portId,destinationId:op.destinationId,zoneId:port(op.destinationId).zoneId,routeZones:op.routeZones,shipIds:[st.ship]},[{portId:st.portId,units:[ship(st.ship)]}],draft.forces).reachable}catch{return false}
+}
+function amphibiousIssues108(op=draft.amphibious){
+ if(!op)return [];
+ const region=model.boot.logistics.find(r=>r.ports.includes(op.destinationId)),issues=[];
+ if(!region?.amphibiousOpportunity||port(op.destinationId)?.owner===model.row.side)issues.push('Territorio anfibio non attaccabile');
+ if(!model.boot.amphibiousSources.some(x=>x.id===op.portId)||op.transports>amphibiousRemaining108(op.portId)||op.transports<(amphibiousMin108[region?.id]??4)||!Number.isInteger(op.transports)||op.transports>3)issues.push('Trasporti anfibi insufficienti o non validi');
+ if(op.shipIds.length<3||new Set(op.shipIds).size!==op.shipIds.length||op.shipIds.some(n=>!draft.stations.some(st=>st.ship===n&&amphibiousCandidate108(st,op))))issues.push('Servono almeno tre navi operative distinte con autonomia A/R sufficiente');
+ if(!op.name.trim()||draft.forces.some(f=>f.id===op.id||f.name.trim().toLowerCase()===op.name.trim().toLowerCase()))issues.push('Nome o identificativo missione anfibia non valido');
+ return issues;
+}
+function amphibiousPlanning108(g){
+ const p=section(g,'Operazione anfibia · SQL 108',true),can=!locked()&&!busy,op=draft.amphibious;
+ if(op){add(p,'strong',op.name+' · '+(port(op.portId)?.name||op.portId)+' → '+(port(op.destinationId)?.name||op.destinationId));add(p,'p',op.transports+' TR-A · '+op.shipIds.join(', ')+' · '+(op.afterCapture==='stay'?'Resta dopo conquista':'Rientro'));for(const e of amphibiousIssues108())add(p,'p',e,'error');}
+ add(p,'p','Una operazione per fazione e stagione. I bersagli sono esclusivamente quelli dichiarati attaccabili dal server; le scorte nemiche non vengono esposte.','note');
+ if(!can)return;
+ if(op)button(p,'Elimina operazione anfibia',()=>{if(confirm('Eliminare la missione anfibia dal piano locale?'))change(()=>{delete draft.amphibious})},'danger');
+ const targets=model.boot.logistics.filter(r=>r.amphibiousOpportunity).flatMap(r=>r.ports.map(id=>[id,r.name+' · '+(port(id)?.name||id)+' (min. '+amphibiousMin108[r.id]+' TR-A)']));
+ const sources=model.boot.amphibiousSources.filter(x=>amphibiousRemaining108(x.id)>0).map(x=>[x.id,(port(x.id)?.name||x.id)+' · '+amphibiousRemaining108(x.id)+' TR disponibili']);
+ if(!targets.length||!sources.length){add(p,'p','Nessun bersaglio o porto sorgente disponibile.','note');return}
+ const form=add(p,'div',undefined,'row');
+ const name=add(add(form,'label','Nome'),'input');name.value=op?.name||'TF Anfibia';name.maxLength=100;
+ const src=select(form,'Porto sorgente',sources,op?.portId||sources[0][0]);
+ const dst=select(form,'Bersaglio',targets,op?.destinationId||targets[0][0]);
+ const tr=select(form,'Trasporti TR-A',[['1','1'],['2','2'],['3','3']],String(op?.transports||1));
+ const after=select(form,'Dopo la conquista',[['return','Rientra alla base'],['stay','Resta nel porto conquistato']],op?.afterCapture||'return');
+ const list=add(p,'div',undefined,'v2-member-list'),note=add(p,'p','','note');
+ let selected=new Set(op?.shipIds||[]);
+ const makeOp=()=>({id:op?.id||crypto.randomUUID(),name:name.value.trim(),mission:'anfibio',portId:src.value,destinationId:dst.value,transports:Number(tr.value),afterCapture:after.value,shipIds:[...selected]});
+ function draw(){list.replaceChildren();const spec=makeOp(),candidates=draft.stations.filter(st=>amphibiousCandidate108(st,spec));selected=new Set([...selected].filter(n=>candidates.some(st=>st.ship===n)));for(const st of candidates){const l=add(list,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=selected.has(st.ship);c.onchange=()=>{if(c.checked)selected.add(st.ship);else selected.delete(st.ship)};add(l,'span',st.ship+' · '+(port(st.portId)?.name||st.portId));}try{const r=portRoute(src.value,dst.value);note.textContent=r.zones.map(zoneName).join(' → ')+' · '+r.nm+' NM · '+candidates.length+' navi compatibili';}catch(e){note.textContent=e.message;}}
+ src.onchange=dst.onchange=draw;draw();
+ button(p,op?'Aggiorna operazione':'Aggiungi operazione',()=>change(()=>{const v=makeOp(),issues=amphibiousIssues108(v);if(issues.length)throw Error(issues.join(' · '));draft.amphibious=v}),'primary');
+ add(p,'small','Il piano resta locale fino al salvataggio generale. Il server valida nuovamente tutti i requisiti.','note');
+}
+function amphibiousResults108(p,r){
+ if(!r)return;
+ if(r.amphibiousResults?.length){add(p,'h3','Esiti delle operazioni anfibie');table(p,['Fazione','Territorio','D6','Soglia','TR sbarcati','Esito','PT'],r.amphibiousResults.map(x=>[sides[x.side]||x.side,model.boot.logistics.find(t=>t.id===x.region)?.name||x.region,x.roll,x.threshold,x.landed,x.success?'Conquista':'Fallita',x.points??0]));}
+ if(r.territorialScores?.length){add(p,'h3','Punti territoriali');table(p,['Fazione','Territorio','Tipo','PT'],r.territorialScores.map(x=>[sides[x.side]||x.side,model.boot.logistics.find(t=>t.id===x.region)?.name||x.region,x.kind==='amphibious'?'Anfibia':'Terrestre',x.points]));}
+}
+function bundleResolution108(p,b,c){
+ const battles=c?.battles;if(!Array.isArray(battles)||battles.length>3)throw Error('Coda battaglie SQL 108 non valida');
+ if(b.resolved){for(const x of battles){add(p,'h3',zoneName(x.zoneId)+(x.amphibious?' · Operazione anfibia':''));showFinalBattle(p,b,{battle:x});}amphibiousResults108(p,b.agreedResult);return}
+ if(b.ownConcluded){add(p,'p','Esiti stagionali inviati. Attendere la conclusione avversaria.');return}
+ const s=model.row.side,forms=[];
+ add(p,'p','Battaglie della stagione: '+battles.length+'. Registrare soltanto gli esiti della propria fazione.','note');
+ for(const [i,x] of battles.entries()){
+ const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',(i+1)+' · '+zoneName(x.zoneId)+(x.amphibious?' · Anfibia':''));
+ const hits=[],air=[],conv=[],trs=[];
+ for(const f of x[s+'Forces']||[]){add(group,'h4',(draft.forces.find(q=>q.id===f.id)?.name|| (draft.amphibious?.id===f.id?draft.amphibious.name:f.mission))+' · turno '+(f.entryTurn??1));for(const n of f.shipIds){const h=x[s+'ShipHull']?.[n];if(!h)throw Error('Hull non disponibile: '+n);hits.push([n,battleOutcome(group,n,h.maxHull,h.remainingHull,0)])}}
+ const count=new Map();for(const w of x[s+'Wings']||[]){const k=(count.get(w.typeId)||0)+1;count.set(w.typeId,k);air.push([w.id,battleOutcome(group,wingLabel(w,k)+' · turno '+(w.entryTurn??1),1,1,0,true)])}
+ for(const v of (c.ownConvoys||[]).filter(v=>v.battleId===x.id&&v.status==='in_attesa_battaglia'))conv.push([v.forceId,select(group,'Convoglio '+(draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'')]);
+ for(const land of (x.landings||[]).filter(l=>l.side===s))for(let j=1;j<=land.transports;j++){const row=add(group,'div',undefined,'row');const h=select(row,'TR-A '+j+' · Hull residui',[['','Selezionare'],['3','3'],['2','2'],['1','1'],['0','0 · Affondato']],'');const reached=select(row,'Ha raggiunto lo sbarco?',[['','Selezionare'],['true','Sì'],['false','No']],'');h.onchange=()=>{reached.disabled=h.value==='0';if(h.value==='0')reached.value='false'};trs.push([land.id+':TR-A:'+j,h,reached]);}
+ forms.push({id:x.id,hits,air,conv,trs});
+ }
+ if(!battles.length)add(p,'p','Nessuna battaglia intercettata. Confermare gli esiti vuoti per il consolidamento server.');
+ button(p,'Concludi tutte le battaglie della stagione',()=>{const bundle=Object.create(null);for(const f of forms){const r={hits:Object.create(null),airLosses:[],convoys:Object.create(null),transports:Object.create(null)};for(const [n,get]of f.hits){const v=get();if(v)r.hits[n]=v}for(const [n,get]of f.air)if(get())r.airLosses.push(n);for(const [n,x]of f.conv){if(!x.value)throw Error('Specificare tutti gli esiti convoglio');r.convoys[n]=x.value==='true'}for(const [n,h,t]of f.trs){if(!h.value||!t.value)throw Error('Specificare tutti gli esiti TR-A');r.transports[n]={hull:Number(h.value),reached:t.value==='true'}}bundle[f.id]=r}if(confirm('Confermare tutti gli esiti della propria fazione?'))run(()=>mutate('submit_battle',{turn:turn(),result:{battles:bundle},rev:rev()}))},'primary');
+}
+
 function resolution(g){
  const p=section(g,'Battaglia e risultati',true),phase=model.own.phase;
- if(phase==='finished'){add(p,'p','Campagna conclusa.');showFinalBattle(p,model.battle,model.contact);return}
- if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');showFinalBattle(p,model.battle,model.contact);if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),convoyStatusLabel(v.status)]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
+ if(phase==='finished'){add(p,'p','Campagna conclusa.');if(model.battle?.protocol==='amphibious-battles-108-v1')bundleResolution108(p,model.battle,model.contact);else showFinalBattle(p,model.battle,model.contact);return}
+ if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');if(model.battle?.protocol==='amphibious-battles-108-v1')bundleResolution108(p,model.battle,model.contact);else showFinalBattle(p,model.battle,model.contact);if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),convoyStatusLabel(v.status)]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
  const b=model.battle,c=model.contact;if(!b){button(p,'Genera avvistamenti',()=>run(()=>mutate('start_resolution',{turn:turn()})),'primary');return}
  add(p,'h3',c?.battleZone?'Zona di battaglia: '+zoneName(c.battleZone):'Nessuna battaglia');if(b.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],b.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),convoyStatusLabel(v.status)]));
+ if(b.protocol==='amphibious-battles-108-v1'){bundleResolution108(p,b,c);if(b.resolved){add(p,'p','Le riparazioni si gestiscono nella sezione Porto.');button(p,'Apri Porto',()=>{activeTab='porto';render()},'primary')}return}
  if(!b.resolved&&c?.battle){
   if(b.protocol!=='private-own-v1'){add(p,'p','Aggiornamento SQL 059 necessario per la battaglia segreta. Non inviare risultati.','error');return}
   if(b.ownConcluded){add(p,'p','Battaglia conclusa dalla propria fazione. Attendere la conclusione avversaria.');return}
