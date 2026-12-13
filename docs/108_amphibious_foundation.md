@@ -75,3 +75,7 @@ Preflight reale e collaudo Nhost 108 ricevuti: 2592 combinazioni D6, 15 territor
 ## Quinto stadio — schermata esiti multipli
 
 La schermata strategica gestisce il protocollo `amphibious-battles-108-v1` con uno scontro per riquadro, Hull, stormi, convogli e TR-A (Hull residui e obiettivo), e un'unica conferma di tutti gli esiti della propria fazione. Riepilogo distinto per battaglia e risultati territoriali. Il vecchio protocollo resta supportato. La nuova schermata si attiva solo se il server restituisce il nuovo protocollo. Verificata sintassi del modulo inline; non eseguito collaudo browser autenticato. Il blocco della pianificazione anfibia resta finché le RPC server sono pronte.
+
+## Sesto stadio — integrazione UI operativa candidata
+
+La bozza anfibia è parte del piano e usa il nuovo protocollo `battleBundleProtocol`. Pool condiviso, disponibilità da server, proiezione cartografica separata dai convogli effettivi, collegamento stormi e portaerei, protezione delle navi assegnate, rimozione controllata, resoconti territoriali ed evacuazioni. L'app rifiuta il vecchio server 107 e le sole fondazioni 108. Sintassi e test sintetici del pool verificati; manca il collaudo browser e il collaudo della migrazione integrata. Main resta invariato.

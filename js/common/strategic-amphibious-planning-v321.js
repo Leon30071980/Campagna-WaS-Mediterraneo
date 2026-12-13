@@ -2,8 +2,9 @@
 import {AMPHIBIOUS_TERRITORIES,AMPHIBIOUS_RULES,amphibiousOpportunity} from './strategic-amphibious-v321.js';
 export const AMPHIBIOUS_PLAN_FIELDS=Object.freeze(['id','name','mission','portId','destinationId','shipIds','transports','routeZones','afterCapture']);
 const TYPES=new Set(['BB','BB2','BC','CV','CVL','CA','CL','DD','DE','TB']);
-export function amphibiousSourcePools(routes,forces,ports,side){
+export function amphibiousSourcePools(routes,forces,ports,side,authoritative=[]){
  const own=new Set(ports.filter(p=>p.owner===side).map(p=>p.id)),pools=new Map();
+ for(const s of authoritative){if(own.has(s.id)&&Number.isInteger(s.limit)&&s.limit>=0)pools.set(s.id,{id:s.id,limit:s.limit,used:0});}
  for(const r of routes){if(!own.has(r.origin)||!own.has(r.destination)||!Number.isInteger(r.limit)||r.limit<0)continue;const prev=pools.get(r.origin);if(prev&&prev.limit!==r.limit)throw Error('Disponibilità sorgente incoerente');pools.set(r.origin,{id:r.origin,limit:r.limit,used:0});}
  for(const f of forces){if(f.mission==='convoglio'&&pools.has(f.portId))pools.get(f.portId).used++;}
  return [...pools.values()].map(p=>({...p,remaining:Math.max(0,p.limit-p.used)}));
