@@ -1,3 +1,8 @@
+## v3.30 — scorte navali lungo la rotta dei convogli (13 dicembre 2026)
+- Nello stesso editor del convoglio, oltre alla scorta principale per l'intera rotta, sezione Scorte di tratta: tutte le basi amiche con navi libere compatibili, scelta del tratto per ciascuna unità, NM richieste/disponibili e conteggi di copertura per settore. Nessuna assegnazione automatica; navi già impegnate, in trasferimento, danneggiate o già selezionate per la scorta principale escluse.
+- Il salvataggio unico crea formazioni `scorta` collegate al convoglio, raggruppate per base effettiva e intervallo di settori. Scorte già collegate mantenute e modificabili. Nessun ulteriore trasporto mercantile. Nessuna modifica SQL o cambio delle regole di autonomia/ingaggio. Accesso dal convoglio sulla mappa e da Logistica.
+- Verifica con la matrice Genova–Bengasi (1.100 NM, Tirreno–Ionio), unità di prova DD, partecipazione per tratta, copertura e assenza di assegnazioni doppie. Verifica sintattica superata; collaudo operativo nel browser da effettuare.
+
 ## v3.29 — attivazione missioni aeree SQL 109 (13 dicembre 2026)
 - Migrazione 109 installata con esito positivo riportato dal collaudo di installazione: 24 casi D6, 8 missioni non valide respinte, stagione integrata con rollback, piano reale invariato, 15 territori e 1.640 rotte preservati.
 - Frontend richiede il protocollo `air-mission-109-v1` coerente tra bootstrap e read. Ricognizione esclusiva: 2 punti, nessuna battaglia; supporto navale: 1 punto e regole di partecipazione esistenti. Riserve: 0 punti. Missioni preesistenti senza ruolo: supporto navale. Controllo client dei ruoli incompatibili, senza riscrivere i piani.
