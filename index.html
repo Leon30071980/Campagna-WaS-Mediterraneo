@@ -1797,7 +1797,7 @@ function mapView(parent){
  }catch(e){routeLabel([[b.x+b.w/2,b.y+b.h/2]],'Arrivo '+(port(f.returnBaseId)?.name||f.returnBaseId),'#2868b5',true);}
  }
  layer.append(group);
- const transit=counterData?.convoys.get(f.id);const data={destination:transit?.destination||item.destination||original?.destination||zoneName(item.id),convoy:item.convoy||original?.convoy||'',exact:origins.length>0&&origins.every(o=>o.exact)&&(f.mission!=='convoglio'||transit?.exact===true),sequence:transit?.sequence||item.sequence||original?.sequence||forceZones(f),origins,originErrors:item.originErrors||[],layoutFallback:!!transit?.layoutFallback||origins.some(o=>o.layoutFallback),transitError:f.mission==='convoglio'?transit?.error:null};
+ const transit=counterData?.convoys.get(f.id);const data={destination:transit?.destination||item.destination||original?.destination||zoneName(item.id),convoy:item.convoy||original?.convoy||'',exact:(!item.routeJoin||origins.length>0)&&origins.every(o=>o.exact)&&(f.mission!=='convoglio'||transit?.exact===true),sequence:transit?.sequence||item.sequence||original?.sequence||forceZones(f),origins,originErrors:item.originErrors||[],layoutFallback:!!transit?.layoutFallback||origins.some(o=>o.layoutFallback),transitError:f.mission==='convoglio'?transit?.error:null};
  routeReport.push({f,data});
  }catch(err){routeReport.push({f,error:err.message})}
  }
