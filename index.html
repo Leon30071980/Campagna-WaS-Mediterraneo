@@ -761,7 +761,7 @@ function arrivalPortFits(id,ids,exclude=''){
 function airPlanIssues(){
  if(!airOpsActive())return [];
  const issues=[];if(returnOpsActive())for(const f of friendlyAirfields())if(airfieldUsed(f.id)+airInbound(f.id)>f.slots)issues.push(f.name+': slot arrivi esauriti');for(const w of draft.wings.filter(w=>!w.carrierShip))if(!wingAirReach(w))issues.push(w.typeId+' · '+(airfield(w.baseId)?.name||w.baseId)+' → '+zoneName(w.zoneId)+': fuori raggio');
- for(const f of draft.forces){const n=landSupportCount(draft.wings,f.id);if(n>4)issues.push(f.name+': '+n+' / 4 stormi terrestri')}
+ for(const f of allPlanForces108()){const n=landSupportCount(draft.wings,f.id);if(n>4)issues.push(f.name+': '+n+' / 4 stormi terrestri')}
  return issues;
 }
 function ordinaryPlanIssues(){
@@ -804,19 +804,19 @@ const usedPCP=id=>draft.stations.filter(s=>s.portId===id).reduce((a,s)=>a+Number
 const locked=()=>model.own.plan_locked||model.own.phase!=='planning';
 const rangeActive=()=>model?.own?.rangeProtocol==='naval-range-v1';
 const multiportActive=()=>rangeActive()&&model?.own?.multiportProtocol==='multiport-v1';
-function forceZones(f){if(!rangeActive())return [f.zoneId];try{return missionZones(f,draft.forces)}catch{return [f.zoneId]}}
-function wingZones(w){if(wingInReserve(w))return [];const f=w.carrierShip&&draft.forces.find(f=>f.shipIds.includes(w.carrierShip));return f?forceZones(f):[w.zoneId]}
+function forceZones(f){if(f?.mission==='anfibio')return portRoute(f.portId,f.destinationId,f.routeZones).zones;if(!rangeActive())return [f.zoneId];try{return missionZones(f,draft.forces)}catch{return [f.zoneId]}}
+function wingZones(w){if(wingInReserve(w))return [];const f=w.carrierShip&&allPlanForces108().find(f=>f.shipIds.includes(w.carrierShip));return f?forceZones(f):[w.zoneId]}
 // Land wings keep their airport and operating zone. Carrier assignment is always derived.
-function wingForceId(w,forces=draft.forces){return w.carrierShip?forces.find(f=>f.shipIds.includes(w.carrierShip))?.id||'':w.forceId||''}
-function canLinkWing(w,f){return !!w&&!w.carrierShip&&!wingInReserve(w)&&!!f&&wingAirReach(w)&&missionZones(f,draft.forces).includes(w.zoneId)}
+function wingForceId(w,forces=allPlanForces108()){return w.carrierShip?forces.find(f=>f.shipIds.includes(w.carrierShip))?.id||'':w.forceId||''}
+function canLinkWing(w,f){return !!w&&!w.carrierShip&&!wingInReserve(w)&&!!f&&wingAirReach(w)&&forceZones(f).includes(w.zoneId)}
 function setWingForce(wid,id){
  const w=draft.wings.find(v=>v.id===wid);if(!w||w.carrierShip)throw Error('Stormo terrestre non disponibile');
  if(!id){delete w.forceId;return}
- const f=draft.forces.find(v=>v.id===id);if(!canLinkWing(w,f))throw Error('Task force o aeroporto fuori raggio operativo');
+ const f=allPlanForces108().find(v=>v.id===id);if(!canLinkWing(w,f))throw Error('Task force o aeroporto fuori raggio operativo');
  if(airOpsActive()&&!canAddLandSupport(draft.wings,id,w.id))throw Error('Massimo 4 stormi terrestri per TF (imbarcati esclusi)');
  w.forceId=id;
 }
-function assertWingLinks(){for(const w of draft.wings.filter(w=>w.forceId)){if(!canLinkWing(w,draft.forces.find(f=>f.id===w.forceId)))throw Error('Scollegare prima gli stormi terrestri fuori dalla nuova rotta della TF')}if(airOpsActive()&&draft.forces.some(f=>landSupportCount(draft.wings,f.id)>4))throw Error('Massimo 4 stormi terrestri per TF')}
+function assertWingLinks(){for(const w of draft.wings.filter(w=>w.forceId)){if(!canLinkWing(w,allPlanForces108().find(f=>f.id===w.forceId)))throw Error('Scollegare prima gli stormi terrestri fuori dalla nuova rotta della TF')}if(airOpsActive()&&allPlanForces108().some(f=>landSupportCount(draft.wings,f.id)>4))throw Error('Massimo 4 stormi terrestri per TF')}
 function detachForceWings(id){for(const w of draft.wings)if(!w.carrierShip&&w.forceId===id)delete w.forceId}
 function summarizeWings(wings){const counts=new Map();for(const w of wings){const k=w.typeId||w.type||'—';counts.set(k,(counts.get(k)||0)+1)}return {count:wings.length,parts:[...counts].sort((a,b)=>a[0].localeCompare(b[0],'it')).map(([k,n])=>n+' '+k)}}
 function forceAirSummary(f,wings=draft.wings){return summarizeWings(wings.filter(w=>wingForceId(w)===f.id))}
@@ -1428,7 +1428,7 @@ function mapView(parent){
  // SQL 108: draw own amphibious route using the same ordered sea router.
  if(showForceRoutes&&draft.amphibious&&mapSeaPixels){
   const op=draft.amphibious,a=MAP_PORTS[op.portId],b=MAP_PORTS[op.destinationId];
-  if(a&&b)try{const r=portRoute(op.portId,op.destinationId,op.routeZones),router=createSeaRouter(mapSeaPixels,MAP_W,MAP_H),sa=router.snapPort(a,port(op.portId).zoneId),sb=router.snapPort(b,port(op.destinationId).zoneId),q=router.orderedRoute(sa,sb,r.zones);
+  if(a&&b)try{const r=portRoute(op.portId,op.destinationId,op.routeZones),router=(routeRouterMask===mapSeaPixels?routeRouter:(routeRouterMask=mapSeaPixels,routeRouter=createSeaRouter(mapSeaPixels,MAP_W,MAP_H))),sa=router.snapPort(a,port(op.portId).zoneId),sb=router.snapPort(b,port(op.destinationId).zoneId),q=router.orderedRoute(sa,sb,r.zones);
    if(q.exact){const path=router.withPorts(q.raw,a,b),line=svg('polyline',{points:points(path),stroke:'#a34b19','stroke-width':3.5,'stroke-dasharray':'7 4',fill:'none','pointer-events':'none'});title(line,op.name+' · '+op.transports+' TR-A');m.append(line);const mid=path[Math.floor(path.length/2)];const t=label(m,mid[0],mid[1]-7,op.name+' · '+op.transports+' TR-A','v27-route-label');t.style.fill='#a34b19';}
   }catch(e){add(parent,'small','Rotta anfibia: '+e.message,'note')}
  }
@@ -3419,7 +3419,7 @@ function forcePlanning(g,local,can){
 function carrierCapacity(u){const v=Number(u?.hangar??3);return Number.isInteger(v)&&v>=0&&v<=20?v:0}
 function carrierOptions(local){
  const ids=new Set(local.map(p=>p.id));
- return draft.forces.flatMap(f=>f.shipIds.map(n=>({name:n,force:f,unit:ship(n),home:draft.stations.find(st=>st.ship===n)}))).filter(c=>['CV','CVL'].includes(c.unit?.tipo)&&c.home&&ids.has(c.home.portId)&&missionAvailable(c.home));
+ return allPlanForces108().flatMap(f=>f.shipIds.map(n=>({name:n,force:f,unit:ship(n),home:draft.stations.find(st=>st.ship===n)}))).filter(c=>['CV','CVL'].includes(c.unit?.tipo)&&c.home&&ids.has(c.home.portId)&&missionAvailable(c.home));
 }
 function navalAircraft(){return (model.own.catalog_aircraft||[]).filter(u=>Number(u.anno)<=year()&&Number(u.ritirato||9999)>year()&&['IMBARCABILE','IMBARCATO'].includes(aircraftBase(u)))}
 function carrierWingCount(n){return draft.wings.filter(w=>w.carrierShip===n).length}
@@ -3476,7 +3476,7 @@ function airPlanning(g,local,can){
   const u=catalog.get(wing.typeId),type=airStockType(u),r=add(parent,'div',undefined,'slot v2-port-slot v29-compact-ship v37-air-unit');styleAirStock(r,type);
   add(r,'span',type,'sigla');
   const visual=unitVisual(u||{nome:wing.typeId},model.row.side);r.append(visual);
-  const detail=add(r,'div',undefined,'v2-slot-detail'),tf=wing.forceId?draft.forces.find(f=>f.id===wing.forceId):null;
+  const detail=add(r,'div',undefined,'v2-slot-detail'),tf=wing.forceId?allPlanForces108().find(f=>f.id===wing.forceId):null;
   const valid=!!wing.carrierShip||wingAirReach(wing);
   const state=!valid?'Fuori raggio / non valida':wing.carrierShip?'Imbarcato':wing.forceId?'TF · '+(tf?.name||'TF'):wingInReserve(wing)?'In riserva':'Operativo';
   const chip=add(detail,'span',state,'v29-ship-state');chip.dataset.state=!valid?'repair':wing.carrierShip||wing.forceId?'mission':'ready';
@@ -3569,6 +3569,7 @@ function showFinalBattle(p,b,c){
 // SQL 108: an amphibious operation is stored separately from ordinary forces.
 const amphibiousMin108={malta:2,sicily:3,sardinia:2,crete:2,dodecanese:1,cyprus:1,albania:1,greece:3,tripoli:2,bengasi:2,tobruk:2,tunisia:2,algeria:3,mersa:2,egypt:3};
 const amphibiousAssigned108=n=>Boolean(draft.amphibious?.shipIds?.includes(n));
+function allPlanForces108(){return draft.amphibious?[...draft.forces,{...draft.amphibious,zoneId:port(draft.amphibious.destinationId)?.zoneId}]:draft.forces;}
 function amphibiousRemaining108(id){return Number(model.boot.amphibiousSources.find(x=>x.id===id)?.limit||0)-draft.forces.filter(f=>f.mission==='convoglio'&&f.portId===id).length}
 function amphibiousCandidate108(st,op){
  if(!missionAvailable(st)||draft.forces.some(f=>f.shipIds.includes(st.ship))||!['BB','BB2','BC','CV','CVL','CA','CL','DD','DE','TB'].includes(shipType(ship(st.ship))))return false;
@@ -3588,7 +3589,7 @@ function amphibiousPlanning108(g){
  if(op){add(p,'strong',op.name+' · '+(port(op.portId)?.name||op.portId)+' → '+(port(op.destinationId)?.name||op.destinationId));add(p,'p',op.transports+' TR-A · '+op.shipIds.join(', ')+' · '+(op.afterCapture==='stay'?'Resta dopo conquista':'Rientro'));for(const e of amphibiousIssues108())add(p,'p',e,'error');}
  add(p,'p','Una operazione per fazione e stagione. I bersagli sono esclusivamente quelli dichiarati attaccabili dal server; le scorte nemiche non vengono esposte.','note');
  if(!can)return;
- if(op)button(p,'Elimina operazione anfibia',()=>{if(confirm('Eliminare la missione anfibia dal piano locale?'))change(()=>{delete draft.amphibious})},'danger');
+ if(op)button(p,'Elimina operazione anfibia',()=>{if(confirm('Eliminare la missione anfibia dal piano locale?'))change(()=>{if(draft.wings.some(w=>w.carrierShip&&op.shipIds.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi imbarcati');detachForceWings(op.id);delete draft.amphibious})},'danger');
  const targets=model.boot.logistics.filter(r=>r.amphibiousOpportunity).flatMap(r=>r.ports.map(id=>[id,r.name+' · '+(port(id)?.name||id)+' (min. '+amphibiousMin108[r.id]+' TR-A)']));
  const sources=model.boot.amphibiousSources.filter(x=>amphibiousRemaining108(x.id)>0).map(x=>[x.id,(port(x.id)?.name||x.id)+' · '+amphibiousRemaining108(x.id)+' TR disponibili']);
  if(!targets.length||!sources.length){add(p,'p','Nessun bersaglio o porto sorgente disponibile.','note');return}
@@ -3598,12 +3599,12 @@ function amphibiousPlanning108(g){
  const dst=select(form,'Bersaglio',targets,op?.destinationId||targets[0][0]);
  const tr=select(form,'Trasporti TR-A',[['1','1'],['2','2'],['3','3']],String(op?.transports||1));
  const after=select(form,'Dopo la conquista',[['return','Rientra alla base'],['stay','Resta nel porto conquistato']],op?.afterCapture||'return');
- const list=add(p,'div',undefined,'v2-member-list'),note=add(p,'p','','note');
- let selected=new Set(op?.shipIds||[]);
+ const list=add(p,'div',undefined,'v2-member-list'),note=add(p,'p','','note'),airList=add(p,'div',undefined,'v2-member-list');
+ let selected=new Set(op?.shipIds||[]),selectedAir=new Set(draft.wings.filter(w=>op&&w.forceId===op.id).map(w=>w.id));
  const makeOp=()=>({id:op?.id||crypto.randomUUID(),name:name.value.trim(),mission:'anfibio',portId:src.value,destinationId:dst.value,transports:Number(tr.value),afterCapture:after.value,shipIds:[...selected]});
- function draw(){list.replaceChildren();const spec=makeOp(),candidates=draft.stations.filter(st=>amphibiousCandidate108(st,spec));selected=new Set([...selected].filter(n=>candidates.some(st=>st.ship===n)));for(const st of candidates){const l=add(list,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=selected.has(st.ship);c.onchange=()=>{if(c.checked)selected.add(st.ship);else selected.delete(st.ship)};add(l,'span',st.ship+' · '+(port(st.portId)?.name||st.portId));}try{const r=portRoute(src.value,dst.value);note.textContent=r.zones.map(zoneName).join(' → ')+' · '+r.nm+' NM · '+candidates.length+' navi compatibili';}catch(e){note.textContent=e.message;}}
+ function draw(){list.replaceChildren();const spec=makeOp(),candidates=draft.stations.filter(st=>amphibiousCandidate108(st,spec));selected=new Set([...selected].filter(n=>candidates.some(st=>st.ship===n)));for(const st of candidates){const l=add(list,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=selected.has(st.ship);c.onchange=()=>{if(c.checked)selected.add(st.ship);else selected.delete(st.ship)};add(l,'span',st.ship+' · '+(port(st.portId)?.name||st.portId));}try{const r=portRoute(src.value,dst.value);note.textContent=r.zones.map(zoneName).join(' → ')+' · '+r.nm+' NM · '+candidates.length+' navi compatibili';}catch(e){note.textContent=e.message;}airList.replaceChildren();add(airList,'strong','Supporto terrestre · massimo 4 stormi operativi');const wings=draft.wings.filter(w=>(!w.forceId||w.forceId===op?.id)&&canLinkWing(w,spec));selectedAir=new Set([...selectedAir].filter(id=>wings.some(w=>w.id===id)));for(const w of wings){const l=add(airList,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=selectedAir.has(w.id);c.onchange=()=>{if(c.checked&&selectedAir.size>=4){c.checked=false;notify('Massimo 4 stormi terrestri',true);return}if(c.checked)selectedAir.add(w.id);else selectedAir.delete(w.id)};add(l,'span',w.typeId+' · '+zoneName(w.zoneId));}}
  src.onchange=dst.onchange=draw;draw();
- button(p,op?'Aggiorna operazione':'Aggiungi operazione',()=>change(()=>{const v=makeOp(),issues=amphibiousIssues108(v);if(issues.length)throw Error(issues.join(' · '));draft.amphibious=v}),'primary');
+ button(p,op?'Aggiorna operazione':'Aggiungi operazione',()=>change(()=>{const v=makeOp(),issues=amphibiousIssues108(v);if(issues.length)throw Error(issues.join(' · '));if(op&&draft.wings.some(w=>w.carrierShip&&op.shipIds.includes(w.carrierShip)&&!v.shipIds.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi delle portaerei rimosse');if(op)detachForceWings(op.id);draft.amphibious=v;for(const w of draft.wings){if(w.carrierShip&&v.shipIds.includes(w.carrierShip))w.zoneId=port(v.destinationId).zoneId;if(selectedAir.has(w.id))setWingForce(w.id,v.id)}}),'primary');
  add(p,'small','Il piano resta locale fino al salvataggio generale. Il server valida nuovamente tutti i requisiti.','note');
 }
 function amphibiousResults108(p,r){
