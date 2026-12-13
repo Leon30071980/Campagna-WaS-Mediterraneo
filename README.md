@@ -1,3 +1,10 @@
+## v3.25 — interfaccia per SQL 108 (13 dicembre 2026)
+- Compatibilità obbligatoria con 15 territori e protocolli anfibi SQL 108; nessuna nuova migrazione.
+- Operazione anfibia separata, sorgenti e bersagli autorizzati, trasporti condivisi con i convogli, selezione naviglio, supporto terrestre/imbarcato, destinazione dopo conquista, rotta automatica in mappa.
+- Coda stagionale fino a tre battaglie; esiti propri per ciascuna battaglia, TR-A, convogli; invio unico anche senza intercettazioni; storico e punti territoriali.
+- Modalità `?collaudo=1`: blocca tutte le mutation GraphQL e disattiva la presenza; usare Gestione campagna > Esegui collaudo interfaccia con entrambe le fazioni prima di riprendere la partita.
+- Collaudo JavaScript sintattico ed esiti stagionali con fixture superati. Il collaudo bilaterale nel browser con gli account reali resta da svolgere.
+
 ## v3.8 — stanziamento aereo separato dalle missioni (richiede migrazione Nhost 101)
 - Assegnazioni manuali e automatiche alle basi creano riserve, non supporti operativi. Impiego dalla riserva (scelta della base) nel comando aereo o nell'editor TF; ritiro mantiene base, identità e slot, libera eventuale rientro alternativo. Rotte, ricognizione e battaglie escludono le riserve. Il comando Metti in riserva consente ritirare le missioni indipendenti preesistenti; quelle già pianificate non cambiano automaticamente. Svuota aeroporti libera solo riserve. Portaerei, limiti modello, stagioni e rimpiazzi invariati. Client abilitato soltanto quando bootstrap/read espongono air-reserve-101-v1. Prima della migrazione resta il comportamento precedente.
 
