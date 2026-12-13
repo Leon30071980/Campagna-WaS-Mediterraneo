@@ -1,3 +1,8 @@
+## v3.39 — filtro geografico delle destinazioni corretto
+- Nuovi convogli: il settore scelto sulla mappa deve coincidere con il settore del porto di arrivo. Bengasi nel Libico, Tobruk nell'Orientale, Tripoli in Sicilia; restano i controlli di proprietà, logistica e trasporti residui.
+- Scorte di tratta di convogli esistenti: filtro per settori attraversati, con indicazione esplicita «Solo scorta di tratta» quando non è possibile creare un nuovo convoglio verso quel porto nel settore selezionato. L'editor preserva il settore di arrivo dei convogli esistenti. La pianificazione globale da Logistica resta invariata.
+- Test wizard e fixture con geografia SQL 110 superati. Nessuna modifica al database; verifica nel browser da effettuare.
+
 ## v3.38 — selezione destinazioni convogli indipendente dal settore
 - Il wizard propone tutte le rotte mercantili autorizzate con trasporti residui, senza imporre il passaggio nel settore cliccato. Se la rotta non lo attraversa, l'editor si apre nel settore di destinazione. Le scorte di tratta di convogli esistenti restano filtrate per settore.
 - Il settore di arrivo è esplicito nelle opzioni e nell'anteprima; Tobruk resta nel Mediterraneo Orientale. Le disponibilità mercantili, l'autonomia, i porti autorizzati e la geografia SQL 110 restano invariati. Test wizard e sintassi superati; verifica nel browser da effettuare.
