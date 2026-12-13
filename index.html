@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.34</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.35</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -482,7 +482,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v327-mission-wizard .v327-route-fields select{width:100%;max-width:100%;min-width:0}
 .v327-mission-wizard .v327-footer{justify-content:space-between;margin-top:12px}
 .v226-zone-command .v242-mission[hidden],.v226-zone-command .v242-actions[hidden]{display:none!important}
-/* v3.34 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
+/* v3.35 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
 .v330-escort-panel{margin:12px 0;padding:10px;border:1px solid #8795a15c;border-radius:8px;min-width:0}
 .v330-escort-panel>summary{cursor:pointer;font-weight:700}
 .v330-escort-ship{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,1.3fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #8795a12b}
@@ -494,13 +494,21 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v330-escort-coverage{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .v330-escort-coverage span{padding:4px 7px;border:1px solid #8795a15c;border-radius:5px;font-size:12px}
 @media(max-width:620px){.v330-escort-ship{grid-template-columns:1fr}}
+/* v3.35 — compact strategic base labels, using the existing collision layout. */
+.v335-map-filters{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
+.v335-map-filters .btn{min-height:30px;padding:4px 10px}
+.v335-map-filters .btn[aria-pressed="true"]{font-weight:700}
+.v254-base-marker .v335-port-name,.v254-base-marker .v335-port-count,.v254-base-marker .v335-air-slots{paint-order:stroke fill;stroke:#fff;stroke-width:2.8px;stroke-linejoin:round;pointer-events:none}
+.v335-port-name{font:700 11px Arial,sans-serif}
+.v335-port-count{font:600 9px Arial,sans-serif}
+.v335-air-slots{font:700 10px Arial,sans-serif}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.34</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.35</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -645,7 +653,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.34: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.35: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -685,7 +693,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.34 (otto zone, migrazione 102B). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.35 (otto zone, migrazione 102B). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
  if(geography.routePlanProtocol!==ROUTE_PLAN_PROTOCOL||payload(own)?.routePlanProtocol!==ROUTE_PLAN_PROTOCOL)throw Error('Protocolli rotte Nhost non coerenti (atteso '+ROUTE_PLAN_PROTOCOL+'; bootstrap '+String(geography.routePlanProtocol??'assente')+'; piano '+String(payload(own)?.routePlanProtocol??'assente')+'). Nessuna modifica inviata.');
@@ -739,7 +747,7 @@ const isRecon109=w=>airMissions109()&&w?.airMission==='recon';
 const airMissionLabel109=w=>isRecon109(w)?'Ricognizione':'Supporto navale';
 function airReconPoints(wings){return airMissions109()?wings.reduce((n,w)=>n+(wingInReserve(w)?0:isRecon109(w)?2:1),0):legacyAirReconPoints(wings);}
 function airReconProbability(wings){return (7-airReconThreshold(airReconPoints(wings)))/6;}
-// v3.34: mirror SQL 109 validation, without rewriting existing plans.
+// v3.35: mirror SQL 109 validation, without rewriting existing plans.
 function validAirMission109(w){return (!Object.hasOwn(w,'airMission')||(['recon','support'].includes(w.airMission)&&!Object.hasOwn(w,'reserve')))&&!(w.airMission==='recon'&&(Object.hasOwn(w,'forceId')||Object.hasOwn(w,'carrierShip')));}
 function airMissionFixture109(){const r={airMission:'recon'},s={airMission:'support'},legacy={},reserve={reserve:true};return airMissions109()&&airReconPoints([r])===2&&airReconPoints([s])===1&&airReconPoints([r,s,legacy,reserve])===4&&airReconThreshold(airReconPoints([r]))===5&&airReconThreshold(airReconPoints([s]))===6&&[r,s,legacy,reserve,{carrierShip:'CV'}].every(validAirMission109)&&[{airMission:'invalid'},{airMission:'recon',forceId:'TF'},{airMission:'recon',carrierShip:'CV'},{airMission:'support',reserve:true}].every(w=>!validAirMission109(w));}
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
@@ -747,7 +755,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.34'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.34 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.35'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.35 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -860,7 +868,7 @@ function setWingForce(wid,id){
 }
 function assertWingLinks(){for(const w of draft.wings.filter(w=>w.forceId)){if(!canLinkWing(w,allPlanForces108().find(f=>f.id===w.forceId)))throw Error('Scollegare prima gli stormi terrestri fuori dalla nuova rotta della TF')}if(airOpsActive()&&allPlanForces108().some(f=>landSupportCount(draft.wings,f.id)>4))throw Error('Massimo 4 stormi terrestri per TF')}
 function detachForceWings(id){for(const w of draft.wings)if(!w.carrierShip&&w.forceId===id)delete w.forceId}
-// v3.34 — deleting an ordinary mission releases its entire dependent escort tree atomically.
+// v3.35 — deleting an ordinary mission releases its entire dependent escort tree atomically.
 function forceRemoval334(plan,id){
  const root=plan.forces.find(f=>f.id===id);if(!root)throw Error('Task force non disponibile');
  const ids=new Set([id]);let changed=true;
@@ -904,6 +912,22 @@ const SHOW_ZONE_DASHBOARD=false;
 let mapRangeForce='',showForceRoutes=true,mapFleetDetail=null,showAllMapPorts=false;
 let showMapSupply=true,showMapSources=false,showMapNeeds=false,showMapConvoys=true;
 let mapViewport=null,showAllMapAirports=false,mapAirportRange=null,mapBaseObserver=null;
+// v3.35 — view-only preferences, isolated by session and faction.
+const MAP_FILTER_DEFAULTS335=Object.freeze({ports:true,airports:true,seaplanes:true,tf:true,allNames:false});
+function normalizeMapFilters335(value){return Object.fromEntries(Object.entries(MAP_FILTER_DEFAULTS335).map(([k,v])=>[k,typeof value?.[k]==='boolean'?value[k]:v]))}
+const mapFiltersKey335=()=> 'was-map-filters-v335:'+model.row.session_id+':'+model.row.side;
+const mapFilterMemory335=new Map();
+function readMapFilters335(){const key=mapFiltersKey335();if(mapFilterMemory335.has(key))return mapFilterMemory335.get(key);let value;try{value=JSON.parse(localStorage.getItem(key)||'null')}catch{}const result=normalizeMapFilters335(value);mapFilterMemory335.set(key,result);return result}
+function writeMapFilters335(value){const key=mapFiltersKey335(),prefs=normalizeMapFilters335(value);mapFilterMemory335.set(key,prefs);try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}mapCardCache=null;}
+function mapBaseVisible335(p,prefs){return p.kind==='port'?prefs.ports:isSeaplaneField(p)?prefs.seaplanes:prefs.airports}
+function mapBaseLabel335(p,side,prefs,zoom,needs=false){
+ const full=prefs.allNames||zoom>=1.8,own=p.owner===side;
+ const visible=prefs.allNames||p.selected||!!p.sourceHighlight||!!(needs&&p.supply?.territory)||own&&(full||p.kind==='airport'||Number.isFinite(p.count)&&p.count>0);
+ if(p.kind==='port'||full)return {showLabel:visible,name:p.name,subtitle:p.subtitle,subtitleLines:p.subtitleLines,compact:!full};
+ // Reserve full base names for hover and zoom. Slot values never disclose enemy occupation.
+ const slots=own&&Number.isFinite(p.count)?String(p.subtitle||'').replace(/\s*slot(?:\s.*)?$/i,''):'';
+ return {showLabel:!!slots&&visible,name:slots,subtitle:'',subtitleLines:[],compact:true};
+}
 function change(fn){if(locked())throw new Error('Piano bloccato');const before=structuredClone(draft);try{fn()}catch(e){draft=before;throw e}dirty=true;render()}
 // Geometria provvisoria: i confini sono solo grafici; zone/porti/adiacenze sono quelli restituiti dal server.
 // Calibrazione sulla carta WWII-Mediterranean-Blank fornita dal giocatore (1305 × 731).
@@ -1029,7 +1053,7 @@ function mapForceCounter(f,wings,sector=null){
 function mapAirLines(summary){return compactCounterLines(summary.types||[],21);}
 // v2.94 — independent air counters use the same header and body proportions as task forces.
 function mapAirCounterDimensions(lines){return {w:Math.min(140,Math.max(104,...lines.map(s=>s.length*6.2+12))),h:47+Math.max(1,lines.length)*13};}
-function layoutMapCounters(router,forces,wings,transitPaths=[],convoyRoutes=new Map()){
+function layoutMapCounters(router,forces,wings,transitPaths=[],convoyRoutes=new Map(),showTF=true){
  const used=Object.values(MAP_PORTS).map(([x,y])=>({x:x-10,y:y-10,w:20,h:20})),cards=[],air=[],omitted=[],sectorCentres=seaSectorCentres(router.pts,router.zones);
  for(const [id,[x,y]]of Object.entries(MAP_NAME_POS)){const wide=zoneName(id).startsWith('Mediterraneo'),twoLines=wide;used.push({x:x-(wide?67:54),y:y-20,w:wide?134:108,h:twoLines?43:25});
  if(mapAirSummary(id,wings).count){const b=mapAirFallbackBox(id);used.push({x:b.x-3,y:b.y-2,w:b.w+6,h:b.h+4})}
@@ -1060,7 +1084,7 @@ function layoutMapCounters(router,forces,wings,transitPaths=[],convoyRoutes=new 
  for(const f of sorted){
  if(f.mission==='convoglio'){
  for(const sector of convoyPassages(f,forceZones(f),forces,wings).filter(s=>s.zoneId===id))convoyDims.push({...mapForceCounter(f,wings,sector),sector});
- }else if(f.mission!=='scorta'&&mapForceZone(f)===id)dims.push(mapForceCounter(f,wings));
+ }else if(showTF&&f.mission!=='scorta'&&mapForceZone(f)===id)dims.push(mapForceCounter(f,wings));
  }
  // Try every arrangement as one block. The centre, not each individual card,
  // is moved to avoid land, port markers and other formations.
@@ -1129,7 +1153,7 @@ function applyCounterPositions(layout,convoys){
  if(b){item.box=b;if(item.sector){const track=counterTrack(item,convoys)||[],anchor=nearestTrackPoint(track,[b.x+b.w/2,b.y+b.h/2]);item.routeLink=anchor.distance>0.01?anchor.point:null;}}
  }
 }
-// v3.34 — a sectional escort has no map counter. Its arrow joins the visible convoy track
+// v3.35 — a sectional escort has no map counter. Its arrow joins the visible convoy track
 // in the first covered passage, including a distinct occurrence of a repeated sea sector.
 function escortRendezvous333(router,convoyData,first,home,pin,start,boxes=[],used=[]){
  const zone=convoyData.sequence[first];if(!zone)throw Error('Settore iniziale della scorta non valido');
@@ -1155,17 +1179,17 @@ function escortRendezvous333(router,convoyData,first,home,pin,start,boxes=[],use
  }
  throw Error(lastError?.message||'Percorso marino di ricongiungimento non disponibile');
 }
-function forceCounterPlans(){
+function forceCounterPlans(showTF=true){
  const original=forceMapPlans();
  const manualKey=JSON.stringify(readCounterPositions());
- if(mapCardCache?.original===original&&mapCardCache.wings===JSON.stringify(draft.wings)&&mapCardCache.manualKey===manualKey)return mapCardCache.value;
+ if(mapCardCache?.original===original&&mapCardCache.wings===JSON.stringify(draft.wings)&&mapCardCache.manualKey===manualKey&&mapCardCache.showTF===showTF)return mapCardCache.value;
  const router=routeRouter;router.reset();const byId=new Map(),failures=new Map(),convoys=new Map(),baseConvoys=new Map();
  const nearestPort=id=>{const p=port(id),xy=MAP_PORTS[id];if(!p||!xy)throw Error('Porto di origine non disponibile');return router.snapPort(xy,p.zoneId)};
  // Compute the exact port-to-port maritime route independently of assembly arrows and card dimensions.
  for(const f of draft.forces.filter(f=>f.mission==='convoglio')){
  try{baseConvoys.set(f.id,computeConvoyTransit(router,f,nearestPort))}catch(e){baseConvoys.set(f.id,{error:e.message})}
  }
- const layout=layoutMapCounters(router,draft.forces,draft.wings,[...baseConvoys.values()].filter(v=>!v.error).map(v=>v.main),baseConvoys);
+ const layout=layoutMapCounters(router,draft.forces,draft.wings,[...baseConvoys.values()].filter(v=>!v.error).map(v=>v.main),baseConvoys,showTF);
  applyCounterPositions(layout,baseConvoys);
  const allBoxes=[...layout.cards,...layout.air].map(q=>q.box);
  // Cartographic overlays must never force a detour in the convoy's voyage.
@@ -1223,7 +1247,7 @@ function forceCounterPlans(){
  byId.set(f.id,{...card,origins,merged,originErrors});if(originErrors.length)failures.set(f.id,originErrors.join(' · '));
  }
  for(const id of layout.omitted)failures.set(id,'Spazio insufficiente per un riquadro non sovrapposto nella zona');
- const value={...layout,byId,byForceZone,failures,original,convoys};mapCardCache={original,wings:JSON.stringify(draft.wings),manualKey,value};return value;
+ const value={...layout,byId,byForceZone,failures,original,convoys};mapCardCache={original,wings:JSON.stringify(draft.wings),manualKey,showTF,value};return value;
 }
 // Stop a formation arrow exactly on the outside edge of its own counter.
 function trimCounterArrow(points,b){
@@ -1483,6 +1507,7 @@ function mapView(parent){
  const points=pts=>pts.map(p=>p.map(x=>Number(x.toFixed(2))).join(',')).join(' '),zs=ZONES.filter(z=>model.boot.zones.some(v=>v.id===z.id)&&MAP_ZONES[z.id]),current=zs.find(z=>z.id===zone);
  const selected=port(selectedPort),pg=MAP_PORTS[selectedPort],view=[0,0,MAP_W,MAP_H];
  let viewport=clampViewport(mapViewport||view,MAP_W,MAP_H);
+ const mapPrefs=readMapFilters335();
  const controls=add(parent,'div',undefined,'row v2-map-toolbar');add(controls,'strong',zoneName(zone)+(selected?' · '+selected.name:''));
  const supplyByPort=ownMapSupply();
  if(model.own.phase==='planning')button(controls,'Operazione anfibia',()=>document.getElementById('amphibious-planning-108')?.scrollIntoView({block:'start',behavior:'smooth'}),'sm');
@@ -1495,10 +1520,12 @@ function mapView(parent){
  mapPlanActions(controls,parent);
  select(controls,'Raggio task force',[['','Nessuna evidenziazione'],...draft.forces.map(f=>[f.id,f.name])],rf?.id||'',v=>{mapRangeForce=v;showForceRoutes=true;mapZoom=false;render()});
  const routeToggle=add(controls,'label',undefined,'check');const routeCheck=add(routeToggle,'input');routeCheck.type='checkbox';routeCheck.checked=showForceRoutes;routeCheck.onchange=()=>{showForceRoutes=routeCheck.checked;render()};add(routeToggle,'span','Rotte task force e aerei');
- const portToggle=add(controls,'label',undefined,'check'),portCheck=add(portToggle,'input');portCheck.type='checkbox';portCheck.checked=showAllMapPorts;portCheck.onchange=()=>{showAllMapPorts=portCheck.checked;render()};add(portToggle,'span','Mostra tutti i porti');portToggle.title='Mostra anche i nomi dei porti vuoti, avversari e neutrali, dove c’è spazio';
+ const filters=add(parent,'div',undefined,'v335-map-filters');add(filters,'strong','Visualizza');
+ for(const [key,name,hint] of [['ports','Porti','Mostra o nasconde le icone e le etichette portuali.'],['airports','Aeroporti','Mostra o nasconde gli aeroporti terrestri.'],['seaplanes','Idroscali','Mostra o nasconde le basi per idrovolanti.'],['tf','Task force','Mostra o nasconde le TF navali ordinarie e le loro frecce. Convogli e supporti aerei indipendenti restano separati.'],['allNames','Tutti i nomi','Mostra tutti i nomi completi, anche di basi vuote, nemiche e neutrali, dove c’è spazio.']]){if(key==='seaplanes'&&!seaplaneActive())continue;const b=button(filters,name,()=>{writeMapFilters335({...mapPrefs,[key]:!mapPrefs[key]});render()},'sm'+(mapPrefs[key]?' primary':''));b.setAttribute('aria-pressed',String(mapPrefs[key]));b.title=hint;}
+ add(filters,'small','Nomi completi delle basi aeree dal 180% di zoom · passa il mouse per i dettagli.','note');
  if(rf)button(controls,'Azzera evidenziazione',()=>{mapRangeForce='';mapZoom=false;render()},'sm');
  if(rf)add(parent,'small',rf.name+' · Coni blu continui: tutta la TF raggiunge la zona. Blu tratteggiati: solo alcune navi. Etichette per porto di partenza e settore; passa il mouse sul nome per la lista completa. Indicazione di autonomia, non autorizzazione a dividere la TF.','note');
- const airportToggle=add(controls,'label',undefined,'check'),airportCheck=add(airportToggle,'input');airportCheck.type='checkbox';airportCheck.checked=showAllMapAirports;airportCheck.onchange=()=>{showAllMapAirports=airportCheck.checked;render()};add(airportToggle,'span',seaplaneActive()?'Mostra tutti gli aeroporti e idroscali':'Mostra tutti gli aeroporti');airportToggle.title='Mostra anche i nomi degli aeroporti vuoti, avversari e neutrali, dove c’è spazio';
+
  const logisticsControls=add(parent,'div',undefined,'row v320-logistics-toolbar');add(logisticsControls,'strong','Logistica sulla mappa');
  for(const [name,value,set] of [['Stato rifornimenti',showMapSupply,v=>showMapSupply=v],['Porti sorgente',showMapSources,v=>showMapSources=v],['Fabbisogno territoriale',showMapNeeds,v=>showMapNeeds=v],['Convogli pianificati',showMapConvoys,v=>showMapConvoys=v]]){
   const l=add(logisticsControls,'label',undefined,'check'),c=add(l,'input');c.type='checkbox';c.checked=value;c.onchange=()=>{set(c.checked);render()};add(l,'span',name);
@@ -1597,7 +1624,7 @@ function mapView(parent){
  lines.forEach((s,i)=>label(g,x,y+i*lineH,s,'v219-sea-name'+(small?' small':'')));
  if(rangeModels.length){const reachable=airPreviewReach(z.id);title(g,name+' · '+(airDistance(rangeBase.id,z.id)??'—')+' km andata · '+(reachable.length?reachable.map(a=>a.name).join(' · '):'Nessun modello in raggio'));}accessible(g,e=>openZonePopup(z.id,e,g));nameLayer.append(g);centers.push({x:x-nameW/2,y:y-19,w:nameW+5,h:lines.length*lineH+5});
  }
- let counterData=null,counterError='';try{counterData=forceCounterPlans()}catch(e){counterError=e.message}
+ let counterData=null,counterError='';try{counterData=forceCounterPlans(mapPrefs.tf)}catch(e){counterError=e.message}
  // v2.98 — gold points band immediately below the mission/name header.
  function drawCounterPoints(g,b,value,headerHeight=30){
  const ptsLabel=mapPointsText(value);
@@ -1666,7 +1693,7 @@ function mapView(parent){
  baseItems.push({id:f.id,kind:'airport',name:p.name,x:p.x,y:p.y,owner:f.owner,count:q.used,selected,priority:selected?100:operationalAirports.has(f.id)?72:q.own&&q.used>0?65:35,subtitle:q.own?q.used+'/'+f.slots+' slot':f.slots+' slot',description:f.name+' · '+(sides[f.owner]||'Non operativo')+' · '+(q.own?q.used+'/'+f.slots+' slot occupati':f.slots+' slot complessivi')});
  }
  const baseLayer=svg('g',{class:'v254-base-layer'}),baseHoverLayer=svg('g',{class:'v280-base-hover','pointer-events':'none','aria-hidden':'true'});m.append(baseLayer,coneLabelLayer,unitLayer,airForeground,baseHoverLayer);
- const routeBaseObstacles=baseItems.map(p=>({x:p.x-8,y:p.y-8,w:16,h:16}));
+ const routeBaseObstacles=baseItems.filter(p=>mapBaseVisible335(p,mapPrefs)).map(p=>({x:p.x-8,y:p.y-8,w:16,h:16}));
  const routeLabelObstacles=[];
  const scalableBoxes=new Set(tacticalCards.map(v=>v.box));
  let baseFrame=0;
@@ -1688,7 +1715,12 @@ function mapView(parent){
  if(!m.isConnected||counterDrag?.active)return;hideBasePopup();
  const matrix=m.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):0;if(!(scale>0))return;
  const [vx,vy,vw,vh]=viewport,w=vw*scale,h=vh*scale;
- const records=baseItems.map(p=>({...toBaseScreen(p,viewport,scale),showLabel:!!(p.sourceHighlight||showMapNeeds&&p.supply?.territory)||showBaseLabel(p,model.row.side,showAllMapPorts,showAllMapAirports),labelWidth:Math.ceil(Math.max(textWidth(p.name,'700 12px Arial'),...(p.subtitleLines||[p.subtitle]).map(s=>textWidth(s,'600 10px Arial')))+14)}));
+ const records=baseItems.filter(p=>mapBaseVisible335(p,mapPrefs)).map(p=>{
+ const display=mapBaseLabel335(p,model.row.side,mapPrefs,MAP_W/viewport[2],showMapNeeds);
+ const lines=display.subtitleLines||[display.subtitle||''];
+ const nameFont=display.compact?(p.kind==='port'?'700 11px Arial':'700 10px Arial'):'700 12px Arial',subFont=display.compact?'600 9px Arial':'600 10px Arial';
+ return {...toBaseScreen(p,viewport,scale),...display,fullName:p.name,labelWidth:Math.ceil(Math.max(textWidth(display.name,nameFont),...lines.map(s=>textWidth(s,subFont)))+(display.compact?8:14))};
+ });
  const k=readableCounterScale(viewport,scale,MAP_W);
  updateTacticalScale(k);
  const obstacles=[...centers,...routeLabelObstacles].map(b=>toBaseScreenBox(scalableBoxes.has(b)?scaledTacticalBox(b,k):b,viewport,scale));
@@ -1711,7 +1743,7 @@ function mapView(parent){
  baseLayer.setAttribute('transform','translate('+vx+' '+vy+') scale('+(1/scale)+')');
  const lines=svg('g',{'pointer-events':'none'}),pins=svg('g'),captions=svg('g');baseLayer.replaceChildren(lines,captions,pins);
  for(const p of placed){
- const c=MAP_COLORS[p.owner]||MAP_COLORS.neutral,desc=[p.description,...supplyLines(p.supply)].join(' · '),hover=[baseHoverText(p,model.row.side),...supplyLines(p.supply)].join(' · '),airport=p.kind==='airport',open=()=>airport?openAirportDetails(p.id):openPortDetails(p.id);
+ const c=MAP_COLORS[p.owner]||MAP_COLORS.neutral,desc=[p.description,...supplyLines(p.supply)].join(' · '),hover=[baseHoverText({...p,name:p.fullName},model.row.side),...supplyLines(p.supply)].join(' · '),airport=p.kind==='airport',open=()=>airport?openAirportDetails(p.id):openPortDetails(p.id);
  const attrs={role:'button',tabindex:'0','aria-label':desc,'data-base-marker':p.id,'data-base-hover':hover,'aria-pressed':String(!!p.selected),class:'v254-base-marker '+(airport?'airport':'port')};
  if(airport)attrs['data-airport-id']=p.id;
  const pin=svg('g',attrs);
@@ -1735,9 +1767,15 @@ function mapView(parent){
  if(p.labelBox){const b=p.labelBox,tx=Math.max(b.x,Math.min(p.pinX,b.x+b.w)),ty=Math.max(b.y,Math.min(p.pinY,b.y+b.h));
  lines.append(svg('line',{x1:p.pinX,y1:p.pinY,x2:tx,y2:ty,stroke:c.pin,'stroke-width':1,opacity:.8}));
  const g=svg('g',{...attrs,tabindex:'-1'});
+ if(p.compact){
+ g.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:3,fill:'transparent',stroke:p.selected?'#f7cb59':'none',class:'v254-base-shape'}));
+ const name=label(g,b.x+b.w/2,b.y+(p.subtitle?12:13),p.name,airport?'v335-air-slots':'v335-port-name');name.setAttribute('fill',c.pin);
+ for(const [i,s] of (p.subtitleLines||(p.subtitle?[p.subtitle]:[])).entries()){const t=label(g,b.x+b.w/2,b.y+24+i*11,s,'v335-port-count');t.setAttribute('fill',c.pin)}
+ }else{
  g.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:c.pin,stroke:border,'stroke-width':stroke,class:'v254-base-shape'}));
  label(g,b.x+b.w/2,b.y+(p.subtitle?12.5:13),p.name,'v254-base-name');
  for(const [i,s] of (p.subtitleLines||(p.subtitle?[p.subtitle]:[])).entries())label(g,b.x+b.w/2,b.y+25+i*11,s,'v254-base-count');
+ }
  accessible(g,()=>{hideBasePopup();open()});captions.append(g);
  }
  }
@@ -1811,7 +1849,7 @@ function mapView(parent){
  for(const c of counterData.cards.filter(c=>c.f.id===f.id&&c.routeLink)){const b=c.box,full=[c.routeLink,[b.x+b.w/2,b.y+b.h/2]],pts=trimCounterArrow(full,b),nodes=drawLine(g,pts,color,'convoy',1.5,'3 4',false,false);if(nodes.length)assemblyRoutes.push({nodes,points:full,box:b});}
  layer.append(g);
  }
- for(const f of visibleForces.filter(f=>showForceRoutes&&(showMapConvoys||f.mission!=='convoglio'&&f.mission!=='scorta'))){
+ for(const f of visibleForces.filter(f=>showForceRoutes&&(['convoglio','scorta'].includes(f.mission)?showMapConvoys:mapPrefs.tf))){
  try{
  const item=counterData?.byId.get(f.id),original=counterData?.original.get(f.id);
  if(!item)throw Error(counterData?.failures.get(f.id)||counterError||'Spazio o percorso grafico non disponibile per questa TF');
@@ -2323,7 +2361,7 @@ function openForceDetails(id,z='',passageIndex=undefined){
  button(foot,'Salva piano',()=>{if(!dirty){err.textContent='Nessuna modifica da salvare';return}dialog.close();run(()=>mutate('save_plan',{plan:draft,rev:rev()}))},'primary v242-save',!can);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v3.34 — the map's independent air counter has a direct detail/remove dialog.
+// v3.35 — the map's independent air counter has a direct detail/remove dialog.
 function withdrawAirCounter331(z){
  const members=independentAirCounter331(z);
  if(!members.length)throw Error('Nessuno stormo indipendente nella zona');
@@ -2367,8 +2405,8 @@ function portTaskForceSelection(ids,pool,portId,limit=100){
  return {members,missing,all,canAdd:missing.length>0&&selected.size+missing.length<=limit,
  next:all?ids.filter(n=>!members.includes(n)):[...selected,...missing]};
 }
-// v3.34 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
-// v3.34: explicit, exclusive route buttons; pressing the selected route clears it.
+// v3.35 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
+// v3.35: explicit, exclusive route buttons; pressing the selected route clears it.
 function escortRouteButtons332(parent,candidate,picks,onChange,zoneLabel=zoneName){
  const controls=add(parent,'div',undefined,'v332-escort-options');
  controls.setAttribute('role','group');controls.setAttribute('aria-label','Tratto di scorta · '+candidate.st.ship);
@@ -2812,7 +2850,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.34 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.35 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{

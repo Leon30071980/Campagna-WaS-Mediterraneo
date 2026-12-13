@@ -22,7 +22,7 @@ assert(d.end[0]<obstacle.x-5||d.end[0]>obstacle.x+obstacle.w+5);
 const e=join(router,data,0,{zoneId:'tirreno'},[10,0],0,[],[a.end]);assert(e.end[0]!==a.end[0]);
 assert(join(router,data,0,{zoneId:'tirreno'},[10,0],0,[{x:-100,y:-100,w:300,h:300}]).layoutFallback);
 assert(a.points[0][0]===10&&a.points[0][1]===0&&a.points.at(-1)===a.end);
-assert(html.includes("else if(f.mission!=='scorta'&&mapForceZone(f)===id)dims.push"));
+assert(html.includes("else if(showTF&&f.mission!=='scorta'&&mapForceZone(f)===id)dims.push"));
 assert(html.includes("if(f.mission==='scorta'||!isBoxVisible(b))continue"));
 assert(html.includes('!item.assemblyAtPort&&!item.routeJoin'));
 const convoy={id:'c',mission:'convoglio',shipIds:['BB']},escorts=[{id:'e1',mission:'scorta',escortFor:'c',escortStart:1,escortEnd:1,shipIds:['CA','CL']},{id:'e2',mission:'scorta',escortFor:'c',escortStart:1,escortEnd:2,shipIds:['DD']}];
