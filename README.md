@@ -1,3 +1,8 @@
+## v3.26 — navigazione compatta e porti sorgente convogli (13 dicembre 2026)
+- Le otto sezioni del menu restano su una sola riga per entrambe le fazioni, con icone ridotte e scorrimento orizzontale su schermi stretti.
+- Porto e Logistica mostrano solo le partenze autorizzate dalle rotte mercantili del server, con trasporti residui (inclusi quelli riservati alle operazioni anfibie). Le destinazioni dipendono dalla partenza. La modifica di un convoglio riutilizza la sua quota; i convogli senza scorta restano ammessi. Nessuna modifica SQL.
+- Test: 7 fixture di rotte e quote, sintassi JavaScript e verifica statica del menu. Collaudo visivo sul browser reale non eseguito.
+
 ## v3.25 — interfaccia per SQL 108 (13 dicembre 2026)
 - Compatibilità obbligatoria con 15 territori e protocolli anfibi SQL 108; nessuna nuova migrazione.
 - Operazione anfibia separata, sorgenti e bersagli autorizzati, trasporti condivisi con i convogli, selezione naviglio, supporto terrestre/imbarcato, destinazione dopo conquista, rotta automatica in mappa.
