@@ -1,3 +1,8 @@
+## v3.27 — comando diretto dalla mappa e missioni guidate (13 dicembre 2026)
+- Clic sulla zona di mare: scelta diretta Crea task force / Crea supporto aereo. Poi Pattugliamento, Intercettazione o Scorta convoglio. Per la scorta prima porti di partenza e arrivo, poi scelta nuovo convoglio o scorta di tratta già pianificata e selezione delle unità. Le rotte proposte attraversano la zona scelta, quelle nuove rispettano sorgenti e quote mercantili SQL 108. In fase bloccata resta la sola selezione della zona.
+- Missioni aeree predisposte: Ricognizione esclusiva (2 punti avvistamento, nessuna battaglia) e Supporto navale (1 punto, partecipa secondo regole D6 esistenti). Il nuovo comportamento è abilitato soltanto se bootstrap e read espongono `air-mission-109-v1`; con SQL 108 resta il motore precedente e la ricognizione esclusiva è disabilitata. Le assegnazioni esistenti senza missione diventeranno supporto dopo attivazione 109; nessun ruolo sulle riserve; portaerei e associazioni TF restano supporto.
+- Controlli sintattici e wizard con fixture passati; collaudo browser e migrazione SQL 109 ancora da effettuare. Nessuna modifica al database in questo rilascio.
+
 ## v3.26 — navigazione compatta e porti sorgente convogli (13 dicembre 2026)
 - Le otto sezioni del menu restano su una sola riga per entrambe le fazioni, con icone ridotte e scorrimento orizzontale su schermi stretti.
 - Porto e Logistica mostrano solo le partenze autorizzate dalle rotte mercantili del server, con trasporti residui (inclusi quelli riservati alle operazioni anfibie). Le destinazioni dipendono dalla partenza. La modifica di un convoglio riutilizza la sua quota; i convogli senza scorta restano ammessi. Nessuna modifica SQL.
