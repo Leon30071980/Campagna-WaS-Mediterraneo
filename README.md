@@ -1,3 +1,7 @@
+## v3.33 — scorte di tratta integrate nella rotta del convoglio
+- Eliminati dalla mappa i riquadri autonomi delle scorte di tratta. Le frecce arancioni partono dai porti effettivi e raggiungono il percorso viola nel primo passaggio coperto, con composizione sintetica delle unità. Il percorso del convoglio non viene modificato; i suoi riquadri mantengono navi, aerei e punti aggregati per settore. Le scorte restano modificabili nei dettagli del convoglio e in Logistica. Nessuna modifica al database.
+- Verifica sintattica e test dei punti di ricongiungimento superati. Collaudo visivo sulla cartografia reale da effettuare.
+
 ## v3.32 — pulsanti di selezione delle scorte di tratta
 - Menu a tendina per il tratto di ciascuna nave sostituito da pulsanti compatti con settore, NM richieste/disponibili, evidenziazione della scelta e deselezione con secondo clic o Non assegnata. Copertura dei settori aggiornata immediatamente. Autonomia, regole e salvataggio invariati. Nessuna modifica SQL.
 - Verifica sintattica e test delle selezioni superati; collaudo visivo nel browser da effettuare.
