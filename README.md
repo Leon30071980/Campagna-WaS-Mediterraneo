@@ -1,3 +1,8 @@
+## v3.35 — carta operativa compatta e filtri di visualizzazione
+- Porti con etichette compatte senza sfondo pieno; aeroporti e idroscali con icona e soli slot occupati/disponibili per le basi proprie, nomi completi dal 180% di zoom e dettagli al passaggio del mouse. Pulsante Tutti i nomi per la vista estesa, compatibilmente con lo spazio. I dati riservati della fazione opposta non sono esposti.
+- Filtri indipendenti Porti, Aeroporti, Idroscali, Task force (navali ordinarie e relative frecce); convogli e supporti indipendenti restano separati. Preferenze locali per sessione e fazione; filtri senza effetti sul piano. Rotte, missioni e SQL invariati.
+- Test JavaScript e fixture filtri, zoom, memoria, privacy e layout superati; verifica visiva reale da effettuare.
+
 ## v3.34 — eliminazione unica della task force e delle scorte
 - Elimina task force e Annulla convoglio eseguono, con una sola conferma, la rimozione della formazione e di tutte le scorte di tratta collegate. Le navi e i trasporti tornano disponibili; gli stormi terrestri associati tornano in riserva ove la base è compatibile, altrimenti vengono liberati come quelli imbarcati. Le missioni indipendenti e gli altri convogli restano invariati. Salva piano registra le modifiche secondo la procedura esistente.
 - Test di rimozione a cascata, annullamento, blocco e conservazione delle altre missioni superati. Nessuna modifica SQL. Verifica operativa nel browser da effettuare.
