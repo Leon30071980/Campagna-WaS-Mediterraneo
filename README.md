@@ -1,3 +1,7 @@
+## v3.31 — eliminazione supporto aereo dalla mappa
+- Clic sul contatore aereo indipendente: dettaglio delle missioni, modelli e basi; pulsante Elimina con conferma, rientro in riserva dei soli stormi indipendenti del settore. Le TF, gli imbarcati, le riserve e le altre zone restano inalterate. Eliminazione locale da registrare con Salva piano; azione disabilitata a piano bloccato e in collaudo di sola lettura.
+- Test di rimozione selettiva e sintassi superati. Nessuna modifica SQL. Verifica visiva nel browser da effettuare.
+
 ## v3.30 — scorte navali lungo la rotta dei convogli (13 dicembre 2026)
 - Nello stesso editor del convoglio, oltre alla scorta principale per l'intera rotta, sezione Scorte di tratta: tutte le basi amiche con navi libere compatibili, scelta del tratto per ciascuna unità, NM richieste/disponibili e conteggi di copertura per settore. Nessuna assegnazione automatica; navi già impegnate, in trasferimento, danneggiate o già selezionate per la scorta principale escluse.
 - Il salvataggio unico crea formazioni `scorta` collegate al convoglio, raggruppate per base effettiva e intervallo di settori. Scorte già collegate mantenute e modificabili. Nessun ulteriore trasporto mercantile. Nessuna modifica SQL o cambio delle regole di autonomia/ingaggio. Accesso dal convoglio sulla mappa e da Logistica.
