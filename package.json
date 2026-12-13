@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.33.0",
+  "version": "3.34.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -65,6 +65,7 @@
     "test:convoy-escorts": "node tests/check-convoy-escorts-v330.mjs",
     "test:air-counter-remove": "node tests/check-air-counter-remove-v331.mjs",
     "test:escort-buttons": "node tests/check-escort-buttons-v332.mjs",
-    "test:escort-map": "node tests/check-escort-map-v333.mjs"
+    "test:escort-map": "node tests/check-escort-map-v333.mjs",
+    "test:force-removal": "node tests/check-force-removal-v334.mjs"
   }
 }

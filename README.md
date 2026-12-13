@@ -1,3 +1,7 @@
+## v3.34 — eliminazione unica della task force e delle scorte
+- Elimina task force e Annulla convoglio eseguono, con una sola conferma, la rimozione della formazione e di tutte le scorte di tratta collegate. Le navi e i trasporti tornano disponibili; gli stormi terrestri associati tornano in riserva ove la base è compatibile, altrimenti vengono liberati come quelli imbarcati. Le missioni indipendenti e gli altri convogli restano invariati. Salva piano registra le modifiche secondo la procedura esistente.
+- Test di rimozione a cascata, annullamento, blocco e conservazione delle altre missioni superati. Nessuna modifica SQL. Verifica operativa nel browser da effettuare.
+
 ## v3.33 — scorte di tratta integrate nella rotta del convoglio
 - Eliminati dalla mappa i riquadri autonomi delle scorte di tratta. Le frecce arancioni partono dai porti effettivi e raggiungono il percorso viola nel primo passaggio coperto, con composizione sintetica delle unità. Il percorso del convoglio non viene modificato; i suoi riquadri mantengono navi, aerei e punti aggregati per settore. Le scorte restano modificabili nei dettagli del convoglio e in Logistica. Nessuna modifica al database.
 - Verifica sintattica e test dei punti di ricongiungimento superati. Collaudo visivo sulla cartografia reale da effettuare.
