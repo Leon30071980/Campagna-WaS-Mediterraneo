@@ -159,7 +159,7 @@ export const SEAPLANE_FIELDS=Object.freeze([
   {
     "id": "idro-bengasi",
     "name": "Idroscalo Bengasi",
-    "zoneId": "ionio",
+    "zoneId": "libico",
     "slots": 2,
     "controlPort": "bengasi",
     "firstTurn": 0,
