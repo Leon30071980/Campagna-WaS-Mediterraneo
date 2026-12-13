@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.33</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.34</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -482,7 +482,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v327-mission-wizard .v327-route-fields select{width:100%;max-width:100%;min-width:0}
 .v327-mission-wizard .v327-footer{justify-content:space-between;margin-top:12px}
 .v226-zone-command .v242-mission[hidden],.v226-zone-command .v242-actions[hidden]{display:none!important}
-/* v3.33 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
+/* v3.34 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
 .v330-escort-panel{margin:12px 0;padding:10px;border:1px solid #8795a15c;border-radius:8px;min-width:0}
 .v330-escort-panel>summary{cursor:pointer;font-weight:700}
 .v330-escort-ship{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,1.3fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #8795a12b}
@@ -500,7 +500,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.33</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.34</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -645,7 +645,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.33: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.34: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -685,7 +685,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.33 (otto zone, migrazione 102B). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==8||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.34 (otto zone, migrazione 102B). Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
  if(geography.routePlanProtocol!==ROUTE_PLAN_PROTOCOL||payload(own)?.routePlanProtocol!==ROUTE_PLAN_PROTOCOL)throw Error('Protocolli rotte Nhost non coerenti (atteso '+ROUTE_PLAN_PROTOCOL+'; bootstrap '+String(geography.routePlanProtocol??'assente')+'; piano '+String(payload(own)?.routePlanProtocol??'assente')+'). Nessuna modifica inviata.');
@@ -739,7 +739,7 @@ const isRecon109=w=>airMissions109()&&w?.airMission==='recon';
 const airMissionLabel109=w=>isRecon109(w)?'Ricognizione':'Supporto navale';
 function airReconPoints(wings){return airMissions109()?wings.reduce((n,w)=>n+(wingInReserve(w)?0:isRecon109(w)?2:1),0):legacyAirReconPoints(wings);}
 function airReconProbability(wings){return (7-airReconThreshold(airReconPoints(wings)))/6;}
-// v3.33: mirror SQL 109 validation, without rewriting existing plans.
+// v3.34: mirror SQL 109 validation, without rewriting existing plans.
 function validAirMission109(w){return (!Object.hasOwn(w,'airMission')||(['recon','support'].includes(w.airMission)&&!Object.hasOwn(w,'reserve')))&&!(w.airMission==='recon'&&(Object.hasOwn(w,'forceId')||Object.hasOwn(w,'carrierShip')));}
 function airMissionFixture109(){const r={airMission:'recon'},s={airMission:'support'},legacy={},reserve={reserve:true};return airMissions109()&&airReconPoints([r])===2&&airReconPoints([s])===1&&airReconPoints([r,s,legacy,reserve])===4&&airReconThreshold(airReconPoints([r]))===5&&airReconThreshold(airReconPoints([s]))===6&&[r,s,legacy,reserve,{carrierShip:'CV'}].every(validAirMission109)&&[{airMission:'invalid'},{airMission:'recon',forceId:'TF'},{airMission:'recon',carrierShip:'CV'},{airMission:'support',reserve:true}].every(w=>!validAirMission109(w));}
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
@@ -747,7 +747,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.33'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.33 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.34'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.34 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -860,6 +860,40 @@ function setWingForce(wid,id){
 }
 function assertWingLinks(){for(const w of draft.wings.filter(w=>w.forceId)){if(!canLinkWing(w,allPlanForces108().find(f=>f.id===w.forceId)))throw Error('Scollegare prima gli stormi terrestri fuori dalla nuova rotta della TF')}if(airOpsActive()&&allPlanForces108().some(f=>landSupportCount(draft.wings,f.id)>4))throw Error('Massimo 4 stormi terrestri per TF')}
 function detachForceWings(id){for(const w of draft.wings)if(!w.carrierShip&&w.forceId===id)delete w.forceId}
+// v3.34 — deleting an ordinary mission releases its entire dependent escort tree atomically.
+function forceRemoval334(plan,id){
+ const root=plan.forces.find(f=>f.id===id);if(!root)throw Error('Task force non disponibile');
+ const ids=new Set([id]);let changed=true;
+ while(changed){changed=false;for(const f of plan.forces)if(f.mission==='scorta'&&ids.has(f.escortFor)&&!ids.has(f.id)){ids.add(f.id);changed=true}}
+ const forces=plan.forces.filter(f=>ids.has(f.id)),ships=new Set(forces.flatMap(f=>f.shipIds||[]));
+ const wings=plan.wings.filter(w=>w.carrierShip?ships.has(w.carrierShip):ids.has(w.forceId));
+ return {root,ids,forces,ships,wings};
+}
+function removeForceTree334(id){
+ const group=forceRemoval334(draft,id),release=new Set();
+ for(const w of group.wings){
+  // Use the same release semantics as the existing carrier "Libera" action.
+  if(w.carrierShip||!reserveOpsActive()){release.add(w.id);continue}
+  const f=airfield(w.baseId),u=model.own.catalog_aircraft.find(a=>a.nome===w.typeId);
+  if(airBaseEligible(u,f))reserveWing(w);else release.add(w.id);
+ }
+ draft.wings=draft.wings.filter(w=>!release.has(w.id));
+ draft.forces=draft.forces.filter(f=>!group.ids.has(f.id));
+ if(group.ids.has(editingForce))editingForce='';
+ if(group.ids.has(mapRangeForce))mapRangeForce='';
+ if(group.ids.has(mapFleetDetail))mapFleetDetail=null;
+ mapPlansCache=null;mapCardCache=null;
+ return group;
+}
+function confirmForceRemoval334(id){
+ if(!model||locked()||busy||readOnly325)throw Error('Piano bloccato');
+ const g=forceRemoval334(draft,id);
+ const message='Eliminare '+g.root.name+(g.forces.length>1?' e tutte le '+(g.forces.length-1)+' scorte collegate':'')+'? '+g.ships.size+' navi tornano disponibili nei rispettivi porti.'+(g.wings.length?' '+g.wings.length+' stormi associati vengono ritirati in riserva o liberati (imbarcati), senza perdite.':'');
+ if(!confirm(message))return null;
+ change(()=>removeForceTree334(id));
+ notify('Missione eliminata con tutte le scorte e i supporti collegati. Premi Salva piano per registrare la modifica.');
+ return g.ids;
+}
 function summarizeWings(wings){const counts=new Map();for(const w of wings){const k=w.typeId||w.type||'—';counts.set(k,(counts.get(k)||0)+1)}return {count:wings.length,parts:[...counts].sort((a,b)=>a[0].localeCompare(b[0],'it')).map(([k,n])=>n+' '+k)}}
 function forceAirSummary(f,wings=draft.wings){return summarizeWings(wings.filter(w=>wingForceId(w)===f.id))}
 
@@ -1095,7 +1129,7 @@ function applyCounterPositions(layout,convoys){
  if(b){item.box=b;if(item.sector){const track=counterTrack(item,convoys)||[],anchor=nearestTrackPoint(track,[b.x+b.w/2,b.y+b.h/2]);item.routeLink=anchor.distance>0.01?anchor.point:null;}}
  }
 }
-// v3.33 — a sectional escort has no map counter. Its arrow joins the visible convoy track
+// v3.34 — a sectional escort has no map counter. Its arrow joins the visible convoy track
 // in the first covered passage, including a distinct occurrence of a repeated sea sector.
 function escortRendezvous333(router,convoyData,first,home,pin,start,boxes=[],used=[]){
  const zone=convoyData.sequence[first];if(!zone)throw Error('Settore iniziale della scorta non valido');
@@ -2285,11 +2319,11 @@ function openForceDetails(id,z='',passageIndex=undefined){
  else table(dialog,['Aereo','Base / portaerei','Stormi'],[...groups.values()].map(v=>[v.model,v.location,v.count]));
  const err=add(dialog,'div','','note');err.setAttribute('role','status');
  const foot=add(dialog,'div',undefined,'v242-footer');
- button(foot,'Elimina task force',()=>{try{if(locked()||busy)throw Error('Piano bloccato');if(draft.forces.some(t=>t.escortFor===id))throw Error('Rimuovere prima la scorta del convoglio');if(draft.wings.some(w=>w.carrierShip&&f.shipIds.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi imbarcati');if(!confirm('Eliminare '+f.name+'? Le navi restano nei porti; gli stormi terrestri tornano indipendenti.'))return;change(()=>{detachForceWings(id);draft.forces=draft.forces.filter(t=>t.id!==id);});dialog.close();notify('Task force eliminata dal piano locale. Premi Salva piano per confermare.')}catch(e){err.textContent=e.message;err.className='error'}},'danger',!can);
+ button(foot,'Elimina task force',()=>{try{if(confirmForceRemoval334(id))dialog.close()}catch(e){err.textContent=e.message;err.className='error'}},'danger',!can||readOnly325);
  button(foot,'Salva piano',()=>{if(!dirty){err.textContent='Nessuna modifica da salvare';return}dialog.close();run(()=>mutate('save_plan',{plan:draft,rev:rev()}))},'primary v242-save',!can);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v3.33 — the map's independent air counter has a direct detail/remove dialog.
+// v3.34 — the map's independent air counter has a direct detail/remove dialog.
 function withdrawAirCounter331(z){
  const members=independentAirCounter331(z);
  if(!members.length)throw Error('Nessuno stormo indipendente nella zona');
@@ -2333,8 +2367,8 @@ function portTaskForceSelection(ids,pool,portId,limit=100){
  return {members,missing,all,canAdd:missing.length>0&&selected.size+missing.length<=limit,
  next:all?ids.filter(n=>!members.includes(n)):[...selected,...missing]};
 }
-// v3.33 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
-// v3.33: explicit, exclusive route buttons; pressing the selected route clears it.
+// v3.34 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
+// v3.34: explicit, exclusive route buttons; pressing the selected route clears it.
 function escortRouteButtons332(parent,candidate,picks,onChange,zoneLabel=zoneName){
  const controls=add(parent,'div',undefined,'v332-escort-options');
  controls.setAttribute('role','group');controls.setAttribute('aria-label','Tratto di scorta · '+candidate.st.ship);
@@ -2447,7 +2481,7 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false,initial=null){
  const d=add(row,'div',undefined,'grow');add(d,'strong',f.name+' · '+m.label);add(d,'small',f.shipIds.length+' navi · '+mapForceComposition(f).join(' · '));add(d,'small',forceZones(f).map(zoneName).join(' → '));const aircraft=forceAirSummary(f);if(aircraft.count)add(d,'small',aircraft.count+' stormi · '+aircraft.parts.join(' · '),'v231-air-caption');
  button(row,'Aviazione',()=>attempt(()=>{stageNaval?.();airTarget=f.id;current='air';draw()}),'sm');
  button(row,'Modifica',()=>attempt(()=>{stageNaval?.();editing=f.id;form=newForm(draft.forces.find(t=>t.id===f.id));draw()}),'sm');
- button(row,'Elimina',()=>attempt(()=>{if(draft.forces.some(t=>t.escortFor===f.id))throw Error('Rimuovere prima la scorta del convoglio');if(draft.wings.some(w=>w.carrierShip&&f.shipIds.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi imbarcati');if(!confirm('Eliminare '+f.name+'? Le navi restano nei porti; gli stormi terrestri tornano indipendenti.'))return;apply(()=>{detachForceWings(f.id);draft.forces=draft.forces.filter(t=>t.id!==f.id)});if(editing===f.id){editing='';form=null}draw()}),'sm danger');
+ button(row,'Elimina',()=>attempt(()=>{const removed=confirmForceRemoval334(f.id);if(!removed)return;if(removed.has(editing)||removed.has(form?.id)||removed.has(form?.escortFor)){editing='';form=null;initialForm=null}if(removed.has(airTarget))airTarget='';draw()}),'sm danger',readOnly325);
  }
  if(!form){form=newForm(draft.forces.find(f=>f.id===editing));if(!editing&&initialForm){Object.assign(form,initialForm);initialForm=null;}}
  const state=form,existing=draft.forces.find(f=>f.id===state.id);
@@ -2778,7 +2812,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.33 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.34 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -2896,7 +2930,7 @@ function rulesView(g){
  para(p,'Scorta Convoglio comprende due modalità: pianificazione del convoglio principale e aggregazione a una rotta già pianificata. I sommergibili sono consentiti solo in pattugliamento. Se la fazione non ha alcuna TF iniziale nella zona, le sue TF di supporto iniziano dal turno 1. La scorta può seguire un tratto contiguo o l’intera rotta: il protocollo 088 mantiene questa compatibilità. Nessun bonus cumulativo per più pattugliamenti.');
  });
  chapter('4','Stormi e portaerei',p=>{
- if(airOpsActive()){bullets(p,['Massimo quattro stormi per modello per fazione, terrestri e imbarcati, meno i rimpiazzi. Massimo quattro stormi terrestri per TF, in tutti i settori complessivamente. Gli imbarcati sono limitati da Hangar e disponibilità del modello.','Ogni stormo terrestre ha una base amica fisica (2, 4 o 6 slot) e una sola zona operativa. La distanza in linea d’aria dal centro strategico della zona non può superare il raggio operativo del modello (stima di gioco). Un aeroporto può supportare settori differenti, ma ogni stormo occupa un unico slot.',airMissions109()?'Gli stormi in Ricognizione forniscono 2 punti avvistamento e non partecipano alla battaglia. Gli stormi in Supporto navale indipendente forniscono 1 punto e sono estratti con soglia D6 in base alla distanza (2+/3+/4+/5+/6 entro 20/40/60/80/100% del raggio), entrando al turno 1. Gli stormi associati e imbarcati seguono la TF.':'Gli indipendenti forniscono 2 punti ricognizione e sono estratti singolarmente con soglia D6 proporzionale alla distanza dalla base (2+/3+/4+/5+/6 entro 20/40/60/80/100% del raggio); se estratti entrano dal turno 1. Gli associati e imbarcati forniscono 1 punto ciascuno e partecipano automaticamente con la propria TF impegnata. Gli associati terrestri restano nel settore assegnato anche se la TF attraversa più zone.','Imbarcabili: terra o portaerei; imbarcati: solo portaerei. Una CV/CVL deve essere operativa e inserita in TF; ogni stormo occupa uno slot Hangar. Sbarcare prima di rimuovere la CV dalla TF. Scollegare lo stormo terrestre non libera lo slot aeroportuale.','Uno stormo distrutto assegna punti all’avversario e salta la stagione successiva. Non esistono riparazioni degli stormi. Gli esiti di portaerei e aerei sono separati.']);return;}
+ if(airOpsActive()){bullets(p,['Massimo quattro stormi per modello per fazione, terrestri e imbarcati, meno i rimpiazzi. Massimo quattro stormi terrestri per TF, in tutti i settori complessivamente. Gli imbarcati sono limitati da Hangar e disponibilità del modello.','Ogni stormo terrestre ha una base amica fisica (2, 4 o 6 slot) e una sola zona operativa. La distanza in linea d’aria dal centro strategico della zona non può superare il raggio operativo del modello (stima di gioco). Un aeroporto può supportare settori differenti, ma ogni stormo occupa un unico slot.',airMissions109()?'Gli stormi in Ricognizione forniscono 2 punti avvistamento e non partecipano alla battaglia. Gli stormi in Supporto navale indipendente forniscono 1 punto e sono estratti con soglia D6 in base alla distanza (2+/3+/4+/5+/6 entro 20/40/60/80/100% del raggio), entrando al turno 1. Gli stormi associati e imbarcati seguono la TF.':'Gli indipendenti forniscono 2 punti ricognizione e sono estratti singolarmente con soglia D6 proporzionale alla distanza dalla base (2+/3+/4+/5+/6 entro 20/40/60/80/100% del raggio); se estratti entrano dal turno 1. Gli associati e imbarcati forniscono 1 punto ciascuno e partecipano automaticamente con la propria TF impegnata. Gli associati terrestri restano nel settore assegnato anche se la TF attraversa più zone.','Imbarcabili: terra o portaerei; imbarcati: solo portaerei. Una CV/CVL deve essere operativa e inserita in TF; ogni stormo occupa uno slot Hangar. Sbarcare prima di rimuovere una singola CV dalla TF. Eliminando l’intera TF, anche le scorte collegate e i loro stormi vengono liberati automaticamente; gli stormi terrestri tornano in riserva quando la base è disponibile. Scollegare lo stormo terrestre non libera lo slot aeroportuale.','Uno stormo distrutto assegna punti all’avversario e salta la stagione successiva. Non esistono riparazioni degli stormi. Gli esiti di portaerei e aerei sono separati.']);return;}
  bullets(p,['Massimo quattro stormi dello stesso tipo per fazione, sommando quelli terrestri e imbarcati. Sono ammessi solo modelli in servizio nella stagione.','Terrestre e Idrovolante operano da aeroporti amici con 2, 4 o 6 slot. Imbarcabile può operare da terra o nave; Imbarcato esclusivamente da portaerei. Riempimento automatico per aeroporto, zona o fazione, ponderato per importanza storica, stagione, PT già presenti e ruolo del velivolo, senza rimuovere le assegnazioni esistenti. Con protocollo 101 gli stormi stanziati restano in riserva fino all’impiego manuale: non contribuiscono alla ricognizione o alle battaglie. Ogni stormo terrestre può essere indipendente oppure associato a una sola TF che opera nella zona della sua base. Gli stormi associati e quelli imbarcati entrano in battaglia insieme alla TF; quelli indipendenti dal turno 1. Il tiro aereo di ricognizione resta indipendente. Scollegare non libera lo slot aeroportuale.','Una CV/CVL deve essere operativa e inserita in una task force. Ogni stormo occupa uno slot della capacità Hangar della nave (3 se non specificata). La base dello stormo coincide con quella effettiva della portaerei; la zona operativa segue la formazione anche se il porto principale è diverso.','Per rimuovere una portaerei dalla task force occorre prima rimuovere i suoi stormi. Gli stormi seguono la zona della formazione.','Uno stormo distrutto assegna punti all’avversario e riduce di uno la disponibilità del modello per l’intera stagione successiva. Torna disponibile due stagioni dopo la perdita. Non esistono riparazioni degli stormi.','Gli esiti della portaerei e degli stormi sono separati: nessuna perdita aerea automatica in caso di affondamento della nave.']);
  });
  chapter('5','Avvistamento e scelta dello scontro',p=>{
@@ -3081,7 +3115,7 @@ function merchantView(g){
   button(r,'Modifica rotta',()=>editConvoyRoute(f.id),'sm',!can);
   button(r,'Scorta principale e di tratta',()=>openZoneCommand(mapForceZone(f),'naval',f.id,true),'sm',!can);
   button(r,'Scorta aerea',()=>openZoneCommand(mapForceZone(f),'air',f.id),'sm',!can);
-  button(r,'Annulla',()=>{try{change(()=>{if(escorts.length)throw Error('Rimuovere prima le scorte di tratta');if(f.shipIds.some(id=>draft.wings.some(w=>w.carrierShip===id)))throw Error('Sbarcare prima gli stormi imbarcati');detachForceWings(f.id);draft.forces=draft.forces.filter(x=>x.id!==f.id)})}catch(e){notify(e.message,true)}},'sm danger',!can);
+  button(r,'Annulla',()=>confirmForceRemoval334(f.id),'sm danger',!can||readOnly325);
  }
  if(!planned.length)add(p,'p','Nessun convoglio pianificato.','note');
  add(p,'p','Per aggiungere scorte da porti intermedi, aprire Scorta principale e di tratta del convoglio e scegliere i settori compatibili per ogni nave. Le scorte sono collegate al convoglio senza consumare altri gruppi mercantili. Un convoglio avvistato fuori dalla battaglia principale affronta un tiro di interdizione secondaria: nessun attaccante = successo, attaccanti non superiori alla protezione = perdita al 6, superiorità di 1–3 = perdita al 5+, superiorità di almeno 4 = perdita al 4+. La rotta può essere automatica, alternativa o manuale; le scorte e gli avvistamenti seguono la sequenza effettiva.','note');
@@ -3699,7 +3733,7 @@ function forcePlanning(g,local,can){
  button(row,'Crea task force',()=>openZoneCommand(target.value,'naval'),'primary',!can);
  add(editor,'small','Selezionare le navi dei porti compatibili. Il porto di riferimento viene ricavato automaticamente; solo il convoglio richiede una rotta esplicita.','note');
  const forces=[...draft.forces].sort((a,b)=>String(port(a.portId)?.name||a.portId).localeCompare(String(port(b.portId)?.name||b.portId))||a.name.localeCompare(b.name));
- for(const t of forces){const r=add(forceList,'div',undefined,'row v2-force-row v29-force-record'),detail=add(r,'div',undefined,'grow');add(detail,'strong',t.name+' · '+missionLabel(t.mission));add(detail,'div',(port(t.portId)?.name||t.portId)+' · '+t.shipIds.length+' navi · '+t.shipIds.reduce((n,id)=>n+Number(ship(id)?.pt||0),0)+' PT','note');const membersDetail=add(detail,'details');add(membersDetail,'summary','Mostra unità');add(membersDetail,'small',t.shipIds.join(', '));for(const n of t.shipIds.filter(n=>['CV','CVL'].includes(ship(n)?.tipo)))add(detail,'small',n+' · Hangar '+carrierWingCount(n)+' / '+carrierCapacity(ship(n)));if(rangeActive())add(detail,'small','Zone: '+forceZones(t).map(zoneName).join(' → ')+' · raggio A/R '+forceBudget(t.shipIds.map(ship)).radius+' NM');if(t.destinationId)add(detail,'small','Destinazione: '+(port(t.destinationId)?.name||t.destinationId));if(t.returnBaseId)add(detail,'small','Porto di arrivo: '+(port(t.returnBaseId)?.name||t.returnBaseId));if(t.escortFor)add(detail,'small','Scorta: '+(draft.forces.find(v=>v.id===t.escortFor)?.name||'Convoglio'));button(r,'Mostra rotta',()=>{mapRangeForce=t.id;showForceRoutes=true;mapZoom=false;render();document.querySelector('.v2-original-map')?.scrollIntoView({block:'center',behavior:'smooth'})},'sm');button(r,'Aviazione',()=>openZoneCommand(mapForceZone(t),'air',t.id),'sm',!can);button(r,'Modifica',()=>{openZoneCommand(mapForceZone(t),'naval',t.id,true)},'sm',!can);button(r,'Elimina',()=>change(()=>{if(draft.forces.some(x=>x.escortFor===t.id))throw new Error('Rimuovere prima la scorta');if(draft.wings.some(w=>w.carrierShip&&t.shipIds.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi imbarcati.');detachForceWings(t.id);draft.forces=draft.forces.filter(x=>x.id!==t.id);if(editingForce===t.id)editingForce=''}),'sm danger',!can)}
+ for(const t of forces){const r=add(forceList,'div',undefined,'row v2-force-row v29-force-record'),detail=add(r,'div',undefined,'grow');add(detail,'strong',t.name+' · '+missionLabel(t.mission));add(detail,'div',(port(t.portId)?.name||t.portId)+' · '+t.shipIds.length+' navi · '+t.shipIds.reduce((n,id)=>n+Number(ship(id)?.pt||0),0)+' PT','note');const membersDetail=add(detail,'details');add(membersDetail,'summary','Mostra unità');add(membersDetail,'small',t.shipIds.join(', '));for(const n of t.shipIds.filter(n=>['CV','CVL'].includes(ship(n)?.tipo)))add(detail,'small',n+' · Hangar '+carrierWingCount(n)+' / '+carrierCapacity(ship(n)));if(rangeActive())add(detail,'small','Zone: '+forceZones(t).map(zoneName).join(' → ')+' · raggio A/R '+forceBudget(t.shipIds.map(ship)).radius+' NM');if(t.destinationId)add(detail,'small','Destinazione: '+(port(t.destinationId)?.name||t.destinationId));if(t.returnBaseId)add(detail,'small','Porto di arrivo: '+(port(t.returnBaseId)?.name||t.returnBaseId));if(t.escortFor)add(detail,'small','Scorta: '+(draft.forces.find(v=>v.id===t.escortFor)?.name||'Convoglio'));button(r,'Mostra rotta',()=>{mapRangeForce=t.id;showForceRoutes=true;mapZoom=false;render();document.querySelector('.v2-original-map')?.scrollIntoView({block:'center',behavior:'smooth'})},'sm');button(r,'Aviazione',()=>openZoneCommand(mapForceZone(t),'air',t.id),'sm',!can);button(r,'Modifica',()=>{openZoneCommand(mapForceZone(t),'naval',t.id,true)},'sm',!can);button(r,'Elimina',()=>confirmForceRemoval334(t.id),'sm danger',!can||readOnly325)}
  if(!forces.length)add(forceList,'p','Nessuna task force pianificata. Crea una nuova formazione scegliendo la zona operativa.','note');
 }
 function carrierCapacity(u){const v=Number(u?.hangar??3);return Number.isInteger(v)&&v>=0&&v<=20?v:0}
