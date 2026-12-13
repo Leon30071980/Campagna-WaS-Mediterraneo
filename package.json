@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.26.0",
+  "version": "3.27.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -60,6 +60,7 @@
     "test:route-imports-v319": "node tests/check-route-imports-v319.mjs",
     "test:map-supply": "node tests/check-map-supply-v320.mjs",
     "test:sql108": "node tests/check-sql108-v325.mjs",
-    "test:menu-convoys": "node tests/check-menu-convoys-v326.mjs"
+    "test:menu-convoys": "node tests/check-menu-convoys-v326.mjs",
+    "test:mission-wizard": "node tests/check-mission-wizard-v327.mjs"
   }
 }
