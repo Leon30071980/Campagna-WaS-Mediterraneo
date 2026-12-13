@@ -1,3 +1,7 @@
+## v3.37 — Mar Libico, SQL 110 installata
+- Collaudo e installazione SQL 110 superati: nove zone, 1.640 rotte, 554 sequenze aggiornate, 369 distanze navali e 450 aeree; 24 casi D6, stagione integrata con rollback dello scenario, campagna preservata. Nessuna missione o riserva esistente da modificare; backup creato.
+- Frontend allineato al protocollo geography-110-v1. Verifica sintattica e test della matrice candidato superati; verifica bilaterale di sola lettura e controllo visivo della mappa ancora necessari. Le nuove distanze sono approssimazioni di gioco.
+
 ## v3.36 — candidato Mar Libico / SQL 110 (non ancora pubblicato)
 - Nove zone: Libico collegato a Ionio, Sicilia, Egeo, Orientale; Ionio non più direttamente con Orientale. Bengasi, Benina e idroscalo Bengasi in Libico; Tobruk invariato.
 - 1.640 rotte, 554 sequenze aggiornate, NM porto-porto invariati; 369 distanze navali e 450 aeree. Nuovi valori di gioco approssimati: calibrazione operativa da verificare. Test candidato di coerenza matrice e campionamento poligoni superati. Non equivale a verifica del raster e di tutte le geometrie di navigazione.
