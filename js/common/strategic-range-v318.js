@@ -17,7 +17,7 @@ export function customRoute(base,zones,edges=ZONE_EDGES){
 export function portRoute(a,b,zones){return customRoute(standardRoute(a,b),zones);}
 export function convoyRouteOptions106(a,b){
  const base=standardRoute(a,b),from=base.zones[0],to=base.zones.at(-1),paths=[];
- function visit(path){const last=path.at(-1);if(last===to){paths.push(customRoute(base,path));return;}if(path.length>=8)return;
+ function visit(path){const last=path.at(-1);if(last===to){paths.push(customRoute(base,path));return;}if(path.length>=9)return;
  for(const [x,y] of ZONE_EDGES){const next=x===last?y:y===last?x:null;if(next&&!path.includes(next))visit([...path,next]);}}
  visit([from]);return paths.filter(r=>JSON.stringify(r.zones)!==JSON.stringify(base.zones)).sort((a,b)=>a.nm-b.nm||a.zones.length-b.zones.length||a.zones.join('|').localeCompare(b.zones.join('|')));
 }
@@ -32,6 +32,6 @@ export function evaluateRendezvous(origin,assembly,destination,units,routeZones)
 export function missionZones(force,forces){
  if(force.mission==='convoglio')return portRoute(force.portId,force.destinationId,force.routeZones).zones;
  if(force.mission==='scorta'){const c=forces.find(f=>f.id===force.escortFor&&f.mission==='convoglio');if(!c)throw Error('Convoglio assente');const z=portRoute(c.portId,c.destinationId,c.routeZones).zones,i=force.escortStart??0,j=force.escortEnd??z.length-1;if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<i||j>=z.length)throw Error('Tratto scorta non valido');return z.slice(i,j+1);}
- if(force.routeZones!==undefined)throw Error('Rotta personalizzata riservata ai convogli');if(!['occidente','sardegna','tirreno','sicilia','ionio','adriatico','egeo','levante'].includes(force.zoneId))throw Error('Zona sconosciuta');return [force.zoneId];
+ if(force.routeZones!==undefined)throw Error('Rotta personalizzata riservata ai convogli');if(!['occidente','sardegna','tirreno','sicilia','ionio','adriatico','egeo','levante','libico'].includes(force.zoneId))throw Error('Zona sconosciuta');return [force.zoneId];
 }
 export function presentInZone(force,forces,z){return missionZones(force,forces).includes(z);}
