@@ -7,7 +7,7 @@ export function edgeWeight(zones,edges=ZONE_EDGES){
 }
 export function customRoute(base,zones,edges=ZONE_EDGES){
  if(zones===undefined)return {...base,zones:[...base.zones]};
- if(!Array.isArray(zones)||zones.length<1||zones.length>8||zones.some(z=>typeof z!=='string'))throw Error('Sequenza rotta non valida');
+ if(!Array.isArray(zones)||zones.length<1||zones.length>9||zones.some(z=>typeof z!=='string'))throw Error('Sequenza rotta non valida');
  if(zones[0]!==base.zones[0]||zones.at(-1)!==base.zones.at(-1))throw Error('La rotta deve collegare i settori dei due porti');
  if(JSON.stringify(zones)===JSON.stringify(base.zones))return {...base,zones:[...zones]};
  if(new Set(zones).size!==zones.length)throw Error('Non ripetere i settori nella rotta manuale');
