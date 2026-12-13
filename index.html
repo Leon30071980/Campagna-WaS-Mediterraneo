@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.36</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.37</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -482,7 +482,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v327-mission-wizard .v327-route-fields select{width:100%;max-width:100%;min-width:0}
 .v327-mission-wizard .v327-footer{justify-content:space-between;margin-top:12px}
 .v226-zone-command .v242-mission[hidden],.v226-zone-command .v242-actions[hidden]{display:none!important}
-/* v3.36 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
+/* v3.37 — escort groups attached to the same convoy, with explicit sectors and naval bases. */
 .v330-escort-panel{margin:12px 0;padding:10px;border:1px solid #8795a15c;border-radius:8px;min-width:0}
 .v330-escort-panel>summary{cursor:pointer;font-weight:700}
 .v330-escort-ship{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,1.3fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #8795a12b}
@@ -494,7 +494,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v330-escort-coverage{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .v330-escort-coverage span{padding:4px 7px;border:1px solid #8795a15c;border-radius:5px;font-size:12px}
 @media(max-width:620px){.v330-escort-ship{grid-template-columns:1fr}}
-/* v3.36 — compact strategic base labels, using the existing collision layout. */
+/* v3.37 — compact strategic base labels, using the existing collision layout. */
 .v335-map-filters{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
 .v335-map-filters .btn{min-height:30px;padding:4px 10px}
 .v335-map-filters .btn[aria-pressed="true"]{font-weight:700}
@@ -508,7 +508,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.36</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.37</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -528,7 +528,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 <div id="status" class="nhost-info v2-status" role="status" aria-live="polite"></div>
 <dialog id="dlg"><div class="dbody"><h3 id="dlg-t"></h3><div class="note" id="dlg-m"></div></div><div class="dfoot"><button class="btn primary" id="dlg-ok">Chiudi</button></div></dialog>
 <script type="module">
-import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js?v=3.36';
+import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js?v=3.37';
 import {tacticalScale,scaledTacticalBox,tacticalTransform,scaledDash} from './js/common/strategic-tactical-scale-v255.js?v=2.55';
 import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strategic-base-labels-v320.js?v=3.20';
 import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.20';
@@ -543,7 +543,7 @@ import {legacyReturns,clearOrdinaryReturns,referencePort} from './js/common/stra
 import {sameForceForm} from './js/common/strategic-single-save-v283.js?v=2.83';
 import {NAVAL_MISSIONS,CONVOY_ROLES,missionCategory,missionLabel,missionRole} from './js/common/strategic-missions-v270.js?v=2.70';
 import {AIRPORT_MAP as LAND_AIRPORT_MAP,clampViewport,zoomViewport,panViewport,airportPublicSummary} from './js/common/strategic-map-controls-v252.js?v=2.52';
-import {SEAPLANE_PROTOCOL,SEAPLANE_FIELDS,SEAPLANE_MAP,isSeaplaneField,compatibleAirfield,expectedAirfields} from './js/common/strategic-seaplane-v39.js?v=3.36';
+import {SEAPLANE_PROTOCOL,SEAPLANE_FIELDS,SEAPLANE_MAP,isSeaplaneField,compatibleAirfield,expectedAirfields} from './js/common/strategic-seaplane-v39.js?v=3.37';
 const AIRPORT_MAP=Object.freeze({...LAND_AIRPORT_MAP,...SEAPLANE_MAP});
 import {assessReturn,returnZones} from './js/common/strategic-return-preview-v259.js?v=2.59';
 import {navalConeGroups,navalConeName} from './js/common/strategic-naval-cones-v261.js?v=2.61';
@@ -562,9 +562,9 @@ import {HEADER_AXIS} from './js/axis/header.js';
 import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=1.84';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
-import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.36';
-import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.36';
-import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v39.js?v=3.36';
+import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.37';
+import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.37';
+import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v39.js?v=3.37';
 import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v318.js?v=3.19';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
@@ -653,7 +653,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.36: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.37: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -693,7 +693,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.36 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.37 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -748,7 +748,7 @@ const isRecon109=w=>airMissions109()&&w?.airMission==='recon';
 const airMissionLabel109=w=>isRecon109(w)?'Ricognizione':'Supporto navale';
 function airReconPoints(wings){return airMissions109()?wings.reduce((n,w)=>n+(wingInReserve(w)?0:isRecon109(w)?2:1),0):legacyAirReconPoints(wings);}
 function airReconProbability(wings){return (7-airReconThreshold(airReconPoints(wings)))/6;}
-// v3.36: mirror SQL 109 validation, without rewriting existing plans.
+// v3.37: mirror SQL 109 validation, without rewriting existing plans.
 function validAirMission109(w){return (!Object.hasOwn(w,'airMission')||(['recon','support'].includes(w.airMission)&&!Object.hasOwn(w,'reserve')))&&!(w.airMission==='recon'&&(Object.hasOwn(w,'forceId')||Object.hasOwn(w,'carrierShip')));}
 function airMissionFixture109(){const r={airMission:'recon'},s={airMission:'support'},legacy={},reserve={reserve:true};return airMissions109()&&airReconPoints([r])===2&&airReconPoints([s])===1&&airReconPoints([r,s,legacy,reserve])===4&&airReconThreshold(airReconPoints([r]))===5&&airReconThreshold(airReconPoints([s]))===6&&[r,s,legacy,reserve,{carrierShip:'CV'}].every(validAirMission109)&&[{airMission:'invalid'},{airMission:'recon',forceId:'TF'},{airMission:'recon',carrierShip:'CV'},{airMission:'support',reserve:true}].every(w=>!validAirMission109(w));}
 const airOpsActive=()=>model?.boot?.airOpsProtocol==='air-operations-v251'&&model?.own?.airOpsProtocol==='air-operations-v251';
@@ -756,7 +756,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.36'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.36 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.37'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.37 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -869,7 +869,7 @@ function setWingForce(wid,id){
 }
 function assertWingLinks(){for(const w of draft.wings.filter(w=>w.forceId)){if(!canLinkWing(w,allPlanForces108().find(f=>f.id===w.forceId)))throw Error('Scollegare prima gli stormi terrestri fuori dalla nuova rotta della TF')}if(airOpsActive()&&allPlanForces108().some(f=>landSupportCount(draft.wings,f.id)>4))throw Error('Massimo 4 stormi terrestri per TF')}
 function detachForceWings(id){for(const w of draft.wings)if(!w.carrierShip&&w.forceId===id)delete w.forceId}
-// v3.36 — deleting an ordinary mission releases its entire dependent escort tree atomically.
+// v3.37 — deleting an ordinary mission releases its entire dependent escort tree atomically.
 function forceRemoval334(plan,id){
  const root=plan.forces.find(f=>f.id===id);if(!root)throw Error('Task force non disponibile');
  const ids=new Set([id]);let changed=true;
@@ -913,7 +913,7 @@ const SHOW_ZONE_DASHBOARD=false;
 let mapRangeForce='',showForceRoutes=true,mapFleetDetail=null,showAllMapPorts=false;
 let showMapSupply=true,showMapSources=false,showMapNeeds=false,showMapConvoys=true;
 let mapViewport=null,showAllMapAirports=false,mapAirportRange=null,mapBaseObserver=null;
-// v3.36 — view-only preferences, isolated by session and faction.
+// v3.37 — view-only preferences, isolated by session and faction.
 const MAP_FILTER_DEFAULTS335=Object.freeze({ports:true,airports:true,seaplanes:true,tf:true,allNames:false});
 function normalizeMapFilters335(value){return Object.fromEntries(Object.entries(MAP_FILTER_DEFAULTS335).map(([k,v])=>[k,typeof value?.[k]==='boolean'?value[k]:v]))}
 const mapFiltersKey335=()=> 'was-map-filters-v335:'+model.row.session_id+':'+model.row.side;
@@ -1154,7 +1154,7 @@ function applyCounterPositions(layout,convoys){
  if(b){item.box=b;if(item.sector){const track=counterTrack(item,convoys)||[],anchor=nearestTrackPoint(track,[b.x+b.w/2,b.y+b.h/2]);item.routeLink=anchor.distance>0.01?anchor.point:null;}}
  }
 }
-// v3.36 — a sectional escort has no map counter. Its arrow joins the visible convoy track
+// v3.37 — a sectional escort has no map counter. Its arrow joins the visible convoy track
 // in the first covered passage, including a distinct occurrence of a repeated sea sector.
 function escortRendezvous333(router,convoyData,first,home,pin,start,boxes=[],used=[]){
  const zone=convoyData.sequence[first];if(!zone)throw Error('Settore iniziale della scorta non valido');
@@ -2362,7 +2362,7 @@ function openForceDetails(id,z='',passageIndex=undefined){
  button(foot,'Salva piano',()=>{if(!dirty){err.textContent='Nessuna modifica da salvare';return}dialog.close();run(()=>mutate('save_plan',{plan:draft,rev:rev()}))},'primary v242-save',!can);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
-// v3.36 — the map's independent air counter has a direct detail/remove dialog.
+// v3.37 — the map's independent air counter has a direct detail/remove dialog.
 function withdrawAirCounter331(z){
  const members=independentAirCounter331(z);
  if(!members.length)throw Error('Nessuno stormo indipendente nella zona');
@@ -2406,8 +2406,8 @@ function portTaskForceSelection(ids,pool,portId,limit=100){
  return {members,missing,all,canAdd:missing.length>0&&selected.size+missing.length<=limit,
  next:all?ids.filter(n=>!members.includes(n)):[...selected,...missing]};
 }
-// v3.36 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
-// v3.36: explicit, exclusive route buttons; pressing the selected route clears it.
+// v3.37 — each partial escort is a normal SQL 108 'scorta' formation; no new plan fields.
+// v3.37: explicit, exclusive route buttons; pressing the selected route clears it.
 function escortRouteButtons332(parent,candidate,picks,onChange,zoneLabel=zoneName){
  const controls=add(parent,'div',undefined,'v332-escort-options');
  controls.setAttribute('role','group');controls.setAttribute('aria-label','Tratto di scorta · '+candidate.st.ship);
@@ -2851,7 +2851,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.36 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.37 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
