@@ -614,7 +614,9 @@ async function token(){
  if(Date.now()>auth.expires-60000)return refreshSession();
  return auth.accessToken
 }
+const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.25: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -627,7 +629,7 @@ function updatePresenceSound(){const b=$('btn-presence-sound');if(b){const on=pr
 function displayPresence(status){const p=$('opponent-presence');if(!p)return;const labels={online:'Online',offline:'Offline',unknown:'Sconosciuto'};p.dataset.presence=status.state;p.querySelector('.presence-label').textContent=labels[status.state]||labels.unknown;p.title=p.dataset.opponent+': '+(labels[status.state]||labels.unknown)}
 function stopPresence(notify=false){const m=presenceMonitor;presenceMonitor=null;presenceKey=null;return m?m.stop({notify}):Promise.resolve()}
 function syncPresence(){
- if(!model)return;const id=model.row.session_id,side=model.row.side,key=id+':'+side;
+ if(readOnly325||!model)return;const id=model.row.session_id,side=model.row.side,key=id+':'+side;
  if(presenceKey===key)return;
  stopPresence();presenceKey=key;
  const loginEpoch=epoch;
@@ -1260,7 +1262,7 @@ function placePortLabels(items,view,zoneCenters=[]){
  }return result;
 }
 // Dedicated port dialog. Reuse the validated port card and update it after each local edit.
-function ownMapSupply(){return mapSupplyData(model.boot.ports,model.boot.logistics||[],model.boot.merchantRoutes||[],draft.forces,model.row.side,logisticsPlan(draft.forces,model.boot.logistics||[],model.boot.supplyHubs||[],model.row.side));}
+function ownMapSupply(){const data=mapSupplyData(model.boot.ports,model.boot.logistics||[],model.boot.merchantRoutes||[],draft.forces,model.row.side,logisticsPlan(draft.forces,model.boot.logistics||[],model.boot.supplyHubs||[],model.row.side));const op=draft.amphibious;for(const x of model.boot.amphibiousSources||[]){const d=data.get(x.id)||{territory:null};const used=draft.forces.filter(f=>f.mission==='convoglio'&&f.portId===x.id).length+(op?.portId===x.id?op.transports:0);d.source={limit:x.limit,used,left:Math.max(0,x.limit-used)};data.set(x.id,d)}return data;}
 function refreshPortDetails(){
  const dialog=document.querySelector('#port-management-dialog');if(!dialog?.open)return;
  const p=model&&port(dialog.dataset.portId);if(!p){dialog.close();return}
@@ -2317,7 +2319,7 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false){
  if(ids.some(id=>!pool.some(x=>x.st.ship===id)))throw Error('Nave non compatibile');
  if(ids.length&&(!assessMultiportMission(spec,groups,draft.forces).reachable||!refuelOK(spec,ids.map(ship))))throw Error('Autonomia o capacità del porto di arrivo insufficiente');
  if(!ids.length&&state.refuelAtDestination)throw Error('Disattivare il rifornimento navale per il convoglio senza scorta');
- const proposed={...spec,id:existing?.id||'candidate',name:state.name.trim(),shipIds:[...ids]};const merchantIssues=merchantUsage([...draft.forces.filter(f=>f.id!==existing?.id),proposed],model.boot.merchantRoutes).issues;if(merchantIssues.length)throw Error(merchantIssues[0]);
+ const proposed={...spec,id:existing?.id||'candidate',name:state.name.trim(),shipIds:[...ids]};const merchantIssues=merchantUsage108([...draft.forces.filter(f=>f.id!==existing?.id),proposed],model.boot.merchantRoutes).issues;if(merchantIssues.length)throw Error(merchantIssues[0]);
  if(existing&&draft.wings.some(w=>w.carrierShip&&existing.shipIds.includes(w.carrierShip)&&!ids.includes(w.carrierShip)))throw Error('Sbarcare prima gli stormi delle portaerei rimosse');
  if(existing?.mission==='convoglio'&&draft.forces.some(f=>f.escortFor===existing.id)&&(spec.mission!=='convoglio'||spec.portId!==existing.portId||spec.destinationId!==existing.destinationId||JSON.stringify(spec.routeZones??null)!==JSON.stringify(existing.routeZones??null)))throw Error('Rimuovere prima le scorte per cambiare la rotta del convoglio');
  return {...spec,id:existing?.id||'',name:state.name.trim(),shipIds:[...ids]}
@@ -2766,18 +2768,19 @@ function editConvoyRoute(id){
 }
 
 function merchantView(g){
- const routes=model.boot.merchantRoutes||[],usage=merchantUsage(draft.forces,routes),p=section(g,'Trasporti mercantili della stagione',true),can=!locked()&&!busy&&!model.own.submitted;
+ const routes=model.boot.merchantRoutes||[],usage=merchantUsage108(draft.forces,routes),p=section(g,'Trasporti mercantili della stagione',true),can=!locked()&&!busy&&!model.own.submitted;
  add(p,'p','I trasporti sono assegnati ai porti sorgente. Ogni gruppo mercantile trasporta 1 PRF. Scegli liberamente la destinazione logistica amica entro il limite della partenza; la scorta è facoltativa. Le perdite per interdizione riducono la disponibilità della partenza nella sola stagione successiva.','note');
- table(p,['Porto sorgente','Disponibili','Pianificati','Residui'],usage.pools.map(r=>[port(r.id)?.name||r.id,r.limit,r.used,Math.max(0,r.limit-r.used)]));
+ table(p,['Porto sorgente','Disponibili','Convogli','TR-A','Residui'],usage.pools.map(r=>[port(r.id)?.name||r.id,r.limit,r.used,r.amphibious,Math.max(0,r.limit-r.used-r.amphibious)]));
+ if(draft.amphibious)add(p,'p','La missione anfibia riserva '+draft.amphibious.transports+' trasporti dal porto '+(port(draft.amphibious.portId)?.name||draft.amphibious.portId)+'.','note');
  for(const issue of usage.issues)add(p,'p',issue,'error');
  const controls=add(p,'div',undefined,'row');mapPlanActions(controls,p);
  if(can){
   const row=add(p,'div',undefined,'row'),available=usage.available;
   const origins=[...new Set(available.map(r=>r.origin))].sort((a,b)=>port(a).name.localeCompare(port(b).name,'it'));
-  const start=select(row,'Porto sorgente',origins.map(id=>[id,port(id).name+' ('+Math.max(0,usage.pools.find(p=>p.id===id).limit-usage.pools.find(p=>p.id===id).used)+' liberi)']),origins[0]||'');
+  const start=select(row,'Porto sorgente',origins.map(id=>[id,port(id).name+' ('+Math.max(0,usage.pools.find(p=>p.id===id).limit-usage.pools.find(p=>p.id===id).used-usage.pools.find(p=>p.id===id).amphibious)+' liberi)']),origins[0]||'');
   const end=select(row,'Porto da rifornire',[],'');const routeInfo=add(p,'div');let selectedRoute,routeValid=false;function routePreview(){routeInfo.replaceChildren();selectedRoute=undefined;routeValid=false;send.disabled=true;if(!start.value||!end.value){add(routeInfo,'p','Nessuna destinazione disponibile.','note');return;}convoyRoutePicker(routeInfo,start.value,end.value,undefined,(v,ok)=>{selectedRoute=v;routeValid=ok;send.disabled=!ok});}end.onchange=routePreview;
   const send=button(row,'Pianifica convoglio',()=>{try{change(()=>{
-   const r=merchantUsage(draft.forces,routes).available.find(r=>r.origin===start.value&&r.destination===end.value);if(!r)throw Error('Disponibilità esaurita');if(!routeValid)throw Error('Rotta incompleta');
+   const r=merchantUsage108(draft.forces,routes).available.find(r=>r.origin===start.value&&r.destination===end.value);if(!r)throw Error('Disponibilità esaurita');if(!routeValid)throw Error('Rotta incompleta');
    if(draft.forces.length>=100)throw Error('Limite formazioni raggiunto');
    let n=1;while(draft.forces.some(f=>f.name.toLowerCase()===('Convoglio '+n).toLowerCase()))n++;
    draft.forces.push({id:crypto.randomUUID(),name:'Convoglio '+n,mission:'convoglio',portId:r.origin,destinationId:r.destination,zoneId:port(r.origin).zoneId,shipIds:[],...(selectedRoute===undefined?{}:{routeZones:[...selectedRoute]})});
@@ -2804,7 +2807,7 @@ function merchantView(g){
 function render(){
  mapBaseObserver?.disconnect();mapBaseObserver=null;
  closeZonePopup();
- if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=currentVersion();$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti'+(seaplaneActive()?' · 21 idroscali':'')+' · Task force aeronavali';$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
+ if(!model)return;mount();app.querySelector('.nhost-app-version').textContent=currentVersion()+(readOnly325?' · Collaudo':'');$('staging-notice').textContent='Mare Nostrum · 8 zone · 29 aeroporti'+(seaplaneActive()?' · 21 idroscali':'')+' · Task force aeronavali'+(readOnly325?' · COLLAUDO SOLA LETTURA':'');$('login-page').hidden=true;$('app-page').hidden=false;pennant();tabs();
  $('btn-refresh').disabled=busy;$('btn-logout').disabled=busy;
  const p=$('p-'+activeTab);p.replaceChildren();const g=add(p,'div',undefined,'v2-grid');
  if(activeTab==='porto'){
@@ -3570,6 +3573,7 @@ function showFinalBattle(p,b,c){
 const amphibiousMin108={malta:2,sicily:3,sardinia:2,crete:2,dodecanese:1,cyprus:1,albania:1,greece:3,tripoli:2,bengasi:2,tobruk:2,tunisia:2,algeria:3,mersa:2,egypt:3};
 const amphibiousAssigned108=n=>Boolean(draft.amphibious?.shipIds?.includes(n));
 function allPlanForces108(){return draft.amphibious?[...draft.forces,{...draft.amphibious,zoneId:port(draft.amphibious.destinationId)?.zoneId}]:draft.forces;}
+function merchantUsage108(forces,routes){const u=merchantUsage(forces,routes),op=draft.amphibious;for(const p of u.pools){p.amphibious=op?.portId===p.id?op.transports:0;if(p.used+p.amphibious>p.limit)u.issues.push('Trasporti condivisi esauriti: '+p.id)}u.available=u.available.filter(r=>{const p=u.pools.find(p=>p.id===r.pool);return p&&p.used+p.amphibious<p.limit});return u;}
 function amphibiousRemaining108(id){return Number(model.boot.amphibiousSources.find(x=>x.id===id)?.limit||0)-draft.forces.filter(f=>f.mission==='convoglio'&&f.portId===id).length}
 function amphibiousCandidate108(st,op){
  if(!missionAvailable(st)||draft.forces.some(f=>f.shipIds.includes(st.ship))||!['BB','BB2','BC','CV','CVL','CA','CL','DD','DE','TB'].includes(shipType(ship(st.ship))))return false;
