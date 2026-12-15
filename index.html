@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.40</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.41</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -508,7 +508,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.40</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.41</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -653,7 +653,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.40: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.41: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -693,7 +693,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.40 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.41 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -756,7 +756,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.40'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.40 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.41'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.41 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1487,6 +1487,275 @@ function rangeConeGeometry(origin,target,part=0,total=1){
  const p=[x+r*Math.cos(lo),y+r*Math.sin(lo)],q=[x+r*Math.cos(hi),y+r*Math.sin(hi)];
  return {x,y,r,d:'M '+x+' '+y+' L '+p.join(' ')+' A '+r+' '+r+' 0 0 1 '+q.join(' ')+' Z'};
 }
+
+// v3.41 — historical initial deployment, reviewed workbook 1940 v1.0.
+// The corrected port takes precedence; confirmed original ports remain unchanged.
+// No catalog mutation and no automatic creation of task forces.
+const HISTORIC_SHIPS_341={
+ "axis": {
+  "bengasi": "AQUILONE|EURO|NEMBO|TURBINE",
+  "cagliari": "ADUA|ALAGI|AXUM|CORALLO|MEDUSA",
+  "la-spezia": "SAGITTARIO 1940|ALPINO 1940|BERSAGLIERE 1940|FUCILIERE 1940|GRANATIERE 1940|ATTENDOLO|DUCA D'AOSTA|EUGENIO DI SAVOIA|MONTECUCCOLI|ASCIANGHI|NEGHELLI|SCIRÈ",
+  "taranto": "CAIO DUILIO|ASCARI 1940|CARABINIERE 1940|CORAZZIERE 1940|FIUME|GORIZIA|ZARA|BOREA|ESPERO|OSTRO|ZEFFIRO|CADORNA|DA BARBIANO|DI GIUSSANO|DIAZ|CONTE DI CAVOUR|GIULIO CESARE|DUCA DEGLI ABRUZZI|GARIBALDI|POLA|LANCIERE 1940|ALFIERI 1940|BALENO|CARDUCCI 1940|DARDO|FOLGORE|FRECCIA|FULMINE|GIOBERTI 1940|LAMPO|ORIANI 1940|SAETTA|STRALE|AMBRA|BAGNOLINI|DESSIÈ|GIULIANI|LIUZZI|MALACHITE|ONDINA|SERPENTE|TARANTINI|UARSCIEK|LITTORIO 1940|VITTORIO VENETO 1940|DA MOSTO|DA NOLI|DA RECCO|DA VERRAZZANO|MALOCELLO|PANCALDO|PESSAGNO|PIGAFETTA|TARIGO|USODIMARE|VIVALDI|ZENO|ANDREA DORIA",
+  "rodi": "PERLA|BATTISTI|MANIN|NULLO|SAURO",
+  "lero": "LEONE|PANTERA|TIGRE",
+  "messina": "ARTIGLIERE 1940|AVIERE 1940|CAMICIA NERA 1940|GENIERE 1940|BOLZANO|TRENTO|TRIESTE",
+  "napoli": "DA VINCI|MARCONI",
+  "palermo": "GRECALE|LIBECCIO|MAESTRALE|SCIROCCO|BANDE NERE|COLLEONI",
+  "tobruk": "ARGONAUTA|GALATEA|NAIADE|SIRENA|TOPAZIO",
+  "la-maddalena": "BARACCA|BIANCHI|MALASPINA|TORELLI|SPICA 1940",
+  "augusta": "ARETUSA 1940",
+  "tripoli": "CASSIOPEA 1940|ORIONE|ORSA|PEGASO|PROCIONE"
+ },
+ "allies": {
+  "alessandria": "BARHAM|R.SOVEREIGN 1940|RAMILLIES 1940|WARSPITE|EAGLE|ILLUSTRIOUS|BERWICK|KENT|YORK|GLOUCESTER 1940|LIVERPOOL 1940|NEPTUNE 1940|ORION 1940|SYDNEY|DAINTY 1940|DECOY 1940|DEFENDER 1940|HASTY|HAVOCK|HEREWARD|HERO|HOSTILE|HYPERION|ILEX|IMPERIAL|JANUS 1940|JUNO 1940|MOHAWK|NUBIAN|VAMPIRE|VOYAGER|WATERHEN|TETRARCH|TRITON|TRIUMPH|TRUANT|AJAX 1940|CALCUTTA|COVENTRY|GALATEA 1940|GLASGOW 1940|PERTH 1940|SOUTHAMPTON|JERVIS 1940",
+  "gibilterra": "VALIANT|HOOD|RENOWN|ARK ROYAL|ARETHUSA 1940|WRESTLER|MANCHESTER 1940|NEWCASTLE 1940|SHEFFIELD 1940|DUNCAN 1940|ENCOUNTER|ESCAPADE|ESCORT|FAULKNOR|FEARLESS|FOXHOUND|GALLANT|GREYHOUND|GRIFFIN|HOTSPUR|ISIS|JAGUAR 1940|WOLVERINE|ZULU",
+  "malta": "DIAMOND 1940|VENDETTA|WRYNECK",
+  "pireo": "GLAFKOS|NIREFS|PROTEFS|TRITON (GRE)",
+  "outside-red-sea": "CARLISLIE|HOBART 1940|KANDAHAR|KIMBERLEY 1940|KINGSTON 1940"
+ }
+};
+const HISTORIC_AIR_341={
+ "axis": [
+  [
+   "B.R. 20 \"CICOGNA\"",
+   "taranto-grottaglie",
+   1
+  ],
+  [
+   "BA.65 M \"NIBBIO\"",
+   "tripoli-castel-benito",
+   1
+  ],
+  [
+   "C.R. 42 \"FALCO\"",
+   "benghazi-benina",
+   1
+  ],
+  [
+   "C.R. 42 \"FALCO\"",
+   "comiso",
+   1
+  ],
+  [
+   "C.R. 42 \"FALCO\"",
+   "palermo-boccadifalco",
+   1
+  ],
+  [
+   "C.R. 42 \"FALCO\"",
+   "rhodes-maritsa",
+   1
+  ],
+  [
+   "JU87 R2 \"PICCHIATELLO\"",
+   "comiso",
+   1
+  ],
+  [
+   "S.M. 79 \"SPARVIERO\" II",
+   "benghazi-benina",
+   1
+  ],
+  [
+   "S.M. 79 \"SPARVIERO\" II",
+   "castelvetrano",
+   1
+  ],
+  [
+   "S.M. 79 \"SPARVIERO\" II",
+   "rhodes-maritsa",
+   1
+  ],
+  [
+   "S.M. 79 \"SPARVIERO\" II",
+   "tobruk-el-adem",
+   1
+  ],
+  [
+   "Z.1007 \"ALCIONE\"",
+   "grosseto",
+   1
+  ],
+  [
+   "Z.506 \"AIRONE\"",
+   "idro-augusta",
+   1
+  ],
+  [
+   "Z.506 \"AIRONE\"",
+   "idro-elmas",
+   1
+  ],
+  [
+   "Z.506 \"AIRONE\"",
+   "idro-lero",
+   1
+  ]
+ ],
+ "allies": [
+  [
+   "BLENHEIM MK.IV",
+   "mersa-matruh-airfield",
+   1
+  ],
+  [
+   "SEA GLADIATOR MK. II",
+   "malta-hal-far",
+   1
+  ],
+  [
+   "SWORDFISH MK.I",
+   "malta-hal-far",
+   1
+  ],
+  [
+   "SUNDERLAND",
+   "idro-aboukir",
+   1
+  ],
+  [
+   "SEA GLADIATOR MK. II",
+   "alexandria-aboukir",
+   1,
+   "EAGLE"
+  ],
+  [
+   "SWORDFISH MK.I",
+   "alexandria-aboukir",
+   2,
+   "EAGLE"
+  ],
+  [
+   "SKUA",
+   "gibraltar-north-front",
+   1,
+   "ARK ROYAL"
+  ],
+  [
+   "SWORDFISH MK.I",
+   "gibraltar-north-front",
+   1,
+   "ARK ROYAL"
+  ]
+ ]
+};
+const HISTORIC_SHIP_ALIASES_341=Object.freeze({
+ RSOVEREIGN:'ROYALSOVEREIGN',ROYALSOVEREIGN:'ROYALSOVEREIGN',BANDENERE:'GIOVANNIDALLEBANDENERE',
+ GIOVANNIDALLEBANDENERE:'GIOVANNIDALLEBANDENERE',ATTENDOLO:'MUZIOATTENDOLO',MONTECUCCOLI:'RAIMONDOMONTECUCCOLI',
+ GARIBALDI:'GIUSEPPEGARIBALDI',DIAZ:'ARMANDODIAZ',CADORNA:'LUIGICADORNA',COLLEONI:'BARTOLOMEOCOLLEONI',
+ DABARBIANO:'ALBERICODABARBIANO',DIGIUSSANO:'ALBERTODIGIUSSANO',DUCADAOSTA:'EMANUELEFILIBERTODUCADAOSTA',
+ DAVINCI:'LEONARDODAVINCI',CARLISLIE:'CARLISLE',SAURO:'NAZARIOSAURO',BATTISTI:'CESAREBATTISTI',
+ MANIN:'DANIELEMANIN',NULLO:'FRANCESCONULLO',DARECCO:'NICOLOSODARECCO',
+ DAMOSTO:'ALVISEDAMOSTO',DANOLI:'ANTONIODANOLI',DAVERRAZZANO:'GIOVANNIDAVERRAZZANO',
+ MALOCELLO:'LANZEROTTOMALOCELLO',PANCALDO:'LEONEPANCALDO',PESSAGNO:'ANTONIOPESSAGNO',
+ PIGAFETTA:'ANTONIOPIGAFETTA',TARIGO:'LUCATARIGO',USODIMARE:'ANTONIOTTOUSODIMARE',
+ VIVALDI:'UGOLINOVIVALDI',ZENO:'NICOLÓZENO'.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+});
+function historicKey341(value,naval=false){
+ let k=String(value||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ if(naval)k=k.replace(/^(?:HMS|HMAS|RN)\s+/,'').replace(/\s*\((?:I|II|III)\)$/,'').replace(/\s+19\d\d$/,'');
+ k=k.replace(/[^A-Z0-9]/g,'');
+ return naval?(HISTORIC_SHIP_ALIASES_341[k]||k):k;
+}
+function historicMatch341(name,items,naval=false){
+ const key=historicKey341(name,naval),matches=items.filter(u=>historicKey341(u.nome,naval)===key);
+ return matches.length===1?matches[0]:null;
+}
+function historicAllowed341(){return !!model&&turn()===0&&!readOnly325&&!locked()&&!busy&&!model.own.submitted}
+function historicPreview341(kind){
+ if(!historicAllowed341())throw Error('Disponibile soltanto nella pianificazione di Estate 1940.');
+ const original=draft,skipped=[],added=[],retained=[],covered=new Set();
+ draft=structuredClone(original);
+ try{
+  if(kind==='ships'){
+   const catalog=activeShips(),targets=[];
+   for(const [id,names] of Object.entries(HISTORIC_SHIPS_341[model.row.side]||{})){
+    for(const name of names.split('|')){
+     const u=historicMatch341(name,catalog,true),p=port(id),label=name+' → '+(p?.name||'Mar Rosso');
+     if(u)covered.add(u.nome);
+     if(!p||p.owner!==model.row.side){skipped.push(label+': porto non disponibile alla fazione');continue}
+     if(!u){skipped.push(label+': scafo non disponibile o nome non univoco nel catalogo');continue}
+     targets.push({u,p,label});
+    }
+   }
+   // Large units first; never silently place overflow in another port.
+   targets.sort((a,b)=>Number(rule(b.u)?.grade||0)-Number(rule(a.u)?.grade||0)||Number(rule(b.u)?.pcp||0)-Number(rule(a.u)?.pcp||0));
+   for(const {u,p,label} of targets){
+    const old=draft.stations.find(st=>hull(st.ship)===hull(u.nome));
+    if(old?.portId===p.id){retained.push(label);continue}
+    if(old&&!canClearPortSlot(old)){skipped.push(label+': assegnazione esistente protetta');continue}
+    if(old)draft.stations=draft.stations.filter(st=>st!==old);
+    try{assignPortSlot(p,u.nome);added.push(label+(old?' (riallocata)':''))}
+    catch(e){if(old)draft.stations.push(old);skipped.push(label+': '+e.message)}
+   }
+   for(const u of catalog)if(!covered.has(u.nome))skipped.push(u.nome+': nessuna corrispondenza nel foglio revisionato; lasciata invariata');
+  }else{
+   const catalog=model.own.catalog_aircraft||[],models=catalog.filter(u=>Number(u.anno)<=year()&&Number(u.ritirato||9999)>year());
+   const quotas=new Map();
+   for(const [name,id,count,carrier] of HISTORIC_AIR_341[model.row.side]||[]){
+    const u=historicMatch341(name,models),f=airfield(id);
+    if(u)covered.add(u.nome);
+    const cv=carrier?historicMatch341(carrier,activeShips(),true):null;
+    const c=cv?carrierOptions(friendly()).find(v=>v.name===cv.nome):null;
+    // Carrier wings require an existing operational task force. Use the
+    // approved shore-base proxy if compatible until the player forms one.
+    const aboard=!!(carrier&&c&&navalAircraft().some(v=>v.nome===u?.nome));
+    const label=name+' → '+(aboard?c.name:f?.name||id)+(carrier&&!aboard?' (base terrestre; '+carrier+' non in TF)':'');
+    if(!u){skipped.push(label+': modello non disponibile o nome non univoco');continue}
+    const key=JSON.stringify([u.nome,aboard?c.name:id,aboard]);
+    const goal=(quotas.get(key)||0)+count;quotas.set(key,goal);
+    const matches=()=>draft.wings.filter(w=>w.typeId===u.nome&&(aboard?w.carrierShip===c.name:!w.carrierShip&&w.baseId===id)).length;
+    const missing=Math.max(0,goal-matches());
+    if(!missing){retained.push(label+' ('+count+')');continue}
+    for(let i=0;i<missing;i++){
+     try{
+      if(!airRemaining(u.nome))throw Error('Limite disponibile per modello raggiunto');
+      if(aboard){
+       if(carrierWingCount(c.name)>=carrierCapacity(c.unit))throw Error('Hangar pieno');
+       draft.wings.push({id:crypto.randomUUID(),typeId:u.nome,baseId:c.home.portId,zoneId:c.force.zoneId,carrierShip:c.name});
+      }else draft.wings.push(makeBasedWing(f,u));
+      added.push(label);
+     }catch(e){skipped.push(label+': '+e.message)}
+    }
+   }
+   for(const u of models)if(!covered.has(u.nome))skipped.push(u.nome+': nessuna assegnazione storica proposta per questo modello; lasciato invariato');
+  }
+  return {plan:draft,added,retained,skipped,original};
+ }finally{draft=original}
+}
+function openHistoricDeployment341(kind){
+ const result=historicPreview341(kind),isNaval=kind==='ships';
+ const dialog=el('dialog',undefined,'v2-ship-picker v275-port-batch');
+ dialog.setAttribute('aria-label','Anteprima posizionamento storico Estate 1940');
+ const header=add(dialog,'div',undefined,'row');add(header,'h3',isNaval?'Posizionamento storico naviglio':'Posizionamento storico aerei','grow');
+ button(header,'Chiudi',()=>dialog.close(),'sm');
+ add(dialog,'p','Estate 1940 · '+result.added.length+' nuove assegnazioni o riallocazioni · '+result.retained.length+' già conformi · '+result.skipped.length+' segnalazioni.');
+ add(dialog,'small',isNaval?'Il porto corretto nel foglio prevale su quello proposto. Le assegnazioni protette restano intatte; nessuna nave viene aggiunta al catalogo.':'Le assegnazioni già presenti restano intatte. Gli stormi imbarcabili senza una portaerei operativa in TF vengono proposti nella base terrestre compatibile; massimo 4 per modello.','note');
+ const list=add(dialog,'div',undefined,'v2-ship-picker-list');
+ for(const [label,items] of [['Da applicare',result.added],['Già conformi',result.retained],['Non applicate / da verificare',result.skipped]]){
+  if(!items.length)continue;
+  const details=add(list,'details');details.open=label!=='Già conformi';
+  add(details,'summary',label+' · '+items.length);
+  for(const item of items)add(details,'div',item,label.startsWith('Non')?'note':'');
+ }
+ const footer=add(dialog,'div',undefined,'row');
+ button(footer,'Annulla',()=>dialog.close(),'sm');
+ button(footer,'Applica al piano',()=>{
+  if(!historicAllowed341()||draft!==result.original)throw Error('Piano cambiato: riaprire l’anteprima.');
+  change(()=>{draft=result.plan});dialog.close();
+  notify(result.added.length+' assegnazioni storiche applicate al piano locale. '+result.skipped.length+' segnalazioni. Premi Salva piano per registrarle.');
+ },'primary',!result.added.length);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+}
+function historicDeploymentButtons341(parent){
+ if(turn()!==0)return;
+ const row=add(parent,'div',undefined,'row v2-port-slot-actions');row.setAttribute('role','group');row.setAttribute('aria-label','Posizionamento storico Estate 1940');
+ button(row,'Assegna naviglio storico',()=>openHistoricDeployment341('ships'),'sm primary',!historicAllowed341());
+ button(row,'Assegna aerei storici',()=>openHistoricDeployment341('air'),'sm primary',!historicAllowed341());
+ add(row,'small','Estate 1940 · anteprima prima di applicare','note');
+}
+
 // v2.87 — global plan actions in the map toolbar.
 function mapPlanActions(controls,parent){
  const planning=model.own.phase==='planning',submitted=!!model.own.submitted,can=!locked()&&!submitted&&!busy;
@@ -1519,6 +1788,7 @@ function mapView(parent){
  if(navArrival)reach=new Set(returnZones(zs.map(z=>z.id),rangeGroups.map(g=>({origin:g.portId,units:g.units})),distanceToZone,g=>forceBudget(g.units).budget,navArrival));
  const navalCones=navalConeGroups(rangeGroups,zs.map(z=>z.id),navArrival,distanceToZone,u=>endurance(u).budget);
  mapPlanActions(controls,parent);
+ historicDeploymentButtons341(parent);
  select(controls,'Raggio task force',[['','Nessuna evidenziazione'],...draft.forces.map(f=>[f.id,f.name])],rf?.id||'',v=>{mapRangeForce=v;showForceRoutes=true;mapZoom=false;render()});
  const routeToggle=add(controls,'label',undefined,'check');const routeCheck=add(routeToggle,'input');routeCheck.type='checkbox';routeCheck.checked=showForceRoutes;routeCheck.onchange=()=>{showForceRoutes=routeCheck.checked;render()};add(routeToggle,'span','Rotte task force e aerei');
  const filters=add(parent,'div',undefined,'v335-map-filters');add(filters,'strong','Visualizza');
@@ -2317,7 +2587,7 @@ function operationalPortDistance(p,z){
 function orderOperationalPorts(ports,z,distance=operationalPortDistance){
  return ports.map(p=>({p,...distance(p,z)})).sort((a,b)=>(a.zones===b.zones?0:a.zones-b.zones)||(a.nm===b.nm?0:a.nm-b.nm)||a.p.name.localeCompare(b.p.name,'it'));
 }
-// v3.40 — order escort ports along the actual convoy track.
+// v3.41 — order escort ports along the actual convoy track.
 function orderConvoyEscortPorts(ports,convoy){
  if(!convoy?.portId||!convoy?.destinationId)return ports;
  let route,track=[];
@@ -2891,7 +3161,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.40 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.41 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
