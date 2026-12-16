@@ -1,3 +1,7 @@
+## v3.64 — elenco navale uniforme per pattugliamento e intercettazione
+- I porti restano ordinati per distanza operativa dal settore selezionato (zone attraversate, NM, nome). Le navi compatibili di ciascun porto adottano l'ordinamento dei convogli per gruppo tipo/classe, valore massimo PT del gruppo e PT individuali, con classe storica visibile, autonomia e PT separati.
+- Ordine delle classi stabile anche con filtri attivi; selezione cumulativa per porto, criteri di compatibilità, rotte dei convogli e regole operative invariati. Nessuna modifica al database. Verifica visiva nel browser da effettuare.
+
 ## v3.39 — filtro geografico delle destinazioni corretto
 - Nuovi convogli: il settore scelto sulla mappa deve coincidere con il settore del porto di arrivo. Bengasi nel Libico, Tobruk nell'Orientale, Tripoli in Sicilia; restano i controlli di proprietà, logistica e trasporti residui.
 - Scorte di tratta di convogli esistenti: filtro per settori attraversati, con indicazione esplicita «Solo scorta di tratta» quando non è possibile creare un nuovo convoglio verso quel porto nel settore selezionato. L'editor preserva il settore di arrivo dei convogli esistenti. La pianificazione globale da Logistica resta invariata.
