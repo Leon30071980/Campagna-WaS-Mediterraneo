@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.59</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.60</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -561,7 +561,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.59</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.60</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -706,7 +706,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.59: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.60: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -746,7 +746,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.59 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.60 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -791,7 +791,7 @@ const year=()=>[1940,1940,1941,1941,1941,1942,1942,1942,1943,1943][turn()];
 const hull=n=>String(n).trim().replace(/\s*\((I|II|III)\)$/,'');
 const rank=n=>/\(III\)$/.test(n)?3:/\(II\)$/.test(n)?2:1;
 const ownShips=()=>model.own.catalog_ships||[];
-// v3.59 — Greek naval units enter the war from Winter 1940, regardless of home-port control.
+// v3.60 — Greek naval units enter the war from Winter 1940, regardless of home-port control.
 function greekNeutral347(u){
  return !!u&&model.row.side==='allies'&&turn()===0&&unitNation(u,'allies',true)==='gr';
 }
@@ -813,7 +813,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.59'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.59 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.60'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.60 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1072,7 +1072,7 @@ const MAP_NAME_POS={occidente:[263,290],sardegna:[435,267],tirreno:[568,235],sic
 const MAP_CARD_POS={occidente:[263,326],sardegna:[435,300],tirreno:[551,286],sicilia:[586,486],ionio:[750,405],libico:[783,518],adriatico:[690,219],egeo:[908,339],levante:[1073,515]};
 const mapMission=f=>MAP_MISSIONS[f.mission]||{label:f.mission,color:'#647584',arrow:'other'};
 const boxOverlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-function mapForceZone(f){return convoyDisplayZone(f.mission,forceZones(f),f.mission==='convoglio'?(port(f.destinationId)?.zoneId||f.zoneId):f.zoneId||port(f.portId)?.zoneId)}
+function mapForceZone(f){if(['pattugliamento','intercettazione'].includes(f.mission))return f.zoneId||port(f.portId)?.zoneId;return convoyDisplayZone(f.mission,forceZones(f),f.mission==='convoglio'?(port(f.destinationId)?.zoneId||f.zoneId):f.zoneId||port(f.portId)?.zoneId)}
 function mapForceComposition(f){
  const counts=new Map();if(f.mission==='convoglio')counts.set('TR',1);for(const id of f.shipIds){const t=shipType(ship(id))||'?';counts.set(t,(counts.get(t)||0)+1)}
  const order=['BB','BC','CV','CVL','CA','CL','DD','DE','TB','SS','PT','AUX','TR'];return [...counts].sort((a,b)=>(order.includes(a[0])?order.indexOf(a[0]):99)-(order.includes(b[0])?order.indexOf(b[0]):99)||a[0].localeCompare(b[0])).map(([k,n])=>f.mission==='convoglio'&&k==='TR'?'TR':n+' '+k);
@@ -1109,7 +1109,7 @@ function compactCounterLines(parts,max=22){
 }
 // v2.49 — variant B: mission above the TF name within the coloured header.
 function mapCounterMission(f){return shortCounterMission(f.mission);}
-// v3.59 — common fixed-size tactical cards. Fit content, never shrink the card.
+// v3.60 — common fixed-size tactical cards. Fit content, never shrink the card.
 const TACTICAL_COUNTER_WIDTH358=128;
 const TACTICAL_HEADER358=35,TACTICAL_BODY_TOP358=44;
 function tacticalAirBand358(lines){return lines?.length?5+11*lines.length:0}
@@ -1671,11 +1671,11 @@ function rangeConeGeometry(origin,target,part=0,total=1){
  return {x,y,r,d:'M '+x+' '+y+' L '+p.join(' ')+' A '+r+' '+r+' 0 0 1 '+q.join(' ')+' Z'};
 }
 
-// v3.59 — historical initial deployment, reviewed workbook 1940 v1.0.
+// v3.60 — historical initial deployment, reviewed workbook 1940 v1.0.
 // The corrected port takes precedence; confirmed original ports remain unchanged.
 // No catalog mutation and no automatic creation of task forces.
-// v3.59 — Augusta: I Divisione, Pola, IX e XII squadriglia; dislocazione operativa documentata il 7 luglio 1940.
-// v3.59 — Allied staging: Operation COAT/COLLAR and Malta escort visits; Red Sea units use Port Said as game proxy.
+// v3.60 — Augusta: I Divisione, Pola, IX e XII squadriglia; dislocazione operativa documentata il 7 luglio 1940.
+// v3.60 — Allied staging: Operation COAT/COLLAR and Malta escort visits; Red Sea units use Port Said as game proxy.
 const HISTORIC_SHIPS_341={
  "axis": {
   "bengasi": "AQUILONE|EURO|NEMBO|TURBINE",
@@ -1971,7 +1971,7 @@ function historicKey341(value,naval=false){
 function historicMatch341(name,items,naval=false){
  const key=historicKey341(name,naval),matches=items.filter(u=>historicKey341(u.nome,naval)===key);
  if(matches.length===1)return matches[0];
- // v3.59: allow the older workbook name only when the exact catalog key is absent.
+ // v3.60: allow the older workbook name only when the exact catalog key is absent.
  if(!naval&&!matches.length&&['SM79SPARVIERO','SM79SPARVIEROII'].includes(key)){
   const alternate=key==='SM79SPARVIERO'?'SM79SPARVIEROII':'SM79SPARVIERO';
   const fallback=items.filter(u=>historicKey341(u.nome,false)===alternate);
@@ -1980,7 +1980,7 @@ function historicMatch341(name,items,naval=false){
  return null;
 }
 function historicAllowed341(){return !!model&&turn()===0&&!readOnly325&&!locked()&&!busy&&!model.own.submitted}
-// v3.59: the live catalog is authoritative. Historical lists are location hints only.
+// v3.60: the live catalog is authoritative. Historical lists are location hints only.
 function historicPreview341(kind){
  if(!historicAllowed341())throw Error('Disponibile soltanto nella pianificazione di Estate 1940.');
  const original=draft,skipped=[],added=[],retained=[];
@@ -2299,6 +2299,33 @@ function mapView(parent){
  if(rangeModels.length){const reachable=airPreviewReach(z.id);title(g,name+' · '+(airDistance(rangeBase.id,z.id)??'—')+' km andata · '+(reachable.length?reachable.map(a=>a.name).join(' · '):'Nessun modello in raggio'));}accessible(g,e=>openZonePopup(z.id,e,g));nameLayer.append(g);centers.push({x:x-nameW/2,y:y-19,w:nameW+5,h:lines.length*lineH+5});
  }
  let counterData=null,counterError='';try{counterData=forceCounterPlans(mapPrefs.tf)}catch(e){counterError=e.message}
+ // Drawing the mission counter must not depend on the success of its route.
+ const renderedCards360=[...(counterData?.cards||[])];
+ const occupied360=renderedCards360.map(c=>c.box).concat((counterData?.air||[]).map(c=>c.box));
+ const missing360=[];
+ for(const f of draft.forces){
+  if(f.mission==='scorta'||(f.mission!=='convoglio'&&!mapPrefs.tf))continue;
+  const passages=f.mission==='convoglio'?convoyPassages(f,forceZones(f),draft.forces,draft.wings):[null];
+  for(const sector of passages){
+   if(renderedCards360.some(c=>c.f.id===f.id&&(sector?c.sector?.key===sector.key:!c.sector)))continue;
+   const id=sector?.zoneId||mapForceZone(f),anchor=MAP_CARD_POS[id]||MAP_ZONES[id];
+   if(!anchor)continue;
+   const d=mapForceCounter(f,draft.wings,sector),saved=readCounterPositions()[counterKey(id,f.id,sector?.index??null)];
+   let b=freeCounterBox(d,saved||anchor,MAP_W,MAP_H);
+   if(!saved&&occupied360.some(q=>boxOverlap(b,q)>0)){
+    let best=null,score=Infinity;
+    for(let dy=-160;dy<=160;dy+=8)for(let dx=-192;dx<=192;dx+=8){
+     const c=freeCounterBox(d,[anchor[0]+dx,anchor[1]+dy],MAP_W,MAP_H),overlap=occupied360.reduce((n,q)=>n+boxOverlap(c,q),0),cost=overlap*10000+Math.hypot(dx,dy)+(counterSeaZone([c.x+c.w/2,c.y+c.h/2])===id?0:100);
+     if(cost<score){score=cost;best=c}
+    }
+    if(best)b=best;
+   }
+   const item={...d,id,sector,box:b};renderedCards360.push(item);occupied360.push(b);missing360.push(f.name+' · '+zoneName(id));
+  }
+ }
+ if(missing360.length)add(parent,'small','Riquadri ripristinati: '+[...new Set(missing360)].join(' · ')+(counterError?' · Rotte: '+counterError:''),'note');
+ const hiddenCount360=draft.forces.filter(f=>['pattugliamento','intercettazione'].includes(f.mission)).length;
+ if(!mapPrefs.tf&&hiddenCount360){const notice=add(parent,'div',undefined,'row');add(notice,'small',hiddenCount360+' task force nascoste dal filtro Visualizza.','note');button(notice,'Mostra task force',()=>{writeMapFilters335({...readMapFilters335(),tf:true});render()},'sm primary');}
  // v2.98 — gold points band immediately below the mission/name header.
  // Variante C: sagome originali, avorio, medaglione PT dorato, fascia aerea a filo.
  function counterIcon358(g,kind,x,y,w,h){
@@ -2333,7 +2360,7 @@ function mapView(parent){
  }
  const visibleForces=draft.forces; // Range highlighting must not hide other formations or their routes.
  const isBoxVisible=b=>b.x+b.w>=view[0]&&b.y+b.h>=view[1]&&b.x<=view[0]+view[2]&&b.y<=view[1]+view[3];
- for(const item of counterData?.cards||[]){
+ for(const item of renderedCards360){
  const {f,id,box:b,lines,air,airLines,compact,sector,navalPoints,airPoints,totalPoints}=item;if(f.mission==='scorta'||!isBoxVisible(b))continue;
  const shipCount=sector?.shipIds.length??f.shipIds.length,sectorText=sector?' · '+zoneName(id)+' · passaggio '+(sector.index+1)+'/'+sector.total+' · '+sector.baseIds.length+' navi convoglio + '+sector.escortIds.length+' scorta':'';
  const mission=mapMission(f),g=svg('g',{class:'v223-tf-card v2-zone-marker',role:'button',tabindex:'0','data-hover-zone':id,'aria-label':f.name+' · '+mission.label+' · '+f.shipIds.length+' navi','aria-pressed':String(mapFleetDetail===f.id),opacity:1});
@@ -3032,7 +3059,7 @@ function operationalPortDistance(p,z){
 function orderOperationalPorts(ports,z,distance=operationalPortDistance){
  return ports.map(p=>({p,...distance(p,z)})).sort((a,b)=>(a.zones===b.zones?0:a.zones-b.zones)||(a.nm===b.nm?0:a.nm-b.nm)||a.p.name.localeCompare(b.p.name,'it'));
 }
-// v3.59 — order escort ports along the actual convoy track.
+// v3.60 — order escort ports along the actual convoy track.
 function orderConvoyEscortPorts(ports,convoy){
  if(!convoy?.portId||!convoy?.destinationId)return ports;
  let route,track=[];
@@ -3511,7 +3538,7 @@ function openZoneCommand(z,tab='naval',forceId='',focused=false,initial=null){
  for(const w of draft.wings.filter(w=>!w.carrierShip&&w.zoneId===z&&w.forceId===obj.id&&!state.airIds.includes(w.id)))delete w.forceId;
  for(const id of state.airIds){const w=draft.wings.find(w=>w.id===id);if(!w||w.forceId&&w.forceId!==obj.id)throw Error('Stormo già associato ad altra TF');if(wingInReserve(w))deployReserve(w,z);setWingForce(id,obj.id)}
  draft.forces.push(...extra);
- assertWingLinks();mapRangeForce='';showForceRoutes=true;mapZoom=false});
+ assertWingLinks();mapRangeForce='';showForceRoutes=true;mapZoom=false;if(['pattugliamento','intercettazione'].includes(obj.mission)){writeMapFilters335({...readMapFilters335(),tf:true});if(!existing)mapViewport=null;}mapPlansCache=null;mapCardCache=null;});
  editing=obj.id;form=newForm(obj);return obj.id;
  }
  stageNaval=stageForce;
@@ -3640,7 +3667,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.59 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.60 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
