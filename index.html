@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.52</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.53</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -504,10 +504,16 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v330-escort-panel{margin:12px 0;padding:10px;border:1px solid #8795a15c;border-radius:8px;min-width:0}
 .v330-escort-panel>summary{cursor:pointer;font-weight:700}
 .v330-escort-ship{display:grid;grid-template-columns:minmax(135px,1fr) 56px minmax(215px,1.35fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #8795a12b}
-.v352-escort-identity{display:flex;align-items:center;gap:6px;min-width:0}
+.v352-escort-identity{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:6px;min-width:0;width:100%}
 .v352-escort-identity .sigla{flex:none;min-width:26px;font-size:11px;font-weight:700}
-.v352-escort-identity .v2-unit-visual{display:flex;align-items:center;gap:7px;min-width:0}
-.v352-escort-identity .v2-unit-visual img{width:78px;max-width:37%;height:28px;object-fit:contain;flex-shrink:0}
+.v352-escort-identity .v353-convoy-visual,.v284-compact-command .v226-ship-row .v353-convoy-visual{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;column-gap:8px;min-width:0;width:100%;text-align:left}
+.v352-escort-identity .v353-convoy-visual img,.v284-compact-command .v226-ship-row .v353-convoy-visual img{grid-column:1;grid-row:1;width:78px;min-width:78px;max-width:78px;height:28px;object-fit:contain;object-position:center;flex-shrink:0;box-sizing:border-box}
+.v353-convoy-visual>.v352-ship-name{grid-column:2;grid-row:1;align-self:center;align-items:flex-start;text-align:left;width:100%;margin:0}
+.v353-convoy-visual>.v352-ship-name .v352-ship-class{text-align:left;margin:0}
+@media(max-width:620px){
+ .v352-escort-identity .v353-convoy-visual,.v284-compact-command .v226-ship-row .v353-convoy-visual{grid-template-columns:56px minmax(0,1fr);column-gap:6px}
+ .v352-escort-identity .v353-convoy-visual img,.v284-compact-command .v226-ship-row .v353-convoy-visual img{width:56px;min-width:56px;max-width:56px;height:24px}
+}
 .v352-ship-name{display:flex!important;flex-direction:column;gap:2px;min-width:0;font-weight:700;line-height:1.15;white-space:normal!important;overflow-wrap:anywhere}
 .v352-ship-class{display:block;font-size:11px;font-weight:400;opacity:.8;line-height:1.15;white-space:normal}
 .v352-escort-pt{font-variant-numeric:tabular-nums;text-align:center;padding:3px 4px;border-left:1px solid #8795a15c;border-right:1px solid #8795a15c;font-weight:700;white-space:nowrap;font-size:12px}
@@ -555,7 +561,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.52</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.53</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -700,7 +706,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.52: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.53: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -740,7 +746,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.52 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.53 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -785,7 +791,7 @@ const year=()=>[1940,1940,1941,1941,1941,1942,1942,1942,1943,1943][turn()];
 const hull=n=>String(n).trim().replace(/\s*\((I|II|III)\)$/,'');
 const rank=n=>/\(III\)$/.test(n)?3:/\(II\)$/.test(n)?2:1;
 const ownShips=()=>model.own.catalog_ships||[];
-// v3.52 — Greek naval units enter the war from Winter 1940, regardless of home-port control.
+// v3.53 — Greek naval units enter the war from Winter 1940, regardless of home-port control.
 function greekNeutral347(u){
  return !!u&&model.row.side==='allies'&&turn()===0&&unitNation(u,'allies',true)==='gr';
 }
@@ -807,7 +813,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.52'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.52 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.53'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.53 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -1554,11 +1560,11 @@ function rangeConeGeometry(origin,target,part=0,total=1){
  return {x,y,r,d:'M '+x+' '+y+' L '+p.join(' ')+' A '+r+' '+r+' 0 0 1 '+q.join(' ')+' Z'};
 }
 
-// v3.52 — historical initial deployment, reviewed workbook 1940 v1.0.
+// v3.53 — historical initial deployment, reviewed workbook 1940 v1.0.
 // The corrected port takes precedence; confirmed original ports remain unchanged.
 // No catalog mutation and no automatic creation of task forces.
-// v3.52 — Augusta: I Divisione, Pola, IX e XII squadriglia; dislocazione operativa documentata il 7 luglio 1940.
-// v3.52 — Allied staging: Operation COAT/COLLAR and Malta escort visits; Red Sea units use Port Said as game proxy.
+// v3.53 — Augusta: I Divisione, Pola, IX e XII squadriglia; dislocazione operativa documentata il 7 luglio 1940.
+// v3.53 — Allied staging: Operation COAT/COLLAR and Malta escort visits; Red Sea units use Port Said as game proxy.
 const HISTORIC_SHIPS_341={
  "axis": {
   "bengasi": "AQUILONE|EURO|NEMBO|TURBINE",
@@ -1854,7 +1860,7 @@ function historicKey341(value,naval=false){
 function historicMatch341(name,items,naval=false){
  const key=historicKey341(name,naval),matches=items.filter(u=>historicKey341(u.nome,naval)===key);
  if(matches.length===1)return matches[0];
- // v3.52: allow the older workbook name only when the exact catalog key is absent.
+ // v3.53: allow the older workbook name only when the exact catalog key is absent.
  if(!naval&&!matches.length&&['SM79SPARVIERO','SM79SPARVIEROII'].includes(key)){
   const alternate=key==='SM79SPARVIERO'?'SM79SPARVIEROII':'SM79SPARVIERO';
   const fallback=items.filter(u=>historicKey341(u.nome,false)===alternate);
@@ -1863,7 +1869,7 @@ function historicMatch341(name,items,naval=false){
  return null;
 }
 function historicAllowed341(){return !!model&&turn()===0&&!readOnly325&&!locked()&&!busy&&!model.own.submitted}
-// v3.52: the live catalog is authoritative. Historical lists are location hints only.
+// v3.53: the live catalog is authoritative. Historical lists are location hints only.
 function historicPreview341(kind){
  if(!historicAllowed341())throw Error('Disponibile soltanto nella pianificazione di Estate 1940.');
  const original=draft,skipped=[],added=[],retained=[];
@@ -2877,7 +2883,7 @@ function operationalPortDistance(p,z){
 function orderOperationalPorts(ports,z,distance=operationalPortDistance){
  return ports.map(p=>({p,...distance(p,z)})).sort((a,b)=>(a.zones===b.zones?0:a.zones-b.zones)||(a.nm===b.nm?0:a.nm-b.nm)||a.p.name.localeCompare(b.p.name,'it'));
 }
-// v3.52 — order escort ports along the actual convoy track.
+// v3.53 — order escort ports along the actual convoy track.
 function orderConvoyEscortPorts(ports,convoy){
  if(!convoy?.portId||!convoy?.destinationId)return ports;
  let route,track=[];
@@ -3011,7 +3017,7 @@ function convoyClassOrder352(items,reference=items){
 }
 function convoyShipVisual352(u){
  const visual=unitVisual(u,model.row.side),name=visual.querySelector('span');
- name.classList.add('v352-ship-name');add(name,'small','Classe '+(pickerShipClass(u)||'non indicata'),'v352-ship-class');return visual;
+ visual.classList.add('v353-convoy-visual');name.classList.add('v352-ship-name');add(name,'small','Classe '+(pickerShipClass(u)||'non indicata'),'v352-ship-class');return visual;
 }
 function escortShield352(buttonNode,mode){
  const ns='http://www.w3.org/2000/svg',make=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
@@ -3485,7 +3491,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.52 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.53 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
