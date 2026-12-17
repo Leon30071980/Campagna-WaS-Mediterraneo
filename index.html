@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.68</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.69</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.68</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.69</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -754,7 +754,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.68: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.69: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -794,7 +794,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.68 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.69 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -861,7 +861,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.68'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.68 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.69'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.69 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -3934,7 +3934,7 @@ function rulesView(g){
  bullets(p,['Massimo quattro stormi dello stesso tipo per fazione, sommando quelli terrestri e imbarcati. Sono ammessi solo modelli in servizio nella stagione.','Terrestre e Idrovolante operano da aeroporti amici con 2, 4 o 6 slot. Imbarcabile può operare da terra o nave; Imbarcato esclusivamente da portaerei. Riempimento automatico per aeroporto, zona o fazione, ponderato per importanza storica, stagione, PT già presenti e ruolo del velivolo, senza rimuovere le assegnazioni esistenti. Con protocollo 101 gli stormi stanziati restano in riserva fino all’impiego manuale: non contribuiscono alla ricognizione o alle battaglie. Ogni stormo terrestre può essere indipendente oppure associato a una sola TF che opera nella zona della sua base. Gli stormi associati e quelli imbarcati entrano in battaglia insieme alla TF; quelli indipendenti dal turno 1. Il tiro aereo di ricognizione resta indipendente. Scollegare non libera lo slot aeroportuale.','Una CV/CVL deve essere operativa e inserita in una task force. Ogni stormo occupa uno slot della capacità Hangar della nave (3 se non specificata). La base dello stormo coincide con quella effettiva della portaerei; la zona operativa segue la formazione anche se il porto principale è diverso.','Per rimuovere una portaerei dalla task force occorre prima rimuovere i suoi stormi. Gli stormi seguono la zona della formazione.','Uno stormo distrutto assegna punti all’avversario e riduce di uno la disponibilità del modello per l’intera stagione successiva. Torna disponibile due stagioni dopo la perdita. Non esistono riparazioni degli stormi.','Gli esiti della portaerei e degli stormi sono separati: nessuna perdita aerea automatica in caso di affondamento della nave.']);
  });
  chapter('5','Avvistamento e scelta dello scontro',p=>{
- if(airOpsActive()){para(p,'Un tiro D6 navale al 3+ con pattugliamento e un tiro aereo separato se ci sono navi nemiche. Punti aerei: 2 per indipendente, 1 per associato o imbarcato.');table(p,['Punti ricognizione','D6','Probabilità'],[['0','—','0%'],['1','6+','16,7%'],['2–4','5+','33,3%'],['5–8','4+','50%'],['9–13','3+','66,7%'],['14+','2+','83,3%']]);para(p,'Si estrae uniformemente una delle zone con almeno un avvistamento riuscito. Al massimo una battaglia per stagione. Tutte le TF nella zona selezionata e i loro stormi in raggio partecipano; gli indipendenti sono sorteggiati con D6 ponderato per distanza (2+/3+/4+/5+/6 rispettivamente entro il 20/40/60/80/100% del raggio). Nessun rilancio: il rapporto privato è conservato dal server. Due gruppi esclusivamente aerei non generano contatto.');return;}
+ if(airOpsActive()){para(p,'Un tiro D6 navale al 3+ se è presente almeno un pattugliamento e un tiro aereo separato, in presenza di forze navali nemiche. '+(airMissions109()?'Ricognizione esclusiva: 2 punti per stormo; supporto navale, associato o imbarcato: 1 punto; riserve: 0.':'Punti aerei: 2 per indipendente, 1 per associato o imbarcato.'));table(p,['Punti ricognizione','D6','Probabilità'],[['0','—','0%'],['1','6+','16,7%'],['2–4','5+','33,3%'],['5–8','4+','50%'],['9–13','3+','66,7%'],['14+','2+','83,3%']]);para(p,'SQL 112 — Per ciascuna zona si calcola la probabilità complessiva che almeno una fazione avvisti il nemico: 1 − (1 − P Asse) × (1 − P Alleati). Per ciascuna fazione P = 1 − (1 − P navale) × (1 − P aerea). Sono candidate soltanto le zone con almeno un avvistamento D6 riuscito.');para(p,'Battaglie multiple ordinarie: se almeno due zone candidate superano strettamente l’85% (senza arrotondamento), il server cerca una combinazione compatibile di tre o due zone, in ordine di probabilità decrescente, con sorteggio a parità. Se non esiste una combinazione valida, resta il sorteggio uniforme ordinario di una sola zona avvistata; senza avvistamenti non si genera una battaglia ordinaria.');para(p,'Massimo tre battaglie complessive per stagione, comprese le intercettazioni anfibie che conservano la precedenza. Ogni TF, convoglio, scafo e stormo può partecipare a una sola battaglia; si scartano le combinazioni multiple ordinarie che rimangono senza avversari. Gli stormi imbarcati seguono la portaerei, quelli associati la TF nella zona assegnata; gli indipendenti di supporto sono sorteggiati con D6 ponderato per distanza (2+/3+/4+/5+/6 rispettivamente entro il 20/40/60/80/100% del raggio). Gli stormi in ricognizione esclusiva non combattono. Nessun rilancio: il rapporto privato è conservato dal server. Due gruppi esclusivamente aerei non generano contatto. La regola si applica ai nuovi avvistamenti, non ai rapporti già generati.');return;}
  para(p,'In ciascuna zona, ogni fazione con navi nemiche presenti può avvistare mediante un D6 navale (3+ con almeno una TF di pattugliamento) e un D6 aereo indipendente (4+ con almeno uno stormo). Il server genera 32 D6, utilizzando solo i tiri pertinenti. L’intercettazione e la Scorta Convoglio non avvistano autonomamente.');
  table(p,['Ricognizione della fazione (navi nemiche presenti)','Probabilità'],[['Nessuna','0%'],['Solo aerea','50%'],['Solo pattugliamento','66,7%'],['Aerea + pattugliamento','83,3%']]);
  para(p,'Le zone con almeno un avvistamento riuscito formano l’insieme delle candidate. Il server ne estrae una uniformemente. Se vi sono tre zone candidate, ciascuna ha probabilità 1/3 di essere scelta. Se non vi è alcuna candidata, non si combatte.');

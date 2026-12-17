@@ -1,3 +1,8 @@
+## v3.69 — battaglie multiple, soglia 85% (SQL 112)
+- Installazione SQL 112 r3 confermata dal log del 17 dicembre 2026: anteprima transazionale, fixture SQL, rotte, duplicati, operazioni anfibie, rollback, installazione atomica e impronta dei dati campagna invariata. Quattro funzioni private installate e motore collegato. Contatti esistenti non rigenerati.
+- Due o tre zone ordinarie con avvistamento riuscito e probabilità strettamente superiore all'85%, compatibilmente con priorità anfibie, massimo tre battaglie e unicità di TF, convogli, scafi e stormi. Priorità per probabilità decrescente, parità casuale; se nessuna combinazione multipla valida, sorteggio ordinario di una zona avvistata.
+- Regole nell'interfaccia aggiornate, compresi i punti ricognizione SQL 109. Nessuna modifica all'invio esiti, alle pianificazioni o ai rapporti preesistenti. Verifica visiva autenticata e prima stagione reale da effettuare.
+
 ## v3.68 — resoconto PT delle flotte in battaglia
 - Valore PT delle unità proprie impegnate, distinto per navi, stormi, turno di ingresso e totale per battaglia; costo individuale accanto al nome. Unità duplicate conteggiate una volta, costi assenti esplicitamente indicati, mercantili/TR-A senza costo di catalogo esclusi dal valore navale/aereo.
 - Dopo consolidamento, punteggio ufficiale stagionale delle due fazioni da scoreboard/storico se disponibile. Valore flotta avversaria non ricostruito senza metadati; nessuna modifica al database, alle regole o all'invio degli esiti. Verifica visiva autenticata da effettuare.
