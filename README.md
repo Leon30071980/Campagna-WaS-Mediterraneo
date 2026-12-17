@@ -1,3 +1,8 @@
+## v3.73 — azzeramento delle missioni sulla mappa dopo la risoluzione
+- Appena il server conferma gli esiti di entrambe le fazioni, la mappa di ciascuna non mostra più TF, convogli, missioni anfibie, ricognizioni e supporti aerei operativi, anche nelle zone senza battaglie. Niente frecce o riquadri residui; le riserve non sono missioni operative.
+- Proiezione di sola lettura: piano originale conservato per riparazioni, evacuazioni, logistica e storico. Il server già azzera le TF al cambio stagione (ack_results); gli eventuali stormi trasferiti/evacuati sopravvissuti sono riserve, non nuove missioni. Nessuna modifica SQL o risultati.
+- Selezioni e cache operative azzerate dopo risoluzione. Sintassi JS e sei casi di fase verificati; verifica nel browser autenticato da effettuare.
+
 ## v3.72 — hangar portaerei e aviazione imbarcata
 - Nella creazione/modifica TF: hangar dedicato per CV/CVL, caricamento automatico delle nuove portaerei dai modelli compatibili disponibili, imbarco/sbarco manuale, completamento e svuotamento. Le modifiche sono locali fino alla conferma della TF e al salvataggio del piano. Le scorte aggiuntive e le nuove portaerei anfibie ricevono il completamento automatico.
 - L'assegnazione automatica globale dà precedenza agli hangar; nessuno stormo terrestre già assegnato viene spostato. Limite per modello e rimpiazzi condivisi come da carrier-v1, slot hangar separati dai quattro stormi terrestri per TF. Nessuna modifica SQL.
