@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const src=html.slice(html.indexOf('// v3.72 — hangar separato'),html.indexOf('function carrierCapacity(u)'));
+const {carrierFill372,carrierGroup372}=new Function(src+';return {carrierFill372,carrierGroup372}')();
+const carriers=[{"name":"CV1","capacity":3,"baseId":"p","zoneId":"z"},{"name":"CV2","capacity":2,"baseId":"q","zoneId":"y"}], models=[{"nome":"F","base":"IMBARCATO","pt":5},{"nome":"TB","base":"IMBARCABILE","pt":8}], wings=[{"id":"land","typeId":"TB","baseId":"airport","zoneId":"z","forceId":"TF"}];let i=0;
+const r=carrierFill372(carriers,wings,models,k=>k==='F'?2:3,()=>String(++i));
+assert.equal(r.added.length,4);assert.equal(r.wings[0],wings[0]);assert.equal(r.wings.filter(w=>w.typeId==='F').length,2);assert.equal(r.wings.filter(w=>w.typeId==='TB').length,3);assert.equal(r.wings.filter(w=>w.carrierShip==='CV1').length,3);assert.equal(r.wings.filter(w=>w.carrierShip==='CV2').length,1);assert.ok(r.added.every(w=>!w.forceId&&!w.reserve));
+const g=carrierGroup372([{"kind":"naval","name":"CV1"},{"kind":"air","carrier":"CV1","name":"F"},{"kind":"air","carrier":"other","name":"TB"},{"kind":"air","name":"land"}]);assert.equal(g.attached.get('CV1').length,1);assert.equal(g.rest.length,3);assert.equal(carrierFill372(carriers,wings,models,()=>0,()=>String(++i)).added.length,0);
+console.log('v3.72 carrier allocation fixtures OK');

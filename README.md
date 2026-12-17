@@ -1,3 +1,9 @@
+## v3.72 — hangar portaerei e aviazione imbarcata
+- Nella creazione/modifica TF: hangar dedicato per CV/CVL, caricamento automatico delle nuove portaerei dai modelli compatibili disponibili, imbarco/sbarco manuale, completamento e svuotamento. Le modifiche sono locali fino alla conferma della TF e al salvataggio del piano. Le scorte aggiuntive e le nuove portaerei anfibie ricevono il completamento automatico.
+- L'assegnazione automatica globale dà precedenza agli hangar; nessuno stormo terrestre già assegnato viene spostato. Limite per modello e rimpiazzi condivisi come da carrier-v1, slot hangar separati dai quattro stormi terrestri per TF. Nessuna modifica SQL.
+- Esiti consolidati: stormi imbarcati raggruppati sotto la portaerei, con esiti e PT invariati; hangar vuoti segnalati. Rapporti e battaglie già generate non modificati.
+- Sintassi JS e fixture di capacità/stock/raggruppamento verificate; verifica grafica autenticata da effettuare.
+
 ## v3.71 — punteggio ufficiale e danni visivi
 - Riepilogo dei PT ufficiali in testa agli esiti consolidati, distinto dal valore delle flotte; voci navale/aereo/convogli/territori/totale. SQL 114 richiesto per mostrare il dato immediatamente dopo la risoluzione, prima delle riparazioni; nessuna modifica alle formule di punteggio.
 - Evidenziazione simmetrica: rosso perso, arancione Hull residui fino al 50%, giallo danno leggero oltre 50%, normale illesa. Storico: se gli Hull massimi non sono documentati, gravità non stimata; SQL 114 ricava gli Hull massimi dagli eventi storici, non dal catalogo attuale.

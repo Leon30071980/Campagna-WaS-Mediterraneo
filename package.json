@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.71.0",
+  "version": "3.72.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -73,6 +73,7 @@
     "test:battle-visual": "node tests/check-battle-visual-v366.mjs",
     "test:battle-order": "node tests/check-battle-order-v367.mjs",
     "test:battle-points": "node tests/check-battle-points-v368.mjs",
-    "test:battle-damage": "node tests/check-battle-damage-v371.mjs"
+    "test:battle-damage": "node tests/check-battle-damage-v371.mjs",
+    "test:carrier-hangar": "node tests/check-carrier-hangar-v372.mjs"
   }
 }
