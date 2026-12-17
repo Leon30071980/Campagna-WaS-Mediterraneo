@@ -1,3 +1,7 @@
+## v3.65 — battaglia compatta (soluzione C)
+- Pannelli affiancati per schieramento iniziale e rinforzi, unità navali e stormi separati, comandi Hull e stato su righe compatte, senza miniature ingombranti. Una colonna su schermi stretti; larghezza massima 1060 px.
+- Layout applicato alla battaglia ordinaria, alla coda stagionale e agli esiti consolidati. Conferme, ID, dati riservati, esiti e meccaniche server invariati; nessuna modifica SQL. Verifica visiva autenticata da effettuare.
+
 ## v3.64 — elenco navale uniforme per pattugliamento e intercettazione
 - I porti restano ordinati per distanza operativa dal settore selezionato (zone attraversate, NM, nome). Le navi compatibili di ciascun porto adottano l'ordinamento dei convogli per gruppo tipo/classe, valore massimo PT del gruppo e PT individuali, con classe storica visibile, autonomia e PT separati.
 - Ordine delle classi stabile anche con filtri attivi; selezione cumulativa per porto, criteri di compatibilità, rotte dei convogli e regole operative invariati. Nessuna modifica al database. Verifica visiva nel browser da effettuare.

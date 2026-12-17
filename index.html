@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.64</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.65</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -564,13 +564,36 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 .v335-port-name{font:700 11px Arial,sans-serif}
 .v335-port-count{font:600 9px Arial,sans-serif}
 .v335-air-slots{font:700 10px Arial,sans-serif}
+/* v3.65 — pannelli compatti per schieramento, solo nella risoluzione. */
+.v2-grid .battle-resolution-365{width:100%;max-width:1060px;margin-inline:auto;box-sizing:border-box}
+.v2-grid .battle-resolution-365 .battle-faction{margin:8px 0;min-width:0}
+.v2-grid .battle-resolution-365 h3{margin:8px 0 5px}
+.v2-grid .battle-resolution-365 p{margin:5px 0}
+.v2-grid .battle-deployments-365{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;margin:6px 0 10px}
+.v2-grid .battle-deployment-365{min-width:0;border:1px solid currentColor;border-radius:5px;padding:8px;box-sizing:border-box}
+.v2-grid .battle-deployment-365>h4{margin:0 0 6px;padding:5px 6px;border-bottom:1px solid currentColor;font-size:15px;line-height:1.15}
+.v2-grid .battle-deployment-365>h5{margin:9px 0 3px;font-size:13px;line-height:1.2}
+.v2-grid .battle-deployment-365>small{display:block;line-height:1.2;margin:3px 0}
+.v2-grid .battle-resolution-365 .battle-unit{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,currentColor 23%,transparent)}
+.v2-grid .battle-resolution-365 .battle-info{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.v2-grid .battle-resolution-365 .battle-info .v2-unit-visual{display:inline-flex;flex-wrap:nowrap;font-size:14px;font-weight:600;gap:4px}
+.v2-grid .battle-resolution-365 .battle-info .v2-unit-visual img{display:none}
+.v2-grid .battle-resolution-365 .battle-info small{font-size:11px;line-height:1.2;margin-top:2px}
+.v2-grid .battle-resolution-365 .battle-actions{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.v2-grid .battle-resolution-365 .battle-actions .btn{flex:0 1 auto;min-width:0;min-height:26px;padding:3px 8px;font-size:12px;line-height:1.15;margin:0}
+.v2-grid .battle-resolution-365 .battle-actions .btn[aria-pressed=true]{outline-offset:-2px}
+.v2-grid .battle-resolution-365 .scroll-x{max-height:none;max-width:100%;margin:4px 0}
+.v2-grid .battle-resolution-365 table{width:100%;font-size:12px}
+.v2-grid .battle-resolution-365 th,.v2-grid .battle-resolution-365 td{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}
+.v2-grid .battle-resolution-365 .battle-deployment-365 .row{margin:4px 0;gap:5px}
+@media(max-width:700px){.v2-grid .battle-deployments-365{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <main id="login-page" class="login-shell">
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.64</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.65</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -715,7 +738,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.64: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.65: modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -755,7 +778,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.64 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.65 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -822,7 +845,7 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.64'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.64 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>seaplaneActive()?'v3.65'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.65 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -3771,7 +3794,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.64 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum v3.65 — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{
@@ -4816,6 +4839,21 @@ function airPlanning(g,local,can){
  table(stock,['Tipo','Modello','Assegnati',...(reserveOpsActive()?['In riserva','Operativi']:[]),'In rimpiazzo','Disponibili'],all.map(u=>[airStockType(u),u.nome,airUsed(u.nome)+' / '+airLimit(u.nome),...(reserveOpsActive()?[draft.wings.filter(w=>w.typeId===u.nome&&wingInReserve(w)).length,draft.wings.filter(w=>w.typeId===u.nome&&!wingInReserve(w)).length]:[]),Number(model.own.airReplacements?.[u.nome]||0),airRemaining(u.nome)]));
 
 }
+// v3.65: solo impaginazione; gli stessi controlli e risultati restano associati agli ID originali.
+function battleDeploymentPanels365(parent,entries){
+ const layout=add(parent,'div',undefined,'battle-deployments-365'),panels=new Map();
+ const turns=[...new Set([1,3,...entries])].sort((a,b)=>a-b);
+ for(const entry of turns){
+  const panel=add(layout,'section',undefined,'battle-deployment-365');
+  add(panel,'h4',entry===1?'Turno 1 · Schieramento iniziale':entry===3?'Turno 3 · Rinforzi e supporto':'Turno '+entry+' · Schieramento');
+  if(!entries.includes(entry))add(panel,'small','Nessuna unità impegnata.','note');
+  panels.set(entry,panel);
+ }
+ return panels;
+}
+function battleDeploymentEntries365(forces,wings,extra=[]){
+ return [...forces,...wings,...extra].map(x=>x.entryTurn??1);
+}
 // UI esiti: Hull residui forniti dal rapporto filtrato, mai dal catalogo nemico.
 function battleOutcome(parent,name,maximum,remaining,initial,plane=false){
  if(!Number.isInteger(maximum)||!Number.isInteger(remaining)||remaining<1||remaining>maximum||maximum>8)throw new Error('Hull non disponibili per '+name+'.');
@@ -4838,13 +4876,15 @@ function showFinalBattle(p,b,c){
  if(!battle){add(p,'p','Nessuna battaglia.');return}
  for(const s of ['axis','allies']){
   const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',sides[s],s);
-  const rows=[];for(const n of [...new Set((battle[s+'Forces']||[]).flatMap(f=>f.shipIds))]){
+  const forces=battle[s+'Forces']||[],wings=battle[s+'Wings']||[],rows=new Map();
+  const push=(entry,row)=>{if(!rows.has(entry))rows.set(entry,[]);rows.get(entry).push(row)};
+  for(const n of [...new Set(forces.flatMap(f=>f.shipIds))]){
    const h=battle[s+'ShipHull']?.[n],lost=Number(r[s+'Hits']?.[n]||0);
-   const force=(battle[s+'Forces']||[]).find(f=>f.shipIds.includes(n));rows.push([n,(force?.entryTurn??1)===3?'Supporto · turno 3':'Iniziale · turno 1',lost===0?'Illesa':h&&lost>=h.remainingHull?'Persa':'Danni ('+lost+' Hull)']);
+   const force=(battle[s+'Forces']||[]).find(f=>f.shipIds.includes(n));push(force?.entryTurn??1,[n,(force?.entryTurn??1)===3?'Supporto · turno 3':'Turno '+(force?.entryTurn??1),lost===0?'Illesa':h&&lost>=h.remainingHull?'Persa':'Danni ('+lost+' Hull)']);
   }
-  const counts=new Map();for(const w of battle[s+'Wings']||[]){const num=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,num);rows.push([wingLabel(w,num),'Aviazione · turno '+(w.entryTurn??1)+' · '+battleWingGroup(w,battle,s),(r[s+'AirLosses']||[]).includes(w.id)?'Persa':'Illesa'])}
-  for(const f of (battle[s+'Forces']||[]).filter(f=>f.mission==='convoglio'))rows.push(['Gruppo mercantile · '+(draft.forces.find(x=>x.id===f.id)?.name||f.id),'Iniziale · turno 1',r[s+'Convoys']?.[f.id]===true?'Riuscito':r[s+'Convoys']?.[f.id]===false?'Fallito':'Non contestato']);
-  if(rows.length)table(group,['Unità','Schieramento','Esito'],rows);else add(group,'p','Nessuna unità impegnata.');
+  const counts=new Map();for(const w of battle[s+'Wings']||[]){const num=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,num);push(w.entryTurn??1,[wingLabel(w,num),'Aviazione · turno '+(w.entryTurn??1)+' · '+battleWingGroup(w,battle,s),(r[s+'AirLosses']||[]).includes(w.id)?'Persa':'Illesa'])}
+  for(const f of (battle[s+'Forces']||[]).filter(f=>f.mission==='convoglio'))push(1,['Gruppo mercantile · '+(draft.forces.find(x=>x.id===f.id)?.name||f.id),'Iniziale · turno 1',r[s+'Convoys']?.[f.id]===true?'Riuscito':r[s+'Convoys']?.[f.id]===false?'Fallito':'Non contestato']);
+  const panels=battleDeploymentPanels365(group,[...rows.keys()]);for(const [entry,values]of rows)table(panels.get(entry),['Unità','Schieramento','Esito'],values);
  }
  if(!c?.bundle108)add(p,'p','Esito strategico: '+(sides[r.winner]||'Pareggio'));
 }
@@ -4911,9 +4951,10 @@ function bundleResolution108(p,b,c){
  add(p,'p','Battaglie della stagione: '+battles.length+'. Registrare soltanto gli esiti della propria fazione.','note');
  for(const [i,x] of battles.entries()){
  const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',(i+1)+' · '+zoneName(x.zoneId)+(x.amphibious?' · Anfibia':''));
- const hits=[],air=[],conv=[],trs=[];
- for(const f of x[s+'Forces']||[]){add(group,'h4',(draft.forces.find(q=>q.id===f.id)?.name|| (draft.amphibious?.id===f.id?draft.amphibious.name:f.mission))+' · turno '+(f.entryTurn??1));for(const n of f.shipIds){const h=x[s+'ShipHull']?.[n];if(!h)throw Error('Hull non disponibile: '+n);hits.push([n,battleOutcome(group,n,h.maxHull,h.remainingHull,0)])}}
- const count=new Map();for(const w of x[s+'Wings']||[]){const k=(count.get(w.typeId)||0)+1;count.set(w.typeId,k);air.push([w.id,battleOutcome(group,wingLabel(w,k)+' · turno '+(w.entryTurn??1),1,1,0,true)])}
+ const hits=[],air=[],conv=[],trs=[],forces=x[s+'Forces']||[],wings=x[s+'Wings']||[];
+ const panels=battleDeploymentPanels365(group,battleDeploymentEntries365(forces,wings));
+ for(const f of forces){const panel=panels.get(f.entryTurn??1);add(panel,'h5',(draft.forces.find(q=>q.id===f.id)?.name|| (draft.amphibious?.id===f.id?draft.amphibious.name:f.mission))+' · turno '+(f.entryTurn??1));for(const n of f.shipIds){const h=x[s+'ShipHull']?.[n];if(!h)throw Error('Hull non disponibile: '+n);hits.push([n,battleOutcome(panel,n,h.maxHull,h.remainingHull,0)])}}
+ const count=new Map(),airHeadings=new Set();for(const w of wings){const entry=w.entryTurn??1,panel=panels.get(entry);if(!airHeadings.has(entry)){add(panel,'h5','Stormi');airHeadings.add(entry)}const k=(count.get(w.typeId)||0)+1;count.set(w.typeId,k);air.push([w.id,battleOutcome(panel,wingLabel(w,k)+' · '+battleWingGroup(w,x,s)+' · turno '+entry,1,1,0,true)])}
  for(const v of (c.ownConvoys||[]).filter(v=>v.battleId===x.id&&v.status==='in_attesa_battaglia'))conv.push([v.forceId,select(group,'Convoglio '+(draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'')]);
  for(const land of (x.landings||[]).filter(l=>l.side===s))for(let j=1;j<=land.transports;j++){const row=add(group,'div',undefined,'row');const h=select(row,'TR-A '+j+' · Hull residui',[['','Selezionare'],['3','3'],['2','2'],['1','1'],['0','0 · Affondato']],'');const reached=select(row,'Ha raggiunto lo sbarco?',[['','Selezionare'],['true','Sì'],['false','No']],'');h.onchange=()=>{reached.disabled=h.value==='0';if(h.value==='0')reached.value='false'};trs.push([land.id+':TR-A:'+j,h,reached]);}
  forms.push({id:x.id,hits,air,conv,trs});
@@ -4923,7 +4964,7 @@ function bundleResolution108(p,b,c){
 }
 
 function resolution(g){
- const p=section(g,'Battaglia e risultati',true),phase=model.own.phase;
+ const p=section(g,'Battaglia e risultati',true),phase=model.own.phase;p.classList.add('battle-resolution-365');
  if(phase==='finished'){add(p,'p','Campagna conclusa.');if(model.battle?.protocol==='amphibious-battles-108-v1')bundleResolution108(p,model.battle,model.contact);else showFinalBattle(p,model.battle,model.contact);return}
  if(phase==='results'){add(p,'p','Risultati consolidati: consultare il punteggio.');if(model.battle?.protocol==='amphibious-battles-108-v1')bundleResolution108(p,model.battle,model.contact);else showFinalBattle(p,model.battle,model.contact);if(model.battle?.ownConvoys?.length)table(p,['Convoglio proprio','Zona','Esito'],model.battle.ownConvoys.map(v=>[draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId,zoneName(v.zoneId),convoyStatusLabel(v.status)]));button(p,model.own.ready?'Conferma già inviata':'Conferma risultati e avanza',()=>{if(confirm('Confermare i risultati della stagione?'))run(()=>mutate('ack_results',{rev:rev()}))},'primary',model.own.ready);return}
  const b=model.battle,c=model.contact;if(!b){button(p,'Genera avvistamenti',()=>run(()=>mutate('start_resolution',{turn:turn()})),'primary');return}
@@ -4939,20 +4980,22 @@ function resolution(g){
   const group=add(p,'div',undefined,'battle-faction '+s);add(group,'h3',sides[s],s);
   const ships=[...new Set((battle[s+'Forces']||[]).flatMap(f=>f.shipIds))],hulls=battle[s+'ShipHull'];
   if(ships.some(n=>!hulls||!Object.hasOwn(hulls,n)||!Number.isInteger(hulls[n]?.remainingHull)||!Number.isInteger(hulls[n]?.maxHull)||hulls[n].remainingHull<1||hulls[n].maxHull>8||hulls[n].remainingHull>hulls[n].maxHull)){add(p,'p','Rapporto Hull non valido. Invio risultato disabilitato.','error');return}
-  const merchantGroups=(battle[s+'Forces']||[]).filter(f=>f.mission==='convoglio');if(merchantGroups.length){add(group,'h4','Gruppi mercantili · turno 1');for(const f of merchantGroups)add(group,'p',(draft.forces.find(x=>x.id===f.id)?.name||f.id)+' · 1 gruppo mercantile · '+f.shipIds.length+' navi di scorta principale. Rappresentare il carico sul tavolo e dichiarare l’esito se ingaggiato.','note');}
-  for(const entry of [1,3]){
-    const fs=(battle[s+'Forces']||[]).filter(f=>(f.entryTurn??1)===entry);
+  const forces=battle[s+'Forces']||[],wings=battle[s+'Wings']||[];
+  const panels=battleDeploymentPanels365(group,battleDeploymentEntries365(forces,wings));
+  const merchantGroups=forces.filter(f=>f.mission==='convoglio');if(merchantGroups.length){const panel=panels.get(1);add(panel,'h5','Gruppi mercantili · turno 1');for(const f of merchantGroups)add(panel,'p',(draft.forces.find(x=>x.id===f.id)?.name||f.id)+' · 1 gruppo mercantile · '+f.shipIds.length+' navi di scorta principale. Rappresentare il carico sul tavolo e dichiarare l’esito se ingaggiato.','note');}
+  for(const entry of panels.keys()){
+    const fs=forces.filter(f=>(f.entryTurn??1)===entry),panel=panels.get(entry);
     const names=[...new Set(fs.flatMap(f=>f.shipIds))];if(!names.length)continue;
-    add(group,'h4',entry===1?'Flotta iniziale · turno 1':'Flotta di supporto · dal turno 3');
-    for(const f of fs)add(group,'small',(draft.forces.find(x=>x.id===f.id)?.name||f.id)+' · '+missionLabel(f.mission)+' · '+f.shipIds.length+' navi','note');
-    for(const n of names){const h=hulls[n];hit.push([n,battleOutcome(group,n,h.maxHull,h.remainingHull,0)])}
+    add(panel,'h5','Unità navali');
+    for(const f of fs)add(panel,'small',(draft.forces.find(x=>x.id===f.id)?.name||f.id)+' · '+missionLabel(f.mission)+' · '+f.shipIds.length+' navi','note');
+    for(const n of names){const h=hulls[n];hit.push([n,battleOutcome(panel,n,h.maxHull,h.remainingHull,0)])}
    }
-  const wings=battle[s+'Wings']||[],counts=new Map();
+  const counts=new Map();
   if(airOpsActive()){const assigned=draft.wings.filter(w=>!wingForceId(w)&&wingZones(w).includes(c.battleZone)).length,drawn=wings.filter(w=>!w.forceId&&!w.carrierShip).length;add(group,'p','Ricognizione indipendente: '+drawn+' / '+assigned+' stormi estratti per la battaglia.','note')}
-  for(const entry of [1,3]){
-  const selected=wings.filter(w=>(w.entryTurn??1)===entry);if(!selected.length)continue;
-  add(group,'h4',entry===1?'Stormi iniziali · turno 1':'Stormi di supporto · dal turno 3');
-  for(const w of selected){const count=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,count);air.push([w.id,battleOutcome(group,wingLabel(w,count)+' · '+battleWingGroup(w,battle,s),1,1,0,true)])}
+  for(const entry of panels.keys()){
+  const selected=wings.filter(w=>(w.entryTurn??1)===entry),panel=panels.get(entry);if(!selected.length)continue;
+  add(panel,'h5','Stormi');
+  for(const w of selected){const count=(counts.get(w.typeId)||0)+1;counts.set(w.typeId,count);air.push([w.id,battleOutcome(panel,wingLabel(w,count)+' · '+battleWingGroup(w,battle,s),1,1,0,true)])}
   }
   for(const v of (b.engagedConvoys||[]).filter(v=>v.side===s)){const x=select(group,'Convoglio '+(draft.forces.find(f=>f.id===v.forceId)?.name||v.forceId),[['','Selezionare esito'],['true','Riuscito'],['false','Fallito']],'');conv.push([v.forceId,x])}
   button(p,'Concludi battaglia',()=>{const r={hits:Object.create(null),convoys:Object.create(null),airLosses:[]};for(const [n,get]of hit){const v=get();if(v)r.hits[n]=v}for(const [n,get]of air)if(get())r.airLosses.push(n);for(const [n,x]of conv){if(!x.value)throw new Error('Specificare tutti gli esiti convoglio');r.convoys[n]=x.value==='true'}if(confirm('Concludere definitivamente la battaglia con i soli esiti della propria fazione?'))run(()=>mutate('submit_battle',{turn:turn(),result:r,rev:rev()}))},'primary');return
