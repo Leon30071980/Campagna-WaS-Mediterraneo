@@ -1,3 +1,7 @@
+## v3.66 — battaglia compatta con sagome e tipi originali
+- Ripristinate sagome, sigle colorate e palette della vecchia interfaccia; righe tattiche con identità a sinistra e comandi Hull a destra, riepilogo Hull abbreviato, pannelli iniziale/rinforzi e adattamento agli schermi stretti. Nessun dato avversario ricostruito dal catalogo privato.
+- Generazione, esiti, ID e invio invariati; nessuna modifica SQL. Verifica visiva autenticata da effettuare.
+
 ## v3.65 — battaglia compatta (soluzione C)
 - Pannelli affiancati per schieramento iniziale e rinforzi, unità navali e stormi separati, comandi Hull e stato su righe compatte, senza miniature ingombranti. Una colonna su schermi stretti; larghezza massima 1060 px.
 - Layout applicato alla battaglia ordinaria, alla coda stagionale e agli esiti consolidati. Conferme, ID, dati riservati, esiti e meccaniche server invariati; nessuna modifica SQL. Verifica visiva autenticata da effettuare.

@@ -1,6 +1,6 @@
 {
   "name": "campagna-was-mediterraneo",
-  "version": "3.65.0",
+  "version": "3.66.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -69,6 +69,7 @@
     "test:force-removal": "node tests/check-force-removal-v334.mjs",
     "test:map-filters": "node tests/check-map-filters-v335.mjs",
     "test:geography-110": "node tests/check-geography-v336.mjs",
-    "test:battle-compact": "node tests/check-battle-compact-v365.mjs"
+    "test:battle-compact": "node tests/check-battle-compact-v365.mjs",
+    "test:battle-visual": "node tests/check-battle-visual-v366.mjs"
   }
 }
