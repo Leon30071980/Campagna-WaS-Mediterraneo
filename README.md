@@ -1,3 +1,8 @@
+## v3.71 — punteggio ufficiale e danni visivi
+- Riepilogo dei PT ufficiali in testa agli esiti consolidati, distinto dal valore delle flotte; voci navale/aereo/convogli/territori/totale. SQL 114 richiesto per mostrare il dato immediatamente dopo la risoluzione, prima delle riparazioni; nessuna modifica alle formule di punteggio.
+- Evidenziazione simmetrica: rosso perso, arancione Hull residui fino al 50%, giallo danno leggero oltre 50%, normale illesa. Storico: se gli Hull massimi non sono documentati, gravità non stimata; SQL 114 ricava gli Hull massimi dagli eventi storici, non dal catalogo attuale.
+- Installazione SQL 114 e verifica autenticata da confermare. Nessuna modifica ai controlli di invio, ai risultati esistenti o agli avvistamenti.
+
 ## v3.70 — post-battaglia simmetrico
 - Esiti consolidati: entrambe le fazioni usano lo stesso componente compatto, pannelli iniziale/rinforzi, sezioni navi/stormi/convogli, ordinamento per tipo/PT, colore, sagoma, Hull ed esito, riepilogo PT. Profili mancanti non stimati; i dati avversari completi richiedono SQL 113 (solo partecipanti dopo risoluzione).
 - Nessuna modifica alla pianificazione, ai tiri, ai risultati o alla visibilità prima della conclusione. I cataloghi privati non sono consultati dal client per l'avversario.

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const src=html.slice(html.indexOf('// v3.71 — classificazione comune:'),html.indexOf('// v3.67 — ordine di presentazione'));
+const {battleDamage371,battleScoreRows371}=new Function(src+';return {battleDamage371,battleScoreRows371}')();
+const cases=[["illesa",4,4,0,"intact"],["danni",3,4,1,"light"],["danni",2,4,2,"heavy"],["danni",1,3,2,"heavy"],["danni",0,4,4,"lost"],["persa",null,null,0,"lost"],["danni",null,null,1,"unknown"],["danni",2,null,1,"unknown"],["illesa",null,null,0,"intact"],["illesa",3,4,0,"light"],["danni",2,3,1,"light"]];
+for(const [o,h,m,l,e]of cases)assert.equal(battleDamage371(o,h,m,l),e);
+assert.equal(battleScoreRows371({axis:{total:0}}),null);
+assert.deepEqual(battleScoreRows371({axis:{naval:20,air:5,convoy:10,territory:0,total:35},allies:{naval:0,air:7,convoy:20,territory:10,total:37}})[4],['Totale PT','35','37']);
+assert.ok(html.includes('model.battle.seasonScore'));
+console.log('v3.71: 11 damage fixtures, 2 score fixtures OK');
