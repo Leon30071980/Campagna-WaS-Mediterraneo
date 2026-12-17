@@ -1,3 +1,7 @@
+## v3.68 — resoconto PT delle flotte in battaglia
+- Valore PT delle unità proprie impegnate, distinto per navi, stormi, turno di ingresso e totale per battaglia; costo individuale accanto al nome. Unità duplicate conteggiate una volta, costi assenti esplicitamente indicati, mercantili/TR-A senza costo di catalogo esclusi dal valore navale/aereo.
+- Dopo consolidamento, punteggio ufficiale stagionale delle due fazioni da scoreboard/storico se disponibile. Valore flotta avversaria non ricostruito senza metadati; nessuna modifica al database, alle regole o all'invio degli esiti. Verifica visiva autenticata da effettuare.
+
 ## v3.67 — ordinamento tattico delle unità in battaglia
 - Per ciascun turno di ingresso, navi per gerarchia di tipo del Porto e PT decrescenti nel tipo, anche tra task force diverse; stormi per massimo PT del tipo presente e PT decrescenti nel tipo. Nomi e ID conservati, formazione indicata nella coda stagionale.
 - Stesso ordine nei risultati consolidati propri; dati avversari mantenuti nell'ordine server in assenza dei metadati di costo e tipo. Nessuna modifica SQL, agli avvistamenti o all'invio esiti. Verifica visiva autenticata da effettuare.
