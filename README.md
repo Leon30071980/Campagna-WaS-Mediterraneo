@@ -1,3 +1,7 @@
+## v3.70 — post-battaglia simmetrico
+- Esiti consolidati: entrambe le fazioni usano lo stesso componente compatto, pannelli iniziale/rinforzi, sezioni navi/stormi/convogli, ordinamento per tipo/PT, colore, sagoma, Hull ed esito, riepilogo PT. Profili mancanti non stimati; i dati avversari completi richiedono SQL 113 (solo partecipanti dopo risoluzione).
+- Nessuna modifica alla pianificazione, ai tiri, ai risultati o alla visibilità prima della conclusione. I cataloghi privati non sono consultati dal client per l'avversario.
+
 ## v3.69 — battaglie multiple, soglia 85% (SQL 112)
 - Installazione SQL 112 r3 confermata dal log del 17 dicembre 2026: anteprima transazionale, fixture SQL, rotte, duplicati, operazioni anfibie, rollback, installazione atomica e impronta dei dati campagna invariata. Quattro funzioni private installate e motore collegato. Contatti esistenti non rigenerati.
 - Due o tre zone ordinarie con avvistamento riuscito e probabilità strettamente superiore all'85%, compatibilmente con priorità anfibie, massimo tre battaglie e unicità di TF, convogli, scafi e stormi. Priorità per probabilità decrescente, parità casuale; se nessuna combinazione multipla valida, sorteggio ordinario di una zona avvistata.
