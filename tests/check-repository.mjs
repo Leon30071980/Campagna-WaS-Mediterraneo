@@ -25,6 +25,14 @@ console.log(refs+' riferimenti statici e '+profiles+' associazioni profilo verif
 import '../tests/check-aircraft.mjs';
 import '../tests/check-port-visual.mjs';
 
+// Versione coerente tra pagina di accesso, applicazione e rapporto di collaudo.
+const appHtml=readFileSync(join(root,'index.html'),'utf8');
+const release='v'+JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version.split('.').slice(0,2).join('.');
+assert(appHtml.includes(release+'</title>'));
+assert(appHtml.includes("const APP_VERSION='"+release+"'"));
+assert(appHtml.match(/<div class="nhost-app-version"[^>]*>([^<]+)<\/div>/)?.[1]===release);
+assert(appHtml.includes("'Mare Nostrum '+APP_VERSION+' — collaudo interfaccia"));
+
 // v1.54: un solo comando manuale per fazione e aggiornamento automatico preservato.
 const mainSource=readFileSync(join(root,'js/common/main.js'),'utf8');
 assert(!mainSource.includes("appendAction(toolbar,'Aggiorna dati'"),'Pulsante duplicato in Battaglia');
@@ -93,7 +101,7 @@ assert(fleetCss.includes('/* v1.59 — proposta 3')&&!fleetCss.includes('--fleet
 // v1.66 — stessa geometria Axis, unico riquadro con cornice e targa originali.
 const royalHeaderSource=readFileSync(join(root,'js/allies/header.js'),'utf8');
 const royalMarkup=JSON.parse(royalHeaderSource.slice(royalHeaderSource.indexOf('= ')+2).trim().replace(/;$/,''));
-assert(royalMarkup.includes('assets/allies/header/banner-v167.webp?v=1.74'),'fondale ridimensionato');
+assert.match(royalMarkup,/assets\/allies\/header\/banner-v167\.webp\?v=\d+\.\d+"/,'fondale ridimensionato');
 assert(royalMarkup.includes('viewBox="0 0 1916 821"'),'stesse dimensioni Axis');
 assert(royalMarkup.includes('clip-path="url(#royal-frame-clip)"')&&royalMarkup.includes('clip-path="url(#royal-plaque-clip)"'),'cornice e targa condivise');
 assert(royalMarkup.includes('clip-path="url(#royal-clean-frame-top)"'),'rimozione residui corona Axis');

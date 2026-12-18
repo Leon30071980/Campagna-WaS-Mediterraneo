@@ -6,6 +6,12 @@ import {AXIS_AIRCRAFT, AXIS_AIRCRAFT_ASSETS} from '../js/axis/aircraft-profiles.
 import {ALLIES_AIRCRAFT, ALLIES_AIRCRAFT_ASSETS} from '../js/allies/aircraft-profiles.js';
 import {aircraftProfile, aircraftKey} from '../js/common/aircraft-profiles.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
+// Check the actual resource and a valid cache token without pinning a specific release.
+function imagePath(profile){
+ const image=profile?.image;
+ assert.match(image,/^\.\/assets\/(axis|allies)\/aircraft\/[a-z0-9_-]+\.webp\?v=\d+\.\d+$/i);
+ return image.split('?')[0];
+}
 let checked=0;
 for(const [side,refs,assets] of [['axis',AXIS_AIRCRAFT,AXIS_AIRCRAFT_ASSETS],['allies',ALLIES_AIRCRAFT,ALLIES_AIRCRAFT_ASSETS]]){
  const slugs=new Set(Object.values(refs).map(x=>x.slug));
@@ -38,7 +44,7 @@ const axisCovered=Object.keys(AXIS_AIRCRAFT).filter(k=>aircraftProfile({nome:k},
 const alliesCovered=Object.keys(ALLIES_AIRCRAFT).filter(k=>aircraftProfile({nome:k},'allies').image).length;
 assert.equal(axisCovered,20);assert.equal(alliesCovered,23);
 for(const k of ['SKUA','BARRACUDA'])assert(aircraftProfile({nome:k},'allies')?.image,'profile available '+k);
-assert(aircraftProfile({nome:'BA.65 M "NIBBIO"'},'axis').image.endsWith('ba65m.webp?v=1.50'));
+assert(imagePath(aircraftProfile({nome:'BA.65 M "NIBBIO"'},'axis')).endsWith('/ba65m.webp'));
 assert.equal(aircraftProfile({nome:'SUNDERLAND'},'allies').label,'Sunderland Mk V');
 assert.equal(aircraftProfile({nome:'SPITFIRE MK. V'},'allies').label,'Spitfire Mk Vb');
 assert.equal(Object.keys(ALLIES_AIRCRAFT_ASSETS).length,22);
@@ -63,12 +69,12 @@ for(const k of ['SEAHURRICANEMKIB','SEAFIREMKIB']){
 }
 
 import {aircraftChoices} from '../js/common/aircraft-profiles.js';
-assert(aircraftProfile({nome:'Sea Hurricane Mk.1b'},'allies').image.endsWith('sea-hurricane-mkib.webp?v=1.50'));
-assert(aircraftProfile({nome:'Sea Hurricane MK.IB "Naval"'},'allies').image.endsWith('sea-hurricane-mkib.webp?v=1.50'));
-assert(aircraftProfile({nome:'Seafire Mk.III'},'allies').image.endsWith('seafire-mkiii.webp?v=1.50'));
+assert(imagePath(aircraftProfile({nome:'Sea Hurricane Mk.1b'},'allies')).endsWith('/sea-hurricane-mkib.webp'));
+assert(imagePath(aircraftProfile({nome:'Sea Hurricane MK.IB "Naval"'},'allies')).endsWith('/sea-hurricane-mkib.webp'));
+assert(imagePath(aircraftProfile({nome:'Seafire Mk.III'},'allies')).endsWith('/seafire-mkiii.webp'));
 assert.equal(aircraftProfile({nome:'Seafire Mk.IB'},'allies').match,'variant');
 assert.equal(aircraftProfile({nome:'Seafire Mk.III'},'allies').match,'exact');
-assert(aircraftProfile({nome:'Mio velivolo',profileKey:'SEAHURRICANEMKIB'},'allies').image.endsWith('sea-hurricane-mkib.webp?v=1.50'));
+assert(imagePath(aircraftProfile({nome:'Mio velivolo',profileKey:'SEAHURRICANEMKIB'},'allies')).endsWith('/sea-hurricane-mkib.webp'));
 assert.equal(aircraftProfile({nome:'Mio velivolo'},'allies'),null);
 assert(aircraftProfile({nome:'Spitfire Mk.Vb'},'allies').image.includes('spitfire-mkv.webp'));
 assert(aircraftProfile({nome:'Bf 109 G-14 AS'},'axis').image.includes('bf109g14as.webp'));
@@ -78,11 +84,11 @@ assert(aircraftChoices('axis').every(x=>x.key!=='SEAFIREMKIII'));
 assert.equal(missingSeaAircraft({navi:[],aerei:[{nome:'Seafire Mk.III'},{nome:'Sea Hurricane Mk.1b'}]}).length,1,'only Sea Gladiator missing after rename');
 
 const martlet=aircraftProfile({nome:'MARTLET MK.II'},'allies');
-assert(martlet?.image.endsWith('martlet-mkii.webp?v=1.50'));
+assert(imagePath(martlet).endsWith('/martlet-mkii.webp'));
 assert.equal(martlet.match,'variant');
 assert.equal(martlet.label,'Martlet Mk IV');
 for(const name of ['Martlet II','F4F-4 Martlet Mk.IV','Grumman Martlet Mk.II']){
- assert(aircraftProfile({nome:name},'allies').image.endsWith('martlet-mkii.webp?v=1.50'),name);
+ assert(imagePath(aircraftProfile({nome:name},'allies')).endsWith('/martlet-mkii.webp'),name);
 }
 assert.equal(aircraftProfile({nome:'MARTLET MK.II'},'axis'),null);
 assert.equal(Object.keys(ALLIES_AIRCRAFT_ASSETS).length,22);
@@ -90,8 +96,8 @@ assert.equal(Object.keys(ALLIES_AIRCRAFT_ASSETS).length,22);
 // v1.49 — profili navali e terresti separati; rinomine e varianti coerenti.
 const landGladiator=aircraftProfile({nome:'Gloster Gladiator Mk.II'},'allies');
 const seaGladiator=aircraftProfile({nome:'Sea Gladiator Mk.II'},'allies');
-assert(landGladiator.image.endsWith('gladiator-mkii.webp?v=1.50'));
-assert(seaGladiator.image.endsWith('sea-gladiator-mkii.webp?v=1.50'));
+assert(imagePath(landGladiator).endsWith('/gladiator-mkii.webp'));
+assert(imagePath(seaGladiator).endsWith('/sea-gladiator-mkii.webp'));
 assert.notEqual(landGladiator.image,seaGladiator.image);
 for(const name of ['Sea Gladiator','GLOSTER SEA GLADIATOR','Sea Gladiator Mk.2']){
  assert.equal(aircraftKey({nome:name},'allies'),'SEAGLADIATORMKII');
@@ -108,9 +114,19 @@ for(const nome of [
   'Z506B', 'CRDA CANT Z.506', 'Airone'
 ]){
  const p=aircraftProfile({nome},'axis');
- assert(p?.image==='./assets/axis/aircraft/z506.webp?v=1.50',nome);
+ assert(imagePath(p)==='./assets/axis/aircraft/z506.webp',nome);
  assert.equal(p.match,'illustration',nome);
  assert.equal(aircraftProfile({nome},'allies'),null,'isolation '+nome);
 }
 assert.equal(aircraftProfile({nome:'CANT Z.1007 Alcione'},'axis')?.key,'Z1007','no mix Z.1007');
 assert.equal(aircraftProfile({nome:'Nome personalizzato',profileKey:'Z506'},'axis')?.key,'Z506','stable profileKey');
+
+for(const nome of ['Z.1007 Alcione','CANT Z.1007 "Alcione"','CRDA CANT Z.1007 bis','CANT Z1007']){
+ const p=aircraftProfile({nome},'axis');
+ assert.equal(p?.key,'Z1007',nome);
+ assert.equal(imagePath(p),'./assets/axis/aircraft/z1007.webp');
+ assert.equal(aircraftProfile({nome},'allies'),null);
+}
+assert.equal(aircraftKey({nome:'CANT Z.1007 Alcione',profileKey:'Z506'},'axis'),'Z506','explicit choice wins');
+assert.equal(aircraftKey({nome:'CANT Z.10070'},'axis'),null);
+assert.equal(aircraftKey({nome:'CANT Z.1018'},'axis'),null);

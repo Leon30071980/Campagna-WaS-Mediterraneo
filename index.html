@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.73</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.74</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -630,7 +630,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.73</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.74</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -682,7 +682,7 @@ import {airReconPoints as legacyAirReconPoints,airReconThreshold,landSupportCoun
 import {NHOST,SEASONS} from './js/common/config.js';
 import {HEADER_AXIS} from './js/axis/header.js';
 import {HEADER_ALLIES} from './js/allies/header.js';
-import {portUnitImage} from './js/common/port-visual.js?v=1.84';
+import {portUnitImage} from './js/common/port-visual.js?v=3.74';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.37';
 import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.37';
@@ -690,7 +690,7 @@ import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/comm
 import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v318.js?v=3.19';
 
 import {AIR_BASE_OPTIONS,aircraftBase,aircraftBaseLabel,setAircraftBase} from './js/common/aircraft-bases.js?v=1.79';
-import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=1.76';
+import {aircraftProfile,aircraftChoices,aircraftKey} from './js/common/aircraft-profiles.js?v=3.74';
 import {localShipProfile} from './js/common/local-ship-profiles.js?v=1.84';
 import {createPresenceMonitor,createPresenceSound} from './js/common/presence.js?v=3.4';
 import {chooseDeploymentPort,deploymentStrength,portImportance} from './js/common/strategic-port-priority-v35.js';
@@ -699,6 +699,7 @@ import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
 
+const APP_VERSION='v3.74';
 const $=id=>document.getElementById(id);
 const app=$('command-root'),status=$('status');
 const TABS=[['porto','Porto'],['logistica','Logistica'],['battaglia','Battaglia'],['navi','Naviglio'],['aerei','Aerei'],['storico','Storico'],['gestione','Gestione campagna'],['regole','Regole']];let activeTab='porto',mountedSide=null,theme='',catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};
@@ -775,7 +776,7 @@ async function token(){
 }
 const readOnly325=new URL(location.href).searchParams.has('collaudo');
 async function graph(query,variables={}){
- if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo v3.73: modifiche al database bloccate.');
+ if(readOnly325&&/^\s*mutation\b/i.test(query))throw Error('Collaudo '+APP_VERSION+': modifiche al database bloccate.');
  const e=epoch,t=await token();if(e!==epoch)throw Error('Sessione terminata');
  const d=await post(NHOST.graphUrl,{query,variables},t);
  if(e!==epoch)throw Error('Sessione terminata');return d.data
@@ -815,7 +816,7 @@ async function load(){
  if(data.campaign_v2_read?.length!==1||data.campaign_v2_read[0].side!==boot.side)throw new Error('Stato privato non disponibile');
  const own=data.campaign_v2_read[0];
  const geography=payload(boot),sameNeighbors=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
- if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con v3.73 (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
+ if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con '+APP_VERSION+' (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
  if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
@@ -883,7 +884,9 @@ const returnOpsActive=()=>airOpsActive()&&model?.boot?.returnProtocol==='alterna
 const seaplaneActive=()=>model?.boot?.seaplaneProtocol===SEAPLANE_PROTOCOL&&model?.own?.seaplaneProtocol===SEAPLANE_PROTOCOL;
 const reserveOpsActive=()=>model?.boot?.airReserveProtocol==='air-reserve-101-v1'&&model?.own?.airReserveProtocol==='air-reserve-101-v1';
 const wingInReserve=w=>!w.carrierShip&&w.reserve===true;
-const currentVersion=()=>seaplaneActive()?'v3.73'+(!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':''):returnOpsActive()?'v3.73 · 098 da attivare':airOpsActive()?'v2.90 · 096 da attivare':'v2.50 · 095 da attivare';
+const currentVersion=()=>APP_VERSION+(seaplaneActive()
+ ? (!reserveOpsActive()?' · 101 da attivare':'')+(model?.boot?.navalRouteProtocol!==NAVAL_ROUTE_PROTOCOL_099?' · 102B da attivare':'')
+ : returnOpsActive()?' · 098 da attivare':airOpsActive()?' · 096 da attivare':' · 095 da attivare');
 const airfields=()=>model.boot.airfields||[];
 const friendlyAirfields=()=>airfields().filter(f=>f.owner===model.row.side);
 const airfield=id=>airfields().find(f=>f.id===id);
@@ -3346,10 +3349,12 @@ function openAirCounterDetails331(z,role='support'){
   if(!model||locked()||busy||readOnly325)throw Error('Piano bloccato');
   const current=independentAirCounter331(z,draft.wings,role);
   if(!current.length)throw Error('Nessuno stormo indipendente nella zona');
-  if(!confirm('Eliminare il supporto aereo in '+zoneName(z)+' ('+current.length+' stormi indipendenti)? '+(reserveOpsActive()?'Gli stormi rientrano in riserva nelle basi di partenza.':'Gli stormi tornano disponibili.')+' Le altre zone, le TF e gli imbarcati restano invariati.'))return;
-  change(()=>withdrawAirCounter331(z,role));dialog.close();notify(name+' eliminata dal piano locale. Premi Salva piano per registrare la modifica.');
+  const mission=role==='recon'?'la ricognizione':'il supporto aereo';
+  const quantity=current.length===1?'1 stormo indipendente':current.length+' stormi indipendenti';
+  if(!confirm('Eliminare '+mission+' in '+zoneName(z)+' ('+quantity+')? '+(reserveOpsActive()?'Gli stormi rientrano in riserva nelle basi di partenza.':'Gli stormi tornano disponibili.')+' Le altre zone, le TF e gli imbarcati restano invariati.'))return;
+  change(()=>withdrawAirCounter331(z,role));dialog.close();notify('Missione rimossa dal piano locale. Premi Salva piano per registrare la modifica.');
  }catch(e){err.textContent=e.message;err.className='error'}},'danger',!can);
- add(foot,'small',reserveOpsActive()?'Elimina ritira in riserva gli stormi indipendenti della zona, senza distruggerli. La modifica si registra con Salva piano.':'Elimina libera gli stormi indipendenti della zona. La modifica si registra con Salva piano.','note');
+ add(foot,'small',reserveOpsActive()?'Con Elimina tornano in riserva solo gli stormi di questa missione. La modifica si registra con Salva piano.':'Con Elimina si liberano solo gli stormi di questa missione. La modifica si registra con Salva piano.','note');
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }
 // v2.96 — port-wide selection includes all compatible candidates, even when filtered.
@@ -3894,7 +3899,7 @@ function interfaceCheckPanel(p){
 async function interfaceCheck(){
  if(dirty)throw Error('Salvare prima le modifiche locali.');
  const restore={activeTab,selectedPort,zone,base,portView,mapZoom,mapViewport,editingForce};
- const lines=['Mare Nostrum v3.66 — collaudo interfaccia (sola lettura)'];
+ const lines=['Mare Nostrum '+APP_VERSION+' — collaudo interfaccia (sola lettura)'];
  const check=(name,ok)=>{lines.push((ok?'OK: ':'ERRORE: ')+name)};
  let complete=true;
  try{

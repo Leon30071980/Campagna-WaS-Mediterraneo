@@ -2,7 +2,7 @@
 import { historicalClass } from './historical-classes.js?v=1.56';
 import { localShipProfile } from './local-ship-profiles.js?v=1.84';
 import { shipProfile } from './ship-profiles.js?v=1.56';
-import { aircraftProfile } from './aircraft-profiles.js?v=1.56';
+import { aircraftProfile } from './aircraft-profiles.js?v=3.74';
 
 // Profili già associati al catalogo; nessuna sagoma generica per gli assenti.
 export function portUnitImage(unit,side){

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import {PORTS,ZONES} from '../js/common/strategic-geography-v234.js';
+import {readFileSync} from 'node:fs';
+// v2.45 applied to geography 091. Its live JS module now describes nine sectors.
+const {ports:PORTS,zones:ZONES}=JSON.parse(readFileSync(new URL('../geografia-091-bozza.json',import.meta.url)));
+assert.equal(PORTS.length,41);assert.equal(ZONES.length,8);
 import {portRoute,configureMessinaRoutes} from '../js/common/strategic-range-v245.js';
 import {MESSINA_ROUTES} from '../js/common/strategic-messina-v245.js';
 assert.deepEqual(portRoute('napoli','taranto').zones,['tirreno','sicilia','ionio']);

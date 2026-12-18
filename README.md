@@ -1,3 +1,12 @@
+## v3.74 - Correzione del profilo Alcione e dei controlli automatici
+
+- Il profilo dell’Asse riconosce anche CANT Z.1007 Alcione e CRDA CANT Z.1007 bis. Una chiave di profilo esplicita mantiene la precedenza. Lo Z.506 Airone resta distinto.
+- Il messaggio di conferma identifica la ricognizione o il supporto aereo selezionato. Resta invariato il ritiro per ruolo e zona. La pagina e il rapporto di collaudo mostrano la stessa versione.
+- I controlli delle mappe storiche usano i rispettivi dati di riferimento. Le rotte correnti sono verificate sulla geografia SQL 110 a nove zone, compresi il Mar Libico, le scorte di tratta e il passaggio di Messina.
+- Aggiornati i controlli su trascinamento, selezione, riserve, priorità degli hangar, pianificazione, punti ed esiti. La prova degli esiti usa i pulsanti effettivi su dati simulati e intercetta localmente l’invio.
+- Con Node.js 18 o successivo, `npm test` esegue in processi separati tutti i file `tests/check-*.mjs` e segnala eventuali errori. Il precedente controllo generale resta disponibile con `npm run test:repository`. La verifica locale con Node.js 24 ha superato 80 test su 80.
+- Nessun intervento SQL, nessuna eliminazione di file e nessuna modifica alle regole o ai salvataggi. I test locali non richiedono un account e non coprono una sessione autenticata nel browser.
+
 ## v3.73 — azzeramento delle missioni sulla mappa dopo la risoluzione
 - Appena il server conferma gli esiti di entrambe le fazioni, la mappa di ciascuna non mostra più TF, convogli, missioni anfibie, ricognizioni e supporti aerei operativi, anche nelle zone senza battaglie. Niente frecce o riquadri residui; le riserve non sono missioni operative.
 - Proiezione di sola lettura: piano originale conservato per riparazioni, evacuazioni, logistica e storico. Il server già azzera le TF al cambio stagione (ack_results); gli eventuali stormi trasferiti/evacuati sopravvissuti sono riserve, non nuove missioni. Nessuna modifica SQL o risultati.

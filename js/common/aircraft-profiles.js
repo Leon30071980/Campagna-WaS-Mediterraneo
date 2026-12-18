@@ -73,7 +73,7 @@ const FAMILY_MATCHES=Object.freeze([
  [/^BR20/,'BR20'],
  [/^(?:CRDA)?CANTZ506/,'Z506'],
  [/^Z506/,'Z506'],
- [/^Z1007/,'Z1007']
+ [/^(?:(?:CRDA)?CANT)?Z1007(?![0-9])/,'Z1007']
 ]);
 function resolveName(text,side){
  const key=normalizeAircraftText(text),table=REFERENCES[side];

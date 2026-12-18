@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {between} from './helpers/command.mjs';
 function testGesture(code){
  let callbacks={},moves=[],captures=new Set(),cls=new Set(),closed=0,stopped=0,prevented=0;
  const m={addEventListener(n,f,o){(callbacks[n]??=[]).push(f)},setPointerCapture(id){captures.add(id)},hasPointerCapture(id){return captures.has(id)},releasePointerCapture(id){captures.delete(id)},classList:{add(x){cls.add(x)},remove(x){cls.delete(x)}},getScreenCTM(){return {inverse(){return {}}}},createSVGPoint(){return {matrixTransform(){return {x:this.x,y:this.y}}}}};
@@ -16,4 +16,6 @@ function testGesture(code){
  fire('pointerdown',{pointerType:'touch'});fire('pointermove',{pointerType:'touch',clientX:30});check(moves.length===4,'Touch unchanged');
  return 7;
 }
-const s=readFileSync(new URL('../index.html',import.meta.url),'utf8');const start=s.indexOf(' let drag=null,suppressDragClick=false;'),end=s.indexOf(" add(parent,'small','Carta originale",start);if(start<0||end<0)throw Error('Missing handler');console.log(testGesture(s.slice(start,end))+' gesture checks passed');
+const handlers=between('const dragThreshold=', 'drawBaseLayer();scheduleBaseLayout();');
+const state=between('let drag=null,counterDrag=null,','function previewCounter(');
+console.log(testGesture(state+handlers)+' gesture checks passed');

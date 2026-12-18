@@ -6,6 +6,7 @@ const ships=[
  portUnitImage({nome:'WARSPITE',tipo:'BB',cls:'BB'},'allies')
 ];
 assert(ships.every(x=>x?.kind==='ship'&&x.src),'sagome navali');
+assert.equal(portUnitImage({nome:'CANT Z.1007 Alcione',tipo:'B'},'axis')?.src.split('?')[0],'./assets/axis/aircraft/z1007.webp','Alcione nel Porto');
 assert(portUnitImage({nome:'CANT Z.506 "AIRONE"',tipo:'B'},'axis')?.src.includes('assets/axis/aircraft/z506.webp?v=1.53'),'aereo Axis');
 assert(portUnitImage({nome:'SWORDFISH MK.I',tipo:'B'},'allies')?.src.includes('assets/allies/aircraft/'),'aereo Allies');
 assert.equal(portUnitImage({nome:'SWORDFISH MK.I',tipo:'B'},'axis'),null,'isolamento fazioni');

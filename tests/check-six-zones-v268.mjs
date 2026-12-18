@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import {ZONES,PORTS,AIRFIELDS} from '../js/common/strategic-geography-v268.js';
 import {MAP_SECTORS,pointInSector} from '../js/common/strategic-map-v268.js';
-import {MAP_SECTORS as OLD} from '../js/common/strategic-map-v234.js';
+import {readFileSync} from 'node:fs';
+// Compare the historical merger with its original eight polygons, before the Libyan Sea.
+const ref=JSON.parse(readFileSync(new URL('../geografia-091-bozza.json',import.meta.url)));
+const OLD=Object.fromEntries(ref.zones.map(z=>[z.id,z.polygon]));
+assert.equal(Object.keys(OLD).length,8);
 import {ZONE_IDS,ZONE_EDGES,PORT_ZONE_NM,portRoute} from '../js/common/strategic-range-v268.js';
 import {visualZone} from '../js/common/strategic-route-map-v268.js';
 const map=z=>z==='sardegna'?'occidente':z==='sicilia'?'ionio':z;
