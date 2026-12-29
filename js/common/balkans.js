@@ -48,3 +48,60 @@ export function balkans1940(rgba,sea){
  border(north);border(albania);border(macedonia);border(bulgaria);border(thrace);
  return patch;
 }
+
+// Display-only cartography. Code 2 uses the same land colour as all Axis territory.
+export function dalmatia(rgba,sea,partition){
+ const w=1305,patch=new Map();
+ function enclave(cx,cy,r){
+  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){
+   const k=y*w+x;
+   if(!sea[k]&&rgba[k*4]===16&&(x-cx)**2+(y-cy)**2<=r*r)patch.set(k,2);
+  }
+ }
+ if(!partition){
+  // Remove the 1941 inland divisions on the Zara–Spalato strip and at Cattaro.
+  for(const [left,right,top,bottom] of [[640,680,132,165],[718,732,188,203]]){
+   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+    const k=y*w+x;
+    if(sea[k]||rgba[k*4]!==255)continue;
+    for(const d of [1,w,w+1,w-1]){
+     const land=j=>rgba[j*4]===16;
+     if((land(k-d)||land(k-2*d))&&(land(k+d)||land(k+2*d))){
+      patch.set(k,16);break;
+     }
+    }
+   }
+  }
+  for(const [x,y] of [[675,160],[722,184],[725,189],[727,190]]){
+   for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){
+    const k=j*w+i;
+    if(!sea[k]&&rgba[k*4]===255)patch.set(k,16);
+   }
+  }
+  enclave(645,144,5); // Zara
+  enclave(683,187,2); // Lagosta
+ }else{
+  // Preserve the original white province outlines and close the inland edge
+  // near Spalato and the Bocche di Cattaro. Ragusa remains outside.
+  // Merge the old edge into the enlarged district before tracing its boundary.
+  for(const [left,right,top,bottom] of [[671,679,158,161],[675,679,162,165],[723,731,191,198]]){
+   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+    const k=y*w+x;
+    if(!sea[k]&&rgba[k*4]===255)patch.set(k,2);
+   }
+  }
+  for(const path of [[[672,156],[677,159],[680,163],[683,164],[686,168]],[[720,190],[724,188],[730,190],[734,194],[733,200],[731,202]]]){
+   for(let j=1;j<path.length;j++){
+    const [x,y]=path[j-1],[u,v]=path[j],n=Math.max(Math.abs(u-x),Math.abs(v-y));
+    for(let i=0;i<=n;i++){
+     const k=Math.round(y+(v-y)*i/n)*w+Math.round(x+(u-x)*i/n);
+     if(!sea[k])patch.set(k,255);
+    }
+   }
+  }
+ }
+ enclave(628,105,3); // Fiume
+ // Pelagosa is smaller than the raster resolution. Symbol only, no sea-mask change.
+ for(const x of [661,662,663])patch.set(198*w+x,2);
+ return patch;
+}

@@ -1,3 +1,8 @@
+## v3.77 - Dalmazia italiana
+
+- Nel 1940 Zara, Fiume, Lagosta e Pelagosa sono verdi. Il simbolo di Pelagosa è fuori scala. Dalla primavera 1941 le linee di confine distinguono la fascia Zara–Spalato e Cattaro. Verde unico per tutto l’Asse.
+- Solo cartografia, senza nuovi porti operativi.
+
 ## v3.76 - Balcani nel 1940
 
 - Confini schematici del 1940 per le prime due stagioni. Ripristinati Kosovo e Macedonia jugoslava, la frontiera greco-jugoslava e la costa greca della Tracia. Da Primavera 1941 torna la carta di occupazione.

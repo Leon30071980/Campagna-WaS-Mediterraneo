@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {dalmatia} from '../js/common/balkans.js';
+const w=1305,sea=new Uint8Array(w*731),data=new Uint8Array(sea.length*4).fill(16);
+const key=(x,y)=>y*w+x;
+sea[key(644,144)]=1;
+data[key(656,143)*4]=255;
+const early=dalmatia(data,sea,false),late=dalmatia(data,sea,true);
+for(const [x,y] of [[645,144],[628,105],[683,187],[662,198]])assert.equal(early.get(key(x,y)),2);
+for(const [x,y] of [[676,161],[726,196],[708,187],[644,144]])assert(!early.has(key(x,y)));
+assert.equal(early.get(key(656,143)),16);
+assert.equal(late.get(key(677,159)),255);
+assert.equal(late.get(key(730,190)),255);
+assert.equal(late.get(key(662,198)),2);
