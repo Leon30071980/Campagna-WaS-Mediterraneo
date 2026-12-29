@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.75</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.76</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -630,7 +630,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.75</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.76</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -685,6 +685,7 @@ import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=3.74';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.37';
+import {balkans1940} from './js/common/balkans.js?v=3.76';
 import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.37';
 import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v39.js?v=3.37';
 import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v318.js?v=3.19';
@@ -699,7 +700,7 @@ import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
 
-const APP_VERSION='v3.75';
+const APP_VERSION='v3.76';
 const $=id=>document.getElementById(id);
 const app=$('command-root'),status=$('status');
 const TABS=[['porto','Porto'],['logistica','Logistica'],['battaglia','Battaglia'],['navi','Naviglio'],['aerei','Aerei'],['storico','Storico'],['gestione','Gestione campagna'],['regole','Regole']];let activeTab='porto',mountedSide=null,theme='',catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};
@@ -1569,12 +1570,13 @@ function trimCounterArrow(points,b){
  if(!hits.length)return points;const t=Math.min(...hits);return [...points.slice(0,i),[a[0]+dx*t,a[1]+dy*t]];
 }
 
+let prewarBalkans=null;
 let mapRaster=null,mapIslandMask=null,mapSeaMask='',mapSeaBorders='',mapSeaPixels=null,mapDisplayZones=null,mapZoneImages=new Map(),mapCache=null,mapError='';
 function territoryOwners(turnIndex,ports){
  const byId=new Map(ports.map(p=>[p.id,p.owner])),owner=(id,fallback='neutral')=>['axis','allies','neutral'].includes(byId.get(id))?byId.get(id):fallback;
  // Territori illustrativi: per i principali settori costieri si usa il controllo pubblico dei porti;
  // per i territori senza porti, cronologia semplificata coerente con le stagioni della campagna.
- return {1:'neutral',2:'axis',3:'axis',4:owner('tolone'),5:owner('tolone'),6:turnIndex>=7?'allies':'neutral',7:owner('algeri'),8:owner('tunisi'),9:owner('tripoli','axis'),10:owner('bengasi','axis'),11:owner('tobruk','axis'),12:owner('alessandria','allies'),13:owner('pireo'),14:owner('suda'),15:owner('rodi','axis'),16:turnIndex>=2?'axis':'neutral',17:owner('valona',turnIndex>=1?'axis':'neutral'),18:owner('beirut'),19:'allies',20:owner('famagosta','allies'),21:owner('malta','allies'),22:turnIndex>=2?'axis':'neutral',23:owner('mersa-matruh','allies'),gibilterra:owner('gibilterra','allies')};
+ return {1:'neutral',2:'axis',3:'axis',4:owner('tolone'),5:owner('tolone'),6:turnIndex>=7?'allies':'neutral',7:owner('algeri'),8:owner('tunisi'),9:owner('tripoli','axis'),10:owner('bengasi','axis'),11:owner('tobruk','axis'),12:owner('alessandria','allies'),13:owner('pireo',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),14:owner('suda',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),15:owner('rodi','axis'),16:turnIndex>=2?'axis':'neutral',17:turnIndex>=1?'axis':'neutral',18:owner('beirut'),19:'allies',20:owner('famagosta','allies'),21:owner('malta','allies'),22:turnIndex>=2?'axis':'neutral',23:owner('mersa-matruh','allies'),gibilterra:owner('gibilterra','allies')};
 }
 function ownPortShipCount(p){
  if(!p||p.owner!==model.row.side)return null;
@@ -1683,6 +1685,7 @@ async function loadMapRaster(){
  ctx.putImageData(overlay,0,0);images.set(display.ids[k],c.toDataURL('image/png'));
  }
  mapDisplayZones=display;mapZoneImages=images;
+ prewarBalkans=balkans1940(src.data,seaPixels);
  mapSeaPixels=seaPixels;mapSeaMask=seaMask;mapSeaBorders=seaBorders;mapIslandMask=islandTerritoryMask(src.data,MAP_W,MAP_H);mapRaster=src;mapError='';
  }catch(e){mapError='Cartografia non disponibile. Ricaricare la pagina; se il problema persiste, contattare l’amministratore.';}
 }
@@ -1692,6 +1695,9 @@ function currentMapImage(){
  if(mapCache?.key===key)return mapCache.url;
  const c=document.createElement('canvas');c.width=MAP_W;c.height=MAP_H;const ctx=c.getContext('2d'),out=ctx.createImageData(MAP_W,MAP_H);
  for(let i=0;i<out.data.length;i+=4){const region=mapRaster.data[i],island=mapIslandMask?.[i/4],rgb=region===255?[255,255,255]:MAP_COLORS[(island?islands[island]:owners[region])||'neutral'].land;out.data[i]=rgb[0];out.data[i+1]=rgb[1];out.data[i+2]=rgb[2];out.data[i+3]=255}
+ if(turn()<2&&prewarBalkans){
+  for(const [k,region] of prewarBalkans)out.data.set(region===255?[255,255,255]:MAP_COLORS[owners[region]].land,4*k);
+ }
  // Il raster unisce Gibilterra alla Spagna (1). Evidenzia la Rocca oltre il simbolo del porto, solo a terra.
  const [gx,gy]=MAP_PORTS.gibilterra,radius=12,land=MAP_COLORS[owners.gibilterra].land;
  for(let y=gy-radius;y<=gy+radius;y++)for(let x=gx-radius;x<=gx+radius;x++){

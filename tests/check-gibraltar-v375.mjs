@@ -19,7 +19,7 @@ const render=runInNewContext([
  fn('territoryOwners'),fn('currentMapImage'),'currentMapImage'
 ].join('\n'),{
  model:{boot:{ports}},turn:()=>0,port:id=>ports.find(p=>p.id===id),
- mapRaster:{data},mapIslandMask:null,mapCache:null,
+ prewarBalkans:null,mapRaster:{data},mapIslandMask:null,mapCache:null,
  document:{createElement:()=>({getContext:()=>ctx,toDataURL:()=>ctx.image})}
 });
 const rgb=(pixels,x,y)=>Array.from(pixels.slice(offset(x,y),offset(x,y)+3));

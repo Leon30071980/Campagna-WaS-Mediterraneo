@@ -1,3 +1,8 @@
+## v3.76 - Balcani nel 1940
+
+- Confini schematici del 1940 per le prime due stagioni. Ripristinati Kosovo e Macedonia jugoslava, la frontiera greco-jugoslava e la costa greca della Tracia. Da Primavera 1941 torna la carta di occupazione.
+- Grecia e Creta seguono Pireo e Suda. La Romania è neutrale in estate e segue l’Asse da Inverno 1940. Nessuna modifica alle zone navali o alle regole.
+
 ## v3.75 - Gibilterra sulla mappa strategica
 
 La Rocca segue il colore della fazione del porto, azzurro per gli Alleati. La zona è ingrandita per restare visibile dietro il simbolo del porto. Il resto della Spagna e lo stretto conservano i colori originali.
