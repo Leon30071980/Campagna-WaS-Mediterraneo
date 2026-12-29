@@ -1,3 +1,7 @@
+## v3.75 - Gibilterra sulla mappa strategica
+
+La Rocca segue il colore della fazione del porto, azzurro per gli Alleati. La zona è ingrandita per restare visibile dietro il simbolo del porto. Il resto della Spagna e lo stretto conservano i colori originali.
+
 ## v3.74 - Correzione del profilo Alcione e dei controlli automatici
 
 - Il profilo dell’Asse riconosce anche CANT Z.1007 Alcione e CRDA CANT Z.1007 bis. Una chiave di profilo esplicita mantiene la precedenza. Lo Z.506 Airone resta distinto.
