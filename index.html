@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campagna Mediterraneo — Quadro Comando v3.77</title>
+<script>
+{
+ const clean=new URL(location.href);
+ if(clean.searchParams.has('password')||clean.searchParams.has('email')){
+  clean.searchParams.delete('password');
+  clean.searchParams.delete('email');
+  history.replaceState(history.state,'',clean);
+ }
+}
+</script>
+<title>Campagna Mediterraneo — Quadro Comando v3.78</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -630,17 +640,17 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.77</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.78</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
-    <form id="login-form" autocomplete="on">
+    <form onsubmit="return false" id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
-      <input id="email" name="email" type="email" autocomplete="username" placeholder="axis@… oppure allies@…" required>
+      <input id="email" type="email" autocomplete="username" placeholder="axis@… oppure allies@…" required>
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <input id="password" type="password" autocomplete="current-password" required>
       <label class="v222-remember"><input id="remember-session" type="checkbox" checked> Mantieni l'accesso su questo dispositivo</label>
       <p class="note">Non viene salvata la password. Disattiva l'opzione sui dispositivi condivisi; usa Esci per cancellare la sessione.</p>
-      <div class="login-buttons"><button type="submit" class="btn primary" id="login-submit">Accedi</button><button type="button" class="btn" id="show-password">Mostra password</button><button type="button" class="btn" id="resume-axis" hidden>Riprendi Axis</button><button type="button" class="btn" id="resume-allies" hidden>Riprendi Allies</button></div>
-      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <div class="login-buttons"><button type="submit" class="btn primary" id="login-submit" disabled>Accedi</button><button type="button" class="btn" id="show-password">Mostra password</button><button type="button" class="btn" id="resume-axis" hidden>Riprendi Axis</button><button type="button" class="btn" id="resume-allies" hidden>Riprendi Allies</button></div>
+      <p class="login-error" id="login-error" role="alert">Caricamento in corso. Se Accedi resta disattivato, ricarichi la pagina con Ctrl+F5.</p>
     </form>
   </div>
 </main>
@@ -685,7 +695,7 @@ import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=3.74';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.37';
-import {balkans1940,dalmatia} from './js/common/balkans.js?v=3.76';
+import {balkans1940,dalmatia} from './js/common/balkans.js?v=3.78';
 import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.37';
 import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v39.js?v=3.37';
 import {groupForceMembers,assessMultiportMission} from './js/common/strategic-multiport-v318.js?v=3.19';
@@ -700,7 +710,7 @@ import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
 
-const APP_VERSION='v3.77';
+const APP_VERSION='v3.78';
 const $=id=>document.getElementById(id);
 const app=$('command-root'),status=$('status');
 const TABS=[['porto','Porto'],['logistica','Logistica'],['battaglia','Battaglia'],['navi','Naviglio'],['aerei','Aerei'],['storico','Storico'],['gestione','Gestione campagna'],['regole','Regole']];let activeTab='porto',mountedSide=null,theme='',catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};
@@ -5338,6 +5348,7 @@ $('login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  }finally{$('password').value=''}
 })};
 for(const side of ['axis','allies'])$('resume-'+side).onclick=()=>resumeRemembered(side);
+$('login-submit').disabled=false;
 window.addEventListener('storage',e=>{
  if(e.key!==factionKey('axis')&&e.key!==factionKey('allies')&&e.key!==null)return;
  if(rememberedSessionId&&readRemembered(rememberedSide)?.id!==rememberedSessionId){const lost=dirty;resetLocalSession();notify('Sessione della stessa fazione terminata o cambiata in un’altra scheda.'+(lost?' Modifiche non salvate scartate.':''),true)}

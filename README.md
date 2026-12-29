@@ -1,3 +1,7 @@
+## v3.78 - Ripristino accesso
+
+- Aggiornato il riferimento al modulo balcanico per evitare il riutilizzo della copia v3.76. Accesso disattivato fino alla registrazione del gestore. Esclusi email e password dalla trasmissione nativa del modulo.
+
 ## v3.77 - Dalmazia italiana
 
 - Nel 1940 Zara, Fiume, Lagosta e Pelagosa sono verdi. Il simbolo di Pelagosa è fuori scala. Dalla primavera 1941 le linee di confine distinguono la fascia Zara–Spalato e Cattaro. Verde unico per tutto l’Asse.

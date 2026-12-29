@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const html=readFileSync('index.html','utf8');
+const form=html.match(/<form [^>]*id="login-form"[^]*?<\/form>/)[0];
+assert(!/\sname=/.test(form));
+assert.match(form,/id="login-submit" disabled/);
+assert.match(form,/onsubmit="return false"/);
+assert(html.indexOf("$('login-submit').disabled=false")>html.indexOf("$('login-form').onsubmit="));
+const path=html.match(/from '([^']*balkans\.js[^']*)'/)[1];
+assert(!path.endsWith('?v=3.76'));
+const map=await import('../'+path);
+assert.equal(typeof map.dalmatia,'function');
+assert.equal(typeof map.balkans1940,'function');
+let result;
+runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1],{URL,location:{href:'https://example.test/?email=x&password=y&login=1'},history:{replaceState:(s,t,url)=>result=url.href}});
+assert.equal(result,'https://example.test/?login=1');
