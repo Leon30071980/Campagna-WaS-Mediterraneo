@@ -13,7 +13,7 @@
  }
 }
 </script>
-<title>Campagna Mediterraneo — Quadro Comando v3.79</title>
+<title>Campagna Mediterraneo — Quadro Comando v3.80</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -640,7 +640,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
   <div class="login-original card">
     <div class="login-motto">Mediterraneo 1940–43</div>
     <h1>Campagna W@S Mediterraneo</h1>
-    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.79</div>
+    <div class="nhost-app-version" style="font-family: IBM Plex Mono, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.78; text-align: center; margin-top: 2px;">v3.80</div>
     <p class="note">Accesso riservato ai Quadri Comando Axis e Allies</p>
     <form onsubmit="return false" id="login-form" autocomplete="on">
       <label for="email">Email della fazione</label>
@@ -663,7 +663,7 @@ body[data-side] nav#tabs>button .command-tab-icon-logistica{background:none;mask
 import {ZONES,PORTS,AIRFIELDS} from './js/common/strategic-geography-v234.js?v=3.37';
 import {tacticalScale,scaledTacticalBox,tacticalTransform,scaledDash} from './js/common/strategic-tactical-scale-v255.js?v=2.55';
 import {layoutBaseMarkers,toBaseScreen,toBaseScreenBox} from './js/common/strategic-base-labels-v320.js?v=3.20';
-import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.20';
+import {mapSupplyData,supplyLines,SUPPLY_STATES} from './js/common/strategic-map-supply-v320.js?v=3.80';
 import {portShipSummary,compactPortLines} from './js/common/strategic-port-composition-v272.js?v=2.72';
 import {portAccess} from './js/common/strategic-port-access-v273.js?v=2.73';
 import {portBatchStatus,fitsPortBatch} from './js/common/strategic-port-batch-v275.js?v=2.75';
@@ -695,6 +695,7 @@ import {HEADER_ALLIES} from './js/allies/header.js';
 import {portUnitImage} from './js/common/port-visual.js?v=3.74';
 import {historicalClass} from './js/common/historical-classes.js?v=1.76';
 import {endurance,forceBudget,zoneReach,distanceToZone,evaluateConvoy,evaluateTransfer,evaluateEscort,portRoute,missionZones,presentInZone,seaZoneRoute,evaluateRendezvous,visibleForceRoutes,configureMessinaRoutes,configureNavalRouteProtocol,NAVAL_ROUTE_PROTOCOL_099,ROUTE_PLAN_PROTOCOL,convoyRouteOptions106} from './js/common/strategic-range-v318.js?v=3.37';
+import {easternFront,eligibleRegions,territoryDisplayCodes} from './js/common/territories-v380.js?v=3.80';
 import {balkans1940,dalmatia} from './js/common/balkans.js?v=3.79';
 import {sectorPolygon,MAP_CENTERS,MAP_ZONE_COLORS,mediterraneanMask,pointInSector} from './js/common/strategic-map-v234.js?v=3.37';
 import {createSeaRouter,escortSection,visualZone,segmentHitsBox} from './js/common/strategic-route-map-v39.js?v=3.37';
@@ -710,7 +711,7 @@ import {shipProfile} from './js/common/ship-profiles.js?v=1.76';
 import {SHIP_TYPES,fleetOrder,unitNation,fleetTypeBreakdown} from './js/common/catalog-display.js?v=2.5';
 import {hullGroups,hullDisplayName,hullVersionNumber,currentHullVersion,enteredVersion,catalogAircraftStatus} from './js/common/fleet-rules.js?v=1.76';
 
-const APP_VERSION='v3.79';
+const APP_VERSION='v3.80';
 const $=id=>document.getElementById(id);
 const app=$('command-root'),status=$('status');
 const TABS=[['porto','Porto'],['logistica','Logistica'],['battaglia','Battaglia'],['navi','Naviglio'],['aerei','Aerei'],['storico','Storico'],['gestione','Gestione campagna'],['regole','Regole']];let activeTab='porto',mountedSide=null,theme='',catalogFilters={navi:{q:'',type:'',sort:'nome',dir:1},aerei:{q:'',type:'',sort:'nome',dir:1}};
@@ -830,7 +831,7 @@ async function load(){
  if(geography?.zones?.length!==9||geography?.ports?.length!==41||!ZONES.every(z=>geography.zones.some(v=>v.id===z.id&&sameNeighbors(v.neighbors,z.neighbors)))||!PORTS.every(p=>geography.ports.some(v=>v.id===p.id&&v.zoneId===p.zoneId)))throw Error('Geografia Nhost non compatibile con '+APP_VERSION+' (nove zone, migrazione SQL 110). Nessuna modifica inviata.');
  if(geography.geographyProtocol!=='geography-110-v1'||payload(own)?.geographyProtocol!=='geography-110-v1')throw Error('Migrazione SQL 110 necessaria. Nessuna modifica inviata.');
  if(payload(own)?.rangeProtocol!=='naval-range-v1'||payload(own)?.multiportProtocol!=='multiport-v1')throw Error('Protocolli autonomia e interporto non disponibili.');
- if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||geography.logistics.length!==15||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
+ if(geography.logisticsProtocol!==LOGISTICS_PROTOCOL||payload(own)?.logisticsProtocol!==LOGISTICS_PROTOCOL||!Array.isArray(geography.logistics)||(geography.logistics.length!==15&&!easternFront(geography.logistics))||!Array.isArray(geography.supplyHubs)||!Array.isArray(geography.logisticsNext))throw Error('Migrazione logistica Nhost 103 necessaria. Nessuna modifica inviata.');
  if(geography.routePlanProtocol!==ROUTE_PLAN_PROTOCOL||payload(own)?.routePlanProtocol!==ROUTE_PLAN_PROTOCOL)throw Error('Protocolli rotte Nhost non coerenti (atteso '+ROUTE_PLAN_PROTOCOL+'; bootstrap '+String(geography.routePlanProtocol??'assente')+'; piano '+String(payload(own)?.routePlanProtocol??'assente')+'). Nessuna modifica inviata.');
  if(geography.merchantProtocol!==MERCHANT_PROTOCOL||payload(own)?.merchantProtocol!==MERCHANT_PROTOCOL||!Array.isArray(geography.merchantRoutes))throw Error('Migrazione logistica Nhost 105 necessaria. Nessuna modifica inviata.');
  if(geography.amphibiousProtocol!=='amphibious-foundation-108-v1'||payload(own)?.amphibiousProtocol!==geography.amphibiousProtocol||geography.battleBundleProtocol!=='amphibious-battles-108-v1'||payload(own)?.battleBundleProtocol!==geography.battleBundleProtocol||!Array.isArray(geography.amphibiousSources))throw Error('Migrazione SQL 108 necessaria. Nessuna modifica inviata.');
@@ -855,7 +856,7 @@ async function load(){
  const routeChanged=configureNavalRouteProtocol(routeProtocol),messinaChanged=configureMessinaRoutes(geography.messinaProtocol);
  if(routeChanged||messinaChanged){mapPlansCache=null;mapCardCache=null}
  if(rememberedSide&&own.side!==rememberedSide)throw Error('Fazione della sessione memorizzata non corrispondente.');
- model={boot:payload(boot),row:own,own:payload(own),contact:payload(data.campaign_v2_contact_report?.[0]),battle:payload(data.campaign_v2_battle_status?.[0]),score:payload(data.campaign_v2_scoreboard?.[0])};
+ model={boot:{...geography,logistics:eligibleRegions(geography.logistics,own.side)},row:own,own:payload(own),contact:payload(data.campaign_v2_contact_report?.[0]),battle:payload(data.campaign_v2_battle_status?.[0]),score:payload(data.campaign_v2_scoreboard?.[0])};
  draft=structuredClone(model.own.plan);dirty=false;
  if(seasonOperationsClosed373(model.own.phase,model.battle?.resolved)||(!draft.forces.length&&!draft.wings.some(w=>!w.reserve))){mapRangeForce='';mapFleetDetail=null;mapLocateForce361='';mapAirportRange=null;editingForce='';mapPlansCache=null;mapCardCache=null;}
  if(!model.boot.zones.some(z=>z.id===zone))zone=friendly()[0]?.zoneId||model.boot.zones[0]?.id||'';
@@ -1586,7 +1587,7 @@ function territoryOwners(turnIndex,ports){
  const byId=new Map(ports.map(p=>[p.id,p.owner])),owner=(id,fallback='neutral')=>['axis','allies','neutral'].includes(byId.get(id))?byId.get(id):fallback;
  // Territori illustrativi: per i principali settori costieri si usa il controllo pubblico dei porti;
  // per i territori senza porti, cronologia semplificata coerente con le stagioni della campagna.
- return {1:'neutral',2:'axis',3:'axis',4:owner('tolone'),5:owner('tolone'),6:turnIndex>=7?'allies':'neutral',7:owner('algeri'),8:owner('tunisi'),9:owner('tripoli','axis'),10:owner('bengasi','axis'),11:owner('tobruk','axis'),12:owner('alessandria','allies'),13:owner('pireo',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),14:owner('suda',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),15:owner('rodi','axis'),16:turnIndex>=2?'axis':'neutral',17:turnIndex>=1?'axis':'neutral',18:owner('beirut'),19:'allies',20:owner('famagosta','allies'),21:owner('malta','allies'),22:turnIndex>=2?'axis':'neutral',23:owner('mersa-matruh','allies'),gibilterra:owner('gibilterra','allies')};
+ return {1:'neutral',2:'axis',3:'axis',4:owner('tolone'),5:owner('tolone'),6:'neutral',24:turnIndex>=7?'allies':'neutral',25:owner('valona','axis'),26:owner('haifa','allies'),27:owner('port-said','allies'),7:owner('algeri'),8:owner('tunisi'),9:owner('tripoli','axis'),10:owner('bengasi','axis'),11:owner('tobruk','axis'),12:owner('alessandria','allies'),13:owner('pireo',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),14:owner('suda',turnIndex>=2?'axis':turnIndex===1?'allies':'neutral'),15:owner('rodi','axis'),16:turnIndex>=2?'axis':'neutral',17:turnIndex>=1?'axis':'neutral',18:owner('beirut'),19:'allies',20:owner('famagosta','allies'),21:owner('malta','allies'),22:turnIndex>=2?'axis':'neutral',23:owner('mersa-matruh','allies'),gibilterra:owner('gibilterra','allies')};
 }
 function ownPortShipCount(p){
  if(!p||p.owner!==model.row.side)return null;
@@ -1697,7 +1698,9 @@ async function loadMapRaster(){
  mapDisplayZones=display;mapZoneImages=images;
  prewarBalkans=balkans1940(src.data,seaPixels);
  dalmatianCoast=[dalmatia(src.data,seaPixels,false),dalmatia(src.data,seaPixels,true)];
- mapSeaPixels=seaPixels;mapSeaMask=seaMask;mapSeaBorders=seaBorders;mapIslandMask=islandTerritoryMask(src.data,MAP_W,MAP_H);mapRaster=src;mapError='';
+ mapSeaPixels=seaPixels;mapSeaMask=seaMask;mapSeaBorders=seaBorders;mapIslandMask=islandTerritoryMask(src.data,MAP_W,MAP_H);const displayCodes=territoryDisplayCodes(codes,MAP_W,MAP_H);
+ for(let k=0;k<displayCodes.length;k++)src.data[4*k]=displayCodes[k];
+ mapRaster=src;mapError='';
  }catch(e){mapError='Cartografia non disponibile. Ricaricare la pagina; se il problema persiste, contattare l’amministratore.';}
 }
 function currentMapImage(){
@@ -1707,7 +1710,7 @@ function currentMapImage(){
  const c=document.createElement('canvas');c.width=MAP_W;c.height=MAP_H;const ctx=c.getContext('2d'),out=ctx.createImageData(MAP_W,MAP_H);
  for(let i=0;i<out.data.length;i+=4){const region=mapRaster.data[i],island=mapIslandMask?.[i/4],rgb=region===255?[255,255,255]:MAP_COLORS[(island?islands[island]:owners[region])||'neutral'].land;out.data[i]=rgb[0];out.data[i+1]=rgb[1];out.data[i+2]=rgb[2];out.data[i+3]=255}
  if(turn()<2&&prewarBalkans){
-  for(const [k,region] of prewarBalkans)out.data.set(region===255?[255,255,255]:MAP_COLORS[owners[region]].land,4*k);
+  for(const [k,region] of prewarBalkans)out.data.set(region===255?[255,255,255]:MAP_COLORS[owners[region===2?25:region]].land,4*k);
  }
  if(dalmatianCoast){
   for(const [k,region] of dalmatianCoast[turn()<2?0:1])out.data.set(region===255?[255,255,255]:MAP_COLORS[owners[region]].land,4*k);
@@ -1750,9 +1753,9 @@ function refreshPortDetails(){
  add(body,'p',zoneName(p.zoneId)+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner));
  if(!own){
   if(portRelation(p)==='Nemico'&&model.own.phase==='planning'){
-   const eligible=(model.boot.logistics||[]).some(r=>r.amphibiousOpportunity&&(r.ports||[]).includes(p.id));
+   const territory=model.boot.logistics.find(r=>r.ports.includes(p.id)),eligible=territory?.amphibiousOpportunity;
    button(body,'Operazione anfibia',()=>{dialog.close();openAmphibiousPort349(p.id)},'primary',!eligible||locked()||busy||readOnly325);
-   if(!eligible)add(body,'small','Porto non attaccabile con operazione anfibia in questa stagione.','note');
+   if(!eligible)add(body,'small',territory?.blockedReason||'Porto non attaccabile con operazione anfibia in questa stagione.','note');
   }
   add(body,'p','Informazioni sul naviglio, sull’occupazione e sulle assegnazioni non disponibili.','note');return
  }
@@ -2597,7 +2600,7 @@ function mapView(parent){
  const supply=supplyByPort.get(p.id),t=supply?.territory,s=supply?.source;
  const subtitleLines=summary?compactPortLines(summary.parts):[];
  if(showMapSources&&s)subtitleLines.push('S: '+s.left+'/'+s.limit+' trasporti');
- if(showMapNeeds&&t)subtitleLines.push(t.stock+'/'+t.need+' PRF · '+t.name);
+ if(showMapNeeds&&t)subtitleLines.push(t.redSea?'Rifornita dal Mar Rosso':t.stock+'/'+t.need+' PRF · '+t.name);
  const subtitle=subtitleLines.join(' - '),supplyHighlight=!!(showMapSupply&&t),sourceHighlight=!!(showMapSources&&s);
  return {supply,supplyHighlight,sourceHighlight,pinRadius:sourceHighlight?15:supplyHighlight?12:8,id:p.id,kind:'port',name:p.name,x,y,owner:p.owner,count,selected,priority:selected?100:sourceHighlight||showMapNeeds&&t?80:operationalPorts.has(p.id)?70:count>0?55:15,subtitle,subtitleLines,description:p.name+' · '+portRelation(p)+' · '+(sides[p.owner]||p.owner)+(count===null?'':' · '+count+' navi proprie'+(count?' · '+summary.parts.join(' - '):'')),damaged:count!==null&&draft.stations.some(st=>st.portId===p.id&&damage(st.ship)>0&&!(model.own.sunk_hulls||[]).includes(hull(st.ship)))};
  });
@@ -3935,7 +3938,7 @@ async function interfaceCheck(){
  check('9 zone e 41 porti',model.boot.zones.length===9&&model.boot.ports.length===41);
  check('Protocollo SQL 110 su bootstrap e read',model.boot.geographyProtocol==='geography-110-v1'&&model.own.geographyProtocol==='geography-110-v1');
  check('Bengasi, Benina e idroscalo Bengasi nel Mar Libico',port('bengasi')?.zoneId==='libico'&&airfield('benghazi-benina')?.zoneId==='libico'&&airfield('idro-bengasi')?.zoneId==='libico');
- check('15 territori logistici e sorgenti anfibie',model.boot.logistics.length===15&&Array.isArray(model.boot.amphibiousSources));
+ check('Territori logistici e sorgenti anfibie',(model.boot.logistics.length===15||easternFront(model.boot.logistics))&&Array.isArray(model.boot.amphibiousSources));
  check('Protocolli SQL 108',model.boot.amphibiousProtocol==='amphibious-foundation-108-v1'&&model.own.battleBundleProtocol==='amphibious-battles-108-v1');
  check('Protocollo SQL 109 su bootstrap e read',airMissions109());
  check('Ricognizione 2 punti, supporto 1 punto, riserva 0; soglie D6 e ruoli incompatibili',airMissionFixture109());
@@ -4100,7 +4103,7 @@ function logisticsView(g){
  merchantView(g);
  const regions=model.boot.logistics||[],side=model.row.side,plan=logisticsPlan(draft.forces,regions,model.boot.supplyHubs||[],side),label=o=>({axis:'Asse',allies:'Alleati',neutral:'Neutrale'})[o]||'—';
  const p=section(g,'Logistica strategica · PRF',true);
- add(p,'p','Le scorte sono consolidate dopo le riparazioni di entrambe le fazioni. Ogni convoglio riuscito da un porto di approvvigionamento a un territorio logistico amico consegna 1 PRF. I limiti dei trasporti sono stagionali. Le conquiste territoriali attribuiscono punti secondo il regolamento SQL 108.','note');
+ add(p,'p','Le scorte sono consolidate dopo le riparazioni di entrambe le fazioni. Ogni convoglio riuscito da un porto di approvvigionamento a un territorio logistico amico consegna 1 PRF. I limiti dei trasporti sono stagionali. Il punteggio territoriale viene aggiornato a fine stagione.','note');
  const own=regions.filter(r=>r.owner===side),overview=add(p,'div',undefined,'row');
  add(overview,'strong','Scorte proprie: '+own.reduce((n,r)=>n+Number(r.stock||0),0)+' PRF');
  add(overview,'strong','Fabbisogno: '+own.reduce((n,r)=>n+Number(r.need||0),0)+' PRF / stagione');
@@ -4109,6 +4112,7 @@ function logisticsView(g){
  for(const r of own){
   const card=add(grid,'div',undefined,'logistics-territory'),heading=add(card,'div',undefined,'row');
   add(heading,'strong',r.name);
+  if(r.redSea){add(card,'small','Rifornimento continuo dal Mar Rosso · nessun convoglio richiesto');add(card,'small','Capacità operative 100%');continue}
   const state=r.shortages>=2?'Critico':r.shortages===1?'In difficoltà':'Rifornito';
   const status=add(heading,'span',state,'logistics-status');status.dataset.level=String(Math.min(2,r.shortages||0));
   const bar=add(card,'progress');bar.max=Math.max(1,r.max);bar.value=r.stock;bar.setAttribute('aria-label','Scorta '+r.name);
@@ -4118,13 +4122,17 @@ function logisticsView(g){
   add(card,'small',r.ports.map(id=>port(id)?.name||id).join(' · '),'note');
  }
  if(!own.length)add(p,'p','Nessun territorio logistico sotto il proprio controllo.');
- const theatre=section(g,'Teatri terrestri e controllo · 15 territori',true);
- add(theatre,'p','In Libia e in Egitto le scorte si distribuiscono tra settori adiacenti sotto la stessa bandiera. Un settore critico può essere conquistato solo quando è attiva la relativa offensiva. Le scorte nemiche non sono mostrate.','note');
- table(theatre,['Territorio','Controllo','Porti','Opportunità anfibia'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · '),r.amphibiousOpportunity?'Attaccabile · min. '+amphibiousMin108[r.id]+' TR-A':'—']));
+ const theatre=section(g,'Teatri terrestri e controllo · '+regions.length+' territori',true);
+ add(theatre,'p','Operazione Torch · Inverno 1942. Marocco francese e Algeria passano agli Alleati. Il Marocco spagnolo resta neutrale. L’Algeria è esclusa dalle conquiste.','note');
+ add(theatre,'p','La Grecia continentale dell’Asse protegge l’Albania dagli sbarchi alleati. Per attaccare Port Said l’Asse deve già controllare Alessandria. Per attaccare la Palestina deve già controllare Port Said.','note');
+ if(!easternFront(regions))add(theatre,'p','Server a 15 territori. Per separare Alessandria, Port Said e Palestina e attivare i nuovi vincoli sul server occorre SQL 115.','error');
+ else add(theatre,'p','Il Mar Rosso rifornisce Port Said alleata senza scorte né convogli. Dal turno successivo alla presa di Alessandria, l’Asse può sbarcare contro difese rifornite oppure avanzare via terra se Alessandria è operativa. Dopo la conquista serve 1 PRF a stagione per Port Said.','note');
+ add(theatre,'p','Le offensive terrestri richiedono un settore di partenza rifornito e seguono il calendario della campagna. Le scorte nemiche non sono mostrate.','note');
+ table(theatre,['Territorio','Controllo','Porti','Opportunità anfibia'],regions.map(r=>[r.name,label(r.owner),r.ports.map(id=>port(id)?.name||id).join(' · '),r.amphibiousOpportunity?'Attaccabile · min. '+amphibiousMin108[r.id]+' TR-A':r.blockedReason||'—']));
  const next=model.boot.logisticsNext||[];
  if(next.length){
   const result=section(g,'Esito logistico della stagione · controllo del prossimo turno',true);
-  table(result,['Territorio','Controllo','Scorta residua','Consegne','Apporto terrestre','Capacità','Evento'],next.map(r=>[r.name,label(r.owner),r.owner===side?r.stock+' / '+r.max:'—',r.owner===side?r.delivered:'—',r.owner===side?r.land:'—',r.owner===side?r.capacity+'%':'—',r.change||'—']));
+  table(result,['Territorio','Controllo','Scorta residua','Consegne','Apporto terrestre','Capacità','Evento'],next.map(r=>[r.name,label(r.owner),r.redSea?'Mar Rosso':r.owner===side?r.stock+' / '+r.max:'—',r.owner===side?r.delivered:'—',r.owner===side?r.land:'—',r.owner===side?r.capacity+'%':'—',r.change||'—']));
  }
  const conv=section(g,'Convogli di rifornimento',true);
  add(conv,'p','Porti sorgente propri: '+(model.boot.supplyHubs||[]).map(id=>port(id)?.name||id).join(' · '),'note');
@@ -5210,7 +5218,7 @@ function showFinalBattle(p,b,c){
  if(!c?.bundle108)add(p,'p','Esito strategico: '+(sides[r.winner]||'Pareggio'));
 }
 // SQL 108: an amphibious operation is stored separately from ordinary forces.
-const amphibiousMin108={malta:2,sicily:3,sardinia:2,crete:2,dodecanese:1,cyprus:1,albania:1,greece:3,tripoli:2,bengasi:2,tobruk:2,tunisia:2,algeria:3,mersa:2,egypt:3};
+const amphibiousMin108={malta:2,sicily:3,sardinia:2,crete:2,dodecanese:1,cyprus:1,albania:1,greece:3,tripoli:2,bengasi:2,tobruk:2,tunisia:2,algeria:3,mersa:2,egypt:3,portsaid:2,palestine:2};
 const amphibiousAssigned108=n=>Boolean(draft.amphibious?.shipIds?.includes(n));
 function allPlanForces108(){return draft.amphibious?[...draft.forces,{...draft.amphibious,zoneId:port(draft.amphibious.destinationId)?.zoneId}]:draft.forces;}
 function merchantUsage108(forces,routes){const u=merchantUsage(forces,routes),op=draft.amphibious;for(const p of u.pools){p.amphibious=op?.portId===p.id?op.transports:0;if(p.used+p.amphibious>p.limit)u.issues.push('Trasporti condivisi esauriti: '+p.id)}u.available=u.available.filter(r=>{const p=u.pools.find(p=>p.id===r.pool);return p&&p.used+p.amphibious<p.limit});return u;}
@@ -5222,7 +5230,7 @@ function amphibiousCandidate108(st,op){
 function amphibiousIssues108(op=draft.amphibious){
  if(!op)return [];
  const region=model.boot.logistics.find(r=>r.ports.includes(op.destinationId)),issues=[];
- if(!region?.amphibiousOpportunity||port(op.destinationId)?.owner===model.row.side)issues.push('Territorio anfibio non attaccabile');
+ if(!region?.amphibiousOpportunity||port(op.destinationId)?.owner===model.row.side)issues.push(region?.blockedReason||'Territorio anfibio non attaccabile');
  if(!model.boot.amphibiousSources.some(x=>x.id===op.portId)||op.transports>amphibiousRemaining108(op.portId)||op.transports<(amphibiousMin108[region?.id]??4)||!Number.isInteger(op.transports)||op.transports>3)issues.push('Trasporti anfibi insufficienti o non validi');
  if(op.shipIds.length<3||new Set(op.shipIds).size!==op.shipIds.length||op.shipIds.some(n=>!draft.stations.some(st=>st.ship===n&&amphibiousCandidate108(st,op))))issues.push('Servono almeno tre navi operative distinte con autonomia A/R sufficiente');
  if(!op.name.trim()||draft.forces.some(f=>f.id===op.id||f.name.trim().toLowerCase()===op.name.trim().toLowerCase()))issues.push('Nome o identificativo missione anfibia non valido');

@@ -1,3 +1,11 @@
+## v3.80 - Fronte orientale e Operazione Torch
+
+- SQL 115 separa Alessandria, Port Said e Sinai, Palestina. I tre settori valgono 50 punti ciascuno e richiedono rispettivamente 3, 2 e 2 TR-A per uno sbarco. Per l’Asse il controllo del settore precedente deve risalire almeno all’inizio della stagione.
+- Il Mar Rosso rifornisce Port Said alleata senza consumo di scorte. Dal turno successivo alla conquista di Alessandria l’Asse può tentare lo sbarco contro difese rifornite oppure avanzare da Alessandria operativa. Uno sbarco fallito preclude l’avanzata su Port Said nella stessa stagione. Dopo la conquista l’Asse ha 1 PRF iniziale e consuma 1 PRF a stagione.
+- Gli Alleati ricevono via terra 2 PRF ad Alessandria se controllano Mersa Matruh e 1 PRF in Palestina se controllano Port Said. In assenza del collegamento occorrono i convogli.
+- La Grecia continentale dell’Asse protegge l’Albania dagli sbarchi alleati. L’Algeria è esclusa dalle conquiste. Nell’Inverno 1942 il Marocco francese e l’Algeria passano agli Alleati. La fascia spagnola resta neutrale.
+- L’interfaccia accetta il vecchio server a 15 territori e segnala in Logistica la necessità di SQL 115. Installare lo script privato prima delle conferme dei piani o a risultati consolidati. Dopo l’aggiornamento ricaricare entrambe le sessioni e verificare i 17 territori. Ricontrollare eventuali bozze di convoglio alleato diretto a Port Said.
+
 ## v3.79 - Confini dei Balcani
 
 - Uniformati i confini di Albania, Grecia e Jugoslavia allo spessore della carta originale. I tracciati del 1940 delimitano sia i colori sia le linee bianche.
