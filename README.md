@@ -1,3 +1,8 @@
+## v3.79 - Confini dei Balcani
+
+- Uniformati i confini di Albania, Grecia e Jugoslavia allo spessore della carta originale. I tracciati del 1940 delimitano sia i colori sia le linee bianche.
+- Raccordati i confini sulla costa dalmata e aggiornato il riferimento al modulo cartografico. Restano invariati fazioni, calendario e rotte.
+
 ## v3.78 - Ripristino accesso
 
 - Aggiornato il riferimento al modulo balcanico per evitare il riutilizzo della copia v3.76. Accesso disattivato fino alla registrazione del gestore. Esclusi email e password dalla trasmissione nativa del modulo.
